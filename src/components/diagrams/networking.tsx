@@ -1,4 +1,4 @@
-import { Arrow, DiagramText, Figure, Node, PathArrow, Zone } from './primitives';
+import { Arrow, Bar, DiagramText, Figure, Node, PathArrow, Zone } from './primitives';
 import styles from './diagrams.module.css';
 
 /**
@@ -513,6 +513,96 @@ export function ServiceMeshPlacementDiagram() {
       </DiagramText>
       <DiagramText x={728} y={466}>
         failure domain: shared cluster
+      </DiagramText>
+    </Figure>
+  );
+}
+
+/**
+ * Four sync mechanisms as timelines over the same span: short polls are
+ * brief repeated requests, long polls hold each request until data, and
+ * SSE/fetch streams and WebSockets keep one connection open.
+ */
+export function BrowserSyncMechanismsDiagram() {
+  return (
+    <Figure
+      title="Browser-to-backend sync mechanisms as timelines"
+      description="Short polling repeats brief requests separated by idle gaps. Long polling holds each request until an event or timeout, then immediately sends the next request. Server-sent events and fetch streaming keep one response open while events flush as they occur, with client writes on separate requests. A WebSocket keeps one connection open with frames flowing in both directions. All four still require cursor-based snapshot and replay to survive reconnects."
+      caption="Polling trades idle requests for simplicity; held requests and open connections trade connection state for immediacy."
+      viewBox="0 0 880 500"
+    >
+      <DiagramText x={210} y={52} anchor="start">
+        earlier
+      </DiagramText>
+      <DiagramText x={856} y={52} anchor="end">
+        later
+      </DiagramText>
+
+      <Node x={24} y={72} w={168} h={60} title="Short polling" lines={['per interval']} />
+      {[210, 292, 374, 456, 538, 620, 702, 784].map((x) => (
+        <Bar key={x} x={x} y={72} w={54} h={60} tone={x === 538 ? 'accent' : 'muted'} />
+      ))}
+      <DiagramText x={440} y={152}>
+        mostly empty answers — an event waits for the next request
+      </DiagramText>
+
+      <Node x={24} y={172} w={168} h={60} title="Long polling" lines={['held for data']} />
+      <Bar x={210} y={172} w={190} h={60} tone="accent" />
+      <Bar x={412} y={172} w={190} h={60} tone="accent" />
+      <Bar x={614} y={172} w={242} h={60} tone="muted" />
+      <DiagramText x={305} y={199}>
+        held until data
+      </DiagramText>
+      <DiagramText x={305} y={221}>
+        then answered
+      </DiagramText>
+      <DiagramText x={507} y={199}>
+        immediately re-request
+      </DiagramText>
+      <DiagramText x={507} y={221}>
+        timeout is normal flow
+      </DiagramText>
+      <DiagramText x={735} y={199}>
+        still waiting…
+      </DiagramText>
+      <DiagramText x={735} y={221}>
+        or timed out
+      </DiagramText>
+      <DiagramText x={440} y={252}>
+        lower latency than polling; a held request per idle client
+      </DiagramText>
+
+      <Node
+        x={24}
+        y={272}
+        w={168}
+        h={60}
+        tone="accent"
+        title="SSE / fetch"
+        titleSize={15}
+        lines={['one open response']}
+      />
+      <Bar x={210} y={272} w={646} h={60} tone="accent" />
+      <DiagramText x={533} y={299}>
+        events flush as they occur
+      </DiagramText>
+      <DiagramText x={533} y={321}>
+        client writes use separate requests
+      </DiagramText>
+      <DiagramText x={440} y={352}>
+        one-way stream; cursor replay only if the backend retains events
+      </DiagramText>
+
+      <Node x={24} y={372} w={168} h={60} tone="accent" title="WebSocket" lines={['bidirectional']} />
+      <Bar x={210} y={372} w={646} h={60} tone="accent" />
+      <DiagramText x={533} y={399}>
+        frames flow both ways as they occur
+      </DiagramText>
+      <DiagramText x={533} y={421}>
+        reconnect + resync is application code
+      </DiagramText>
+      <DiagramText x={440} y={462}>
+        every mechanism still needs snapshot + cursor recovery to survive a drop.
       </DiagramText>
     </Figure>
   );

@@ -156,7 +156,7 @@ Combining mechanisms can be appropriate, but each added intermediary receives me
 
 ## Next
 
-- Continue to [Choosing and operating a traffic architecture](./architecture-selection.md) to compose these boundaries into a complete design.
+- Continue to [Keeping browser and backend state in sync](./realtime-sync.md) for the long-lived connections these boundaries must carry, then to [Choosing and operating a traffic architecture](./architecture-selection.md) to compose everything into a complete design.
 
 ## Standards and further reading
 
