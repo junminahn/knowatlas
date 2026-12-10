@@ -13,6 +13,8 @@ An X.509 certificate is a signed data structure that binds a **public key** to a
 
 _Audience: engineers who deploy or validate certificates. Assumes: basic public-key signatures — see [Cryptography in web systems](../overview.md#digital-signatures); certificate structure is built from first principles._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/foundations).
+
 The infrastructure includes more than cryptography: certificate authorities, registration and approval processes, policies, trust stores, revocation services, key custody, auditing, and operational ownership all affect the result.
 
 ## Start with the actors

@@ -13,6 +13,8 @@ A certificate is useful only when a relying party can validate it for the **inte
 
 _Audience: engineers deploying certificates and debugging validation failures. Assumes: the trust-chain model in [foundations](./foundations.md); failure modes are mapped to the checks that catch them._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/validation-and-deployment).
+
 This guide focuses on TLS because it is common in web systems. Other certificate uses—document signing, email, code signing, or device identity—have different profiles and validation rules.
 
 ## Separate path building, validation, identity, and key possession

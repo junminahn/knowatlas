@@ -13,6 +13,8 @@ Ingress is the pattern of accepting traffic from outside a system and directing 
 
 _Audience: engineers exposing cluster services. Assumes: basic Kubernetes Service and pod concepts; ingress controllers and the Gateway API model are developed here._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/kubernetes-ingress).
+
 The generic pattern does not prescribe a particular product or even a separate ingress tier. A small system might use one reverse proxy; a larger one might chain an edge network, cloud load balancer, and application proxy. Each additional intermediary can change the source address, TLS boundary, observable latency, and failure behavior.
 
 :::note Status — reviewed December 2026

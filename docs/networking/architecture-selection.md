@@ -11,6 +11,8 @@ Traffic architecture is the composition of paths, policy decisions, and operatio
 
 _Audience: engineers composing a complete traffic architecture. Assumes: the role guides in this topic; this page supplies the selection process and operating checks._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/architecture-selection).
+
 ## Match the starting stack to the scenario
 
 The examples below are illustrative optional stacks, not mandatory tiers or product recommendations.

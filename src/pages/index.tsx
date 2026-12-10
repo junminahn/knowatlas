@@ -86,6 +86,9 @@ export default function Home() {
                 <Link className={`${styles.action} ${styles.secondaryAction}`} to="/docs/authentication/flow-patterns">
                   Compare flow patterns
                 </Link>
+                <Link className={`${styles.action} ${styles.secondaryAction}`} to="/quiz">
+                  Test yourself with a quiz
+                </Link>
               </div>
             </div>
 

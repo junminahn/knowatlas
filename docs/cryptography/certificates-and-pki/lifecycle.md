@@ -13,6 +13,8 @@ Certificate failures are often process failures rather than algorithm failures: 
 
 _Audience: operators responsible for issued certificates over time. Assumes: certificates already exist; [foundations](./foundations.md) and [validation and deployment](./validation-and-deployment.md) cover issuance and checking._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/lifecycle).
+
 ## Model the complete lifecycle
 
 ```text

@@ -13,6 +13,8 @@ Cryptography gives a system specific security properties under a specific threat
 
 _Audience: engineers who use cryptography in web systems but do not design primitives. Assumes: basic request/response and key concepts. Primitives are introduced in [Map the primitives](#map-the-primitives); algorithm criteria and parameters are in the linked [algorithms](./algorithms.md) guide._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/overview).
+
 Start with what must be protected, from whom, and where trust boundaries lie. Then select a reviewed protocol and maintained library that provide those properties. A **threat model** names the assets, the attacker capabilities you assume, and the failures you accept; a **trust boundary** is any point where the system stops trusting input, a component, or a peer and starts verifying it.
 
 ## Name the security goal

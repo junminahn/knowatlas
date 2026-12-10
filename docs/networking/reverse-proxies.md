@@ -13,6 +13,8 @@ A reverse proxy accepts client requests for an origin and forwards them to anoth
 
 _Audience: engineers placing an origin-side intermediary. Assumes: the role vocabulary in [Traffic management in web systems](./overview.md); TLS and forwarding-header boundaries are developed here._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/reverse-proxies).
+
 This matches the HTTP **gateway** role in [RFC 9110 section 3.7](https://datatracker.ietf.org/doc/html/rfc9110#section-3.7): toward the client, the intermediary acts as an origin server; behind it, another server supplies content. “Reverse proxy” emphasizes deployment direction, while routing, load balancing, caching, and security inspection are optional capabilities.
 
 The proxy is a server on the client-facing connection and usually a client on its backend connection. Those hops have distinct peers, certificates, protocol settings, and failure modes. The exceptions clarify the role: on a cache hit the proxy may answer without any backend connection, and in TLS passthrough it still opens the backend connection but relays encrypted bytes without speaking HTTP to the backend.

@@ -13,6 +13,8 @@ A **service mesh** is service-networking infrastructure that mediates communicat
 
 _Audience: engineers evaluating workload-to-workload infrastructure. Assumes: a reverse-proxy/load-balancer entry path exists; proxy placement and failure domains are developed here._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/service-mesh).
+
 A mesh primarily handles **east-west traffic** between services. Its ingress and egress gateways may also handle north-south traffic, but those gateways do not make every external request part of an internal service-to-service policy domain.
 
 A mesh is not just a sidecar container, and installing one does not automatically create zero trust. Security depends on the actual enforcement points, credential custody, policy defaults, application authorization, administrative access, and whether any traffic can bypass mediation.

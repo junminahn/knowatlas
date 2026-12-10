@@ -13,6 +13,8 @@ A browser application does not need to become an identity provider. It needs a s
 
 _Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth terms are defined as they appear below, and [authentication flow patterns](./flow-patterns.md) goes deeper._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=authentication/browser-backend).
+
 That usually involves three actors with different jobs:
 
 | Actor                       | Responsibility                                                                                               |

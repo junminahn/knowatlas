@@ -13,6 +13,8 @@ A **content delivery network (CDN)** distributes delivery through caches and net
 
 _Audience: engineers designing edge delivery and inspection. Assumes: basic HTTP caching concepts; cache tiers, web application firewall (WAF) placement, and origin protection are developed here._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/cdn-and-waf).
+
 ## Map the delivery path
 
 <CdnTiersDiagram />

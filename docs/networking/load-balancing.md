@@ -11,6 +11,8 @@ Load balancing is the **function of selecting where work goes**, not necessarily
 
 _Audience: engineers distributing traffic across instances. Assumes: a reverse-proxy or equivalent entry point exists; selection algorithms and health behaviour are developed here._
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/load-balancing).
+
 | Decision             | Examples                                                                      |
 | -------------------- | ----------------------------------------------------------------------------- |
 | Unit of distribution | Connection, request, message, stream, tenant, or shard                        |
