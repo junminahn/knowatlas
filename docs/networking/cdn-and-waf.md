@@ -5,24 +5,15 @@ sidebar_position: 8
 description: Design CDN caching, WAF inspection, DDoS protections, and secure origin access without confusing their distinct responsibilities.
 ---
 
+import { CdnTiersDiagram } from '@site/src/components/diagrams/networking';
+
 # CDNs, WAFs, and edge delivery
 
 A **content delivery network (CDN)** distributes delivery through caches and network paths near users. It commonly acts as a reverse proxy for the public origin, but caching, proxying, security inspection, and request routing are separate capabilities. Enable only those whose behavior and failure modes the application can support.
 
 ## Map the delivery path
 
-```text
-Client
-   │
-   ▼
-Nearby CDN point of presence (PoP)
-   │ cache miss, when required
-   ▼
-Optional origin shield / mid-tier cache
-   │
-   ▼
-Origin application, storage, or load-balanced origins
-```
+<CdnTiersDiagram />
 
 | Term              | Role                                                                                        |
 | ----------------- | ------------------------------------------------------------------------------------------- |

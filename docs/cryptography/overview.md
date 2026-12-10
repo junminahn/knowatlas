@@ -5,6 +5,8 @@ sidebar_position: 1
 description: Build a mental model of encryption, hashes, MACs, signatures, key derivation, random values, and the security properties they provide.
 ---
 
+import { AeadDiagram, HybridEncryptionDiagram } from '@site/src/components/diagrams/crypto';
+
 # Cryptography in web systems
 
 Cryptography gives a system specific security properties under a specific threat model. It does not make an application secure by itself. A well-chosen algorithm can still be defeated by exposed keys, reused nonces, unsafe protocol composition, compromised endpoints, or missing authorization.
@@ -48,6 +50,8 @@ AEAD also accepts **associated data**:
 - it must be encoded unambiguously and reproduced exactly for decryption.
 
 A typical AEAD operation returns a nonce, ciphertext, and authentication tag. These values can be stored alongside a non-secret key identifier. The plaintext and key must remain protected.
+
+<AeadDiagram />
 
 AEAD authenticates individual messages; it does not by itself prevent valid ciphertexts from being replayed, reordered, omitted, or substituted between application contexts. A protocol that needs those properties must add authenticated sequence numbers, transaction state, expiry, and/or other explicit defenses.
 
@@ -109,6 +113,8 @@ HKDF is not a substitute for password hashing. A fast KDF does not make a weak p
 Public-key encryption allows a public key to protect data for the holder of a private key. In practice, protocols usually combine public-key operations with symmetric encryption: a symmetric data key protects the content, while the public-key mechanism establishes or protects key material.
 
 This is called **hybrid encryption**. Use a reviewed construction such as HPKE rather than inventing a combination of RSA, AES, random values, and serialization. Recipient-only encryption does not inherently authenticate the sender, and static recipient keys do not automatically provide forward secrecy if that private key is later compromised.
+
+<HybridEncryptionDiagram />
 
 ## Keys, nonces, salts, and IVs are not interchangeable
 

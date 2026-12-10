@@ -5,6 +5,8 @@ sidebar_position: 6
 description: Understand ingress traffic flow, Kubernetes Services and Ingress controllers, Gateway API roles, TLS boundaries, portability limits, and production validation.
 ---
 
+import { KubernetesIngressDiagram } from '@site/src/components/diagrams/networking';
+
 # Kubernetes ingress and Gateway API
 
 Ingress is the pattern of accepting traffic from outside a system and directing it to an internal service. It usually combines DNS, an externally reachable address, one or more proxies or load balancers, routing rules, TLS configuration, and backend discovery. This is commonly called **north-south traffic**, in contrast to east-west communication between internal services.
@@ -19,21 +21,7 @@ Kubernetes Ingress is stable (GA) and frozen: new features are not being added, 
 
 A logical request path often looks like this:
 
-```text
-Client
-  │ DNS resolution and TCP/QUIC connection
-  ▼
-External address / load balancer
-  │ external reachability and first-stage distribution
-  ▼
-Ingress data plane: reverse proxy or application load balancer
-  │ host, path, header, or protocol routing; optional TLS termination
-  ▼
-Stable service abstraction
-  │ endpoint selection, sometimes bypassed by direct endpoint routing
-  ▼
-Application backend replicas
-```
+<KubernetesIngressDiagram />
 
 The diagram shows responsibilities, not mandatory network hops. Some implementations program an external load balancer directly; others run proxies inside the cluster. Some send traffic to a Service address, while others track backend endpoints directly.
 

@@ -5,6 +5,8 @@ sidebar_position: 2
 description: Understand explicit and interception proxies, HTTP and SOCKS forwarding, CONNECT tunnels, DNS, TLS inspection, egress policy, and privacy boundaries.
 ---
 
+import { ForwardProxyTlsDiagram } from '@site/src/components/diagrams/networking';
+
 # Forward proxies and outbound access
 
 A forward proxy handles outbound traffic on behalf of clients. It can centralize destination policy, authentication, caching, and inspection, but it also becomes a highly privileged observer and a route into every network it can reach.
@@ -117,13 +119,7 @@ A CONNECT client may need to satisfy proxy authentication before the tunnel exis
 
 TLS inspection is different from both interception and CONNECT tunneling. An inspecting intermediary terminates one TLS session with the client and creates another with the origin.
 
-```text
-Without inspection:
-Client <=================== one end-to-end TLS session ===================> Origin
-
-With inspection:
-Client <------ TLS session 1 ------> Inspecting proxy <------ TLS session 2 ------> Origin
-```
+<ForwardProxyTlsDiagram />
 
 To avoid a certificate mismatch, the inspector commonly presents a site-specific certificate issued by a private inspection CA that clients have been configured to trust. This deliberately makes the proxy a plaintext endpoint. It can inspect content, but client-to-origin end-to-end TLS confidentiality and integrity no longer hold across the proxy.
 

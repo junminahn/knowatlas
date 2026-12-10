@@ -5,6 +5,8 @@ sidebar_position: 1
 description: Understand where identity, sessions, and API credentials belong when a browser application talks to its backend.
 ---
 
+import { TokenVaultDiagram } from '@site/src/components/diagrams/auth';
+
 # Browser ↔ backend authentication
 
 A browser application does not need to become an identity provider. It needs a safe way to ask **who the user is**, keep that answer for a bounded amount of time, and prove it to an API on later requests.
@@ -99,6 +101,8 @@ This separates three lifetimes:
 | Upstream provider tokens | Backend vault                                          | Communicate with the IdP and provider APIs.  |
 | Vault session handle     | HttpOnly cookie **or** browser-visible session storage | Refresh or revoke the backend vault session. |
 | Application access token | Browser memory                                         | Authorize requests to the application's API. |
+
+<TokenVaultDiagram />
 
 The handle can travel in an HttpOnly cookie or in a JSON body. That transport choice is independent of whether the application access token is Bearer or DPoP-bound.
 

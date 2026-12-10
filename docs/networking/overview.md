@@ -5,6 +5,8 @@ sidebar_position: 1
 description: Distinguish proxies, load balancers, gateways, meshes, edge delivery, and network controls by request path, role, and trust boundary.
 ---
 
+import { RequestPathOverviewDiagram } from '@site/src/components/diagrams/networking';
+
 # Traffic management in web systems
 
 Traffic-management names describe a mixture of **roles**, **deployment locations**, and **capabilities**. A reverse proxy is an HTTP role; load balancing is something that role can do; an application delivery controller is a broader product or system category. One component can therefore be a reverse proxy, load balancer, TLS endpoint, cache, and web application firewall at the same time.
@@ -84,34 +86,17 @@ This distinction matters for URL generation, certificate identity, cache keys, r
 
 ## Follow three illustrative paths
 
-### Outbound through a forward proxy
+<RequestPathOverviewDiagram />
 
-```text
-User agent --> Forward proxy --> Public origin
-                |        \
-                |         --> Optional shared cache or security inspection
-                --> Client identity and egress policy
-```
+### Outbound through a forward proxy
 
 The user agent or its network environment selects the egress path. The origin sees a connection from the proxy, while the proxy may know both the client and requested destination. HTTPS tunneling and TLS inspection create very different visibility boundaries.
 
 ### Inbound through composed edge layers
 
-```text
-Internet user --> CDN / edge proxy --> WAF --> Reverse proxy + load balancer --> Origin
-                                              |--> Application instance A
-                                              |--> Application instance B
-```
-
 These boxes are capabilities, not mandatory separate appliances. A single gateway might perform several of them, or a request might bypass a layer that does not apply. Each HTTP-terminating hop can inspect and alter messages; each tunnel generally cannot.
 
 ### Service-to-service through a mesh
-
-```text
-Workload A --> Local mesh proxy ==> Local mesh proxy --> Workload B
-                  |                      |
-                  +---- Mesh policy, identity, telemetry, and routing ----+
-```
 
 The workload-to-proxy and proxy-to-workload connections depend on the mesh architecture. The important distinction is that coordinated data-plane proxies enforce service policy while a control plane distributes the desired state; the control plane need not relay each request.
 

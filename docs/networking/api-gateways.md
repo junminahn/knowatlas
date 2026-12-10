@@ -5,6 +5,8 @@ sidebar_position: 5
 description: Place API gateway routing, identity, authorization, validation, resource governance, and lifecycle policy without weakening service trust boundaries.
 ---
 
+import { GatewayPipelineDiagram } from '@site/src/components/diagrams/networking';
+
 # API gateways and API policy
 
 An **API gateway** is an architectural and product category for routing API traffic and applying shared policy. It often combines a reverse proxy, load balancing, credential checks, resource controls, and administration APIs, but implementations differ. The category does not guarantee any particular security property.
@@ -53,6 +55,8 @@ If the gateway forwards identity headers, remove client-supplied versions before
 ### Keep authorization authoritative
 
 A gateway is well placed for coarse policy such as whether a credential is accepted, a client is enabled for an API, or a token has a broad required scope. It usually lacks the authoritative relationships and current business state needed for the final decision.
+
+<GatewayPipelineDiagram />
 
 | Decision                                 | Suitable policy inputs                                                 | Usually belongs                 |
 | ---------------------------------------- | ---------------------------------------------------------------------- | ------------------------------- |

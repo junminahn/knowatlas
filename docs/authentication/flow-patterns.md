@@ -5,6 +5,8 @@ sidebar_position: 2
 description: Compare backend sessions, token-vault BFFs, and direct SPA authorization, including credential ownership, API authorization, and logout.
 ---
 
+import { LogoutPropagationDiagram } from '@site/src/components/diagrams/auth';
+
 # Authentication flow patterns
 
 The same OIDC sign-in can lead to very different browser ↔ backend architectures. The difference is what happens **after** identity has been established: who owns the provider tokens, what the browser retains, and what the API accepts as proof on each request.
@@ -264,6 +266,8 @@ A complete design defines which of these are separate operations:
 | Local access token            | Let it expire, maintain a denylist/version check, or use another resource-server revocation strategy.                                                       |
 | Provider access/refresh grant | Revoke upstream tokens or the grant where the provider supports it.                                                                                         |
 | IdP browser session           | Optionally use RP-initiated logout to redirect the browser to the IdP; separately handle IdP front-channel/back-channel logout notifications when required. |
+
+<LogoutPropagationDiagram />
 
 A local sign-out does not necessarily end the IdP session. Conversely, receiving a provider backchannel logout should revoke relevant backend sessions, but it cannot retroactively erase a stateless access token already held by a client.
 

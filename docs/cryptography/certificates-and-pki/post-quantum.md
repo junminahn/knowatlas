@@ -5,6 +5,8 @@ sidebar_position: 5
 description: Distinguish ML-DSA from ML-KEM, assess end-to-end certificate compatibility, and plan a measured post-quantum PKI migration.
 ---
 
+import { PostQuantumPlanesDiagram } from '@site/src/components/diagrams/pki';
+
 # Post-quantum certificates and migration
 
 Post-quantum cryptography (PQC) addresses cryptographic systems believed to resist relevant attacks by sufficiently capable quantum computers as well as classical computers. Migrating a PKI is not a matter of generating a different CSR: key generation, certificate profiles, CA issuance, TLS behavior, relying-party validation, and trust infrastructure must all interoperate.
@@ -28,6 +30,8 @@ They solve different problems:
 - **Digital signatures** authenticate certificates, revocation information, and protocol messages.
 
 A TLS connection using a hybrid classical + ML-KEM key exchange can still use conventional RSA or ECDSA certificates. Post-quantum key establishment therefore does **not** imply post-quantum certificate authentication.
+
+<PostQuantumPlanesDiagram />
 
 The threat timing also differs. “Harvest now, decrypt later” primarily drives confidentiality migration because recorded traffic may be decrypted in the future. Signature migration addresses future forgery of certificates and authentication exchanges, as well as the long operational lifetime of roots and trust anchors.
 
