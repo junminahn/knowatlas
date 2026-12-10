@@ -93,7 +93,7 @@ const config: Config = {
       items: [
         {
           type: 'docSidebar',
-          sidebarId: 'defaultSidebar',
+          sidebarId: 'guidesSidebar',
           label: 'Guides',
           position: 'left',
         },
@@ -103,7 +103,8 @@ const config: Config = {
           position: 'left',
         },
         {
-          to: '/docs/tools',
+          type: 'docSidebar',
+          sidebarId: 'toolsSidebar',
           label: 'Tools',
           position: 'left',
         },
