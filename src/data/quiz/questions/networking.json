@@ -298,5 +298,605 @@
     ],
     "correctIndex": 2,
     "explanation": "Retries multiply across tiers, so three attempts at each of two hops can produce nine origin attempts. A timeout does not prove the upstream did not commit, so retry eligibility and total budget must be coordinated end to end."
+  },
+  {
+    "id": "net-overview-q3",
+    "guideId": "networking/overview",
+    "anchor": "compare-the-roles",
+    "difficulty": "foundational",
+    "stem": "What is an application delivery controller (ADC) in the overview's role comparison?",
+    "options": [
+      "A deployment category, usually inbound, that can combine reverse proxying, load balancing, Transport Layer Security (TLS) handling, acceleration, and sometimes web application firewall (WAF) functions.",
+      "A distinct Hypertext Transfer Protocol (HTTP) protocol with a required feature checklist that every such controller must implement.",
+      "An outbound intermediary chosen by the client solely to receive requests for other origins.",
+      "A network boundary that translates addresses and creates a protected tunnel but does not handle HTTP requests."
+    ],
+    "correctIndex": 0,
+    "explanation": "The overview calls an ADC a deployment or product category, usually inbound, not a separate protocol or required feature checklist. One component in that category can combine reverse proxying, load balancing, Transport Layer Security (TLS) handling, acceleration, and sometimes web application firewall (WAF) functions."
+  },
+  {
+    "id": "net-overview-q4",
+    "guideId": "networking/overview",
+    "anchor": "resolve-directional-ambiguity",
+    "difficulty": "intermediate",
+    "stem": "An incident diagram labels a proxy only as upstream, and reviewers disagree about who is the client and who is the server. What does the overview advise?",
+    "options": [
+      "Treat upstream as a fixed direction, because requests and responses travel the same way through the diagram.",
+      "Treat the proxy as always the server, since it can never be a client on its outgoing connection.",
+      "Treat client and server as connection-relative, qualify whether client means user agent, immediate peer, or outbound caller, and avoid a fixed upstream label because requests and responses flow in opposite directions.",
+      "Resolve the ambiguity by calling every backend the origin server, regardless of which program gives the authoritative response."
+    ],
+    "correctIndex": 2,
+    "explanation": "A proxy is a server to its incoming peer and a client to its outgoing peer. The overview therefore recommends explicit names for the user agent, immediate peer, or application making an outbound call."
+  },
+  {
+    "id": "net-overview-q5",
+    "guideId": "networking/overview",
+    "anchor": "design-the-chain-not-just-the-component",
+    "difficulty": "advanced",
+    "stem": "A chain has two Transport Layer Security (TLS) hops with an intermediary between them, and different authorization and cache keys at each layer. What does the overview warn about assuming their security properties add?",
+    "options": [
+      "Two encrypted hops prove end-to-end encryption, so plaintext exposure at the intermediary does not matter.",
+      "Security properties do not automatically add: plaintext is exposed at the intermediary, authorization layers can use different identities, and caches can apply different keys, so evaluate the complete path.",
+      "Testing each hop in isolation is sufficient, because composition cannot change what either hop does.",
+      "Duplicated policy is automatically consistent if both layers use the word gateway."
+    ],
+    "correctIndex": 1,
+    "explanation": "Layers compose, but their security properties do not automatically add. The guide directs teams to evaluate the complete path under normal operation, partial failure, and a malicious client."
+  },
+  {
+    "id": "net-overview-q6",
+    "guideId": "networking/overview",
+    "anchor": "distinguish-servers-from-origins",
+    "difficulty": "intermediate",
+    "stem": "One public Hypertext Transfer Protocol (HTTP) origin is routed by a reverse proxy to several web servers and application servers. What defines the origin?",
+    "options": [
+      "The particular machine on which application code happens to run.",
+      "Each backend server, because every selected backend is automatically a separate origin.",
+      "Whether the software role is a web server rather than an application server.",
+      "The authority for which authoritative responses can be produced; the public origin, internal authority, and selected backend should be named separately when they differ."
+    ],
+    "correctIndex": 3,
+    "explanation": "An origin is defined by authority, not by where application code runs or whether roles are on separate machines. This distinction matters for Uniform Resource Locator (URL) generation, certificate identity, cache keys, redirects, and authorization."
+  },
+  {
+    "id": "net-forward-proxies-q3",
+    "guideId": "networking/forward-proxies",
+    "anchor": "connect-creates-a-tunnel",
+    "difficulty": "foundational",
+    "stem": "A client uses CONNECT through a forward proxy to a Hypertext Transfer Protocol Secure (HTTPS) origin without Transport Layer Security (TLS) inspection. What can the proxy observe?",
+    "options": [
+      "The encrypted HTTP paths, headers, and response bodies inside the tunnel, because CONNECT terminates TLS.",
+      "Nothing about the connection, because a blind tunnel hides even the requested authority and timing.",
+      "The requested CONNECT authority, resolved addresses, timing, and byte counts, but not HTTP paths, headers, or bodies inside the tunnel; TLS remains end to end between client and origin.",
+      "Cached responses from inside the tunnel, because ordinary HTTP caching still applies to encrypted messages."
+    ],
+    "correctIndex": 2,
+    "explanation": "With a blind CONNECT tunnel, the proxy is not a TLS endpoint and relays subsequent bytes. It can still observe network metadata even though it cannot read the encrypted application data."
+  },
+  {
+    "id": "net-forward-proxies-q4",
+    "guideId": "networking/forward-proxies",
+    "anchor": "compare-http-proxying-with-socks5",
+    "difficulty": "intermediate",
+    "stem": "A workload must relay User Datagram Protocol (UDP) datagrams and Transmission Control Protocol (TCP) connections through the SOCKS protocol version 5 (SOCKS5), which has no inherent Hypertext Transfer Protocol (HTTP) semantics. Which comparison is correct?",
+    "options": [
+      "SOCKS5 is by itself an encrypted virtual private network (VPN) and anonymity service.",
+      "SOCKS5 supports CONNECT for TCP, BIND for returning TCP connections, and UDP ASSOCIATE for UDP datagrams, while ordinary HTTP proxying and basic CONNECT do not supply UDP support and SOCKS5 itself provides no HTTP caching or filtering.",
+      "HTTP CONNECT supplies UDP relaying, so SOCKS5 adds only HTTP header inspection.",
+      "SOCKS5 provides HTTP caching because it carries HTTP as opaque application data."
+    ],
+    "correctIndex": 1,
+    "explanation": "SOCKS5 relays TCP associations and UDP datagrams without inherent HTTP semantics, and it is not automatically an encrypted VPN or anonymity service. Confidentiality and integrity still depend on the selected method and ordinary application encryption such as Transport Layer Security (TLS)."
+  },
+  {
+    "id": "net-forward-proxies-q5",
+    "guideId": "networking/forward-proxies",
+    "anchor": "decide-where-dns-resolution-happens",
+    "difficulty": "advanced",
+    "stem": "A proxy validates a hostname through the Domain Name System (DNS), resolves it again without safeguards, and connects to an unchecked private address on the second answer. What failure and safeguard apply?",
+    "options": [
+      "Proxy-side resolution eliminates rebinding because the proxy resolver view is always the client's view.",
+      "The correct response is to preserve only the validated IP address and discard the hostname for certificate checks.",
+      "Client-side resolution alone prevents the switch, so policy need not cover redirects or address-family changes.",
+      "This is Domain Name System (DNS) rebinding: cover the actual connected address, redirects, address-family changes, and changing answers, pin the validated address for that connection, and preserve the hostname for Transport Layer Security (TLS) certificate validation."
+    ],
+    "correctIndex": 3,
+    "explanation": "A hostname can first resolve publicly to pass validation and then re-resolve privately when the connection is made. Pinning the validated address for that connection prevents the switch while hostname preservation keeps certificate validation correct."
+  },
+  {
+    "id": "net-forward-proxies-q6",
+    "guideId": "networking/forward-proxies",
+    "anchor": "tls-inspection-changes-the-trust-boundary",
+    "difficulty": "intermediate",
+    "stem": "Transport Layer Security (TLS) inspection terminates a session with the client and creates another with the origin, presenting certificates from a private trust root. What upstream validation obligation remains?",
+    "options": [
+      "The inspector must still validate the origin certificate and hostname correctly; accepting any upstream certificate would replace deliberate inspection with undetected upstream impersonation.",
+      "The inspector may accept any upstream certificate because the private trust root already proves the origin identity.",
+      "Applications that pin certificates should have certificate validation disabled so inspection can proceed.",
+      "Inspection is identical to a blind CONNECT tunnel, so end-to-end TLS confidentiality remains intact across the proxy."
+    ],
+    "correctIndex": 0,
+    "explanation": "Inspection deliberately makes the proxy a plaintext endpoint, so end-to-end TLS confidentiality and integrity no longer hold across it. The proxy must still validate the origin certificate and hostname, and the private root and signing key need governed issuance, custody, expiry, revocation, and removal."
+  },
+  {
+    "id": "net-reverse-proxies-q3",
+    "guideId": "networking/reverse-proxies",
+    "anchor": "route-hosts-and-paths-consistently",
+    "difficulty": "foundational",
+    "stem": "A reverse proxy, a web application firewall (WAF), a framework, and an origin each decode percent-encoded paths differently. What does the guide require?",
+    "options": [
+      "Let each layer decode independently, because a broader route match than the security policy intended is harmless.",
+      "Define one normalization contract for host, decoding, slashes, dot segments, query, and rewrites; reject ambiguous forms where practical, allowlist expected public authorities, and test alternate encodings across authorization and caching.",
+      "Rewrite Host to an internal service name without retaining the validated public host in all cases.",
+      "Use a route match broader than the intended security policy so unknown encodings still reach a backend."
+    ],
+    "correctIndex": 1,
+    "explanation": "Every layer must interpret the same request, and normalization is security-sensitive. Independent decoding can turn one request into different resources for routing, authorization, and caching."
+  },
+  {
+    "id": "net-reverse-proxies-q4",
+    "guideId": "networking/reverse-proxies",
+    "anchor": "bound-buffering-streaming-limits-and-timeouts",
+    "difficulty": "intermediate",
+    "stem": "A reverse proxy fully buffers a server-sent events stream before forwarding it and applies a timeout meant for short requests. What is wrong with that design?",
+    "options": [
+      "Buffering improves streaming because it shields the origin and simplifies every incremental delivery.",
+      "Body limits can safely be enforced only after a complete upload arrives.",
+      "Buffering delays or prevents incremental delivery and consumes resources, while a short-request timeout can kill a healthy long-lived stream; streaming routes need timely flushing, backpressure, and route-aware limits enforced while receiving.",
+      "Timeout ownership does not matter across hops if the proxy timeout is generous."
+    ],
+    "correctIndex": 2,
+    "explanation": "Protocols depending on incremental events need timely flushing and backpressure. The guide calls for explicit limits during receipt and compatible timeout ownership across hops."
+  },
+  {
+    "id": "net-reverse-proxies-q5",
+    "guideId": "networking/reverse-proxies",
+    "anchor": "cache-and-compress-selectively",
+    "difficulty": "intermediate",
+    "stem": "A reverse proxy shared-caches a personalized response because the route is convenient, with the correct Uniform Resource Identifier (URI) but without considering negotiated request context. What governs that decision?",
+    "options": [
+      "Route convenience, because a reverse proxy label makes shared reuse safe.",
+      "The mere presence of Authorization or a Set-Cookie response header, which completes personalization policy.",
+      "Compression savings, because observable length proves the response is safe to share.",
+      "HTTP caching rules, not route convenience, determine storage, freshness, validation, and authorization-related reuse: use explicit directives, include negotiated context in the key, honor Vary, and test tenant and user separation."
+    ],
+    "correctIndex": 3,
+    "explanation": "A shared cache must respect response directives and the correct URI and negotiated request context. Neither Set-Cookie nor the mere presence of Authorization is a complete personalization policy."
+  },
+  {
+    "id": "net-reverse-proxies-q6",
+    "guideId": "networking/reverse-proxies",
+    "anchor": "reconstruct-the-public-request-context-safely",
+    "difficulty": "advanced",
+    "stem": "An application behind a reverse proxy reflects any forwarded host into password-reset links and treats an Internet Protocol (IP) address as a stable user identity. What does the guide say?",
+    "options": [
+      "Select public host and port only from an expected-authority allowlist plus validated values, prefer server-owned public-origin configuration for fixed origins, and use IP addresses only within limits because Network Address Translation (NAT), virtual private networks (VPNs), mobile networks, and shared proxies mean an IP address is not a stable user identity or a substitute for authentication.",
+      "Reflected forwarded hosts are safe because forwarding fields are facts once a proxy appends them.",
+      "An IP address is a stable identifier because one user cannot change networks and many users cannot share an address.",
+      "Forwarded host should be used even when it conflicts with the expected public authority, to preserve caller choice."
+    ],
+    "correctIndex": 0,
+    "explanation": "Blindly accepted host values can poison links, redirects, cache behavior, and tenant routing. The guide recommends one canonical validated request context and warns that IP identity is unstable."
+  },
+  {
+    "id": "net-load-balancing-q3",
+    "guideId": "networking/load-balancing",
+    "anchor": "balance-at-the-right-layer",
+    "difficulty": "foundational",
+    "stem": "When does the guide say to choose Layer 7 (L7) request balancing instead of Layer 4 (L4) transport balancing?",
+    "options": [
+      "Whenever encrypted passthrough is required, because L7 preserves end-to-end encryption without a trust boundary.",
+      "Whenever connection counts look even, because equal connections prove equal amounts of work for multiplexed protocols.",
+      "Only when per-request route, policy, or health signals are required and the team accepts Transport Layer Security (TLS) termination, its trust boundary, and protocol-processing cost; otherwise Layer 4 is simpler and preserves end-to-end encryption.",
+      "Always, because selecting a whole transport association cannot represent very different amounts of work."
+    ],
+    "correctIndex": 2,
+    "explanation": "Layer 4 selects a connection or similar association and can pass encrypted traffic through. Layer 7 selects individual requests or messages but must understand framing, streaming, authentication, and response semantics."
+  },
+  {
+    "id": "net-load-balancing-q4",
+    "guideId": "networking/load-balancing",
+    "anchor": "select-an-algorithm-for-the-workload",
+    "difficulty": "intermediate",
+    "stem": "Round robin gives endpoints equal request counts, but costs and durations differ sharply and one endpoint is saturated. What does the guide conclude?",
+    "options": [
+      "Equal request counts guarantee equal load, so saturation must be unrelated to assignment.",
+      "Round robin does not guarantee equal cost or completion time; measure utilization, in-flight work, queueing, latency, errors, and saturation, and consider least-outstanding selection only where in-flight counts are observable because it still does not itself measure downstream pressure.",
+      "Weighted selection automatically knows current capacity and saturation from the configured weights.",
+      "Consistent hashing guarantees uniform key popularity and removes the need for data-placement design."
+    ],
+    "correctIndex": 1,
+    "explanation": "Request cost, payload, locality, duration, hotspots, and downstream latency can differ substantially. Equal assignment totals are therefore not a sufficient load signal."
+  },
+  {
+    "id": "net-load-balancing-q5",
+    "guideId": "networking/load-balancing",
+    "anchor": "drain-before-removal",
+    "difficulty": "advanced",
+    "stem": "During deployment an endpoint is deregistered and immediately terminated while long-lived streams are in flight. How does graceful draining differ?",
+    "options": [
+      "Deregistration alone drains existing work, so no deadline or replacement capacity is needed.",
+      "Removing a health signal is the same as draining, and existing streams should be terminated at once.",
+      "A drain can guarantee completion of unbounded streams if the health check is repeated often enough.",
+      "Stop new assignments, prevent new connections where the protocol allows, keep existing requests and streams alive until in-flight work finishes or a bounded deadline expires, then terminate deliberately and remove registrations after connections are gone."
+    ],
+    "correctIndex": 3,
+    "explanation": "Draining is a lifecycle, not just a health-check toggle. It cannot guarantee completion of unbounded streams or jobs, so client reconnect behavior and replacement capacity must be defined."
+  },
+  {
+    "id": "net-load-balancing-q6",
+    "guideId": "networking/load-balancing",
+    "anchor": "coordinate-local-and-global-traffic-management",
+    "difficulty": "advanced",
+    "stem": "A global design shortens a Domain Name System (DNS) time-to-live (TTL) to make failover instant and assumes anycast routing chooses the healthiest, least-loaded, lowest-latency region. What does the guide say?",
+    "options": [
+      "Both assumptions are wrong: DNS steering faces resolver and application caching, connection reuse, and resolver-location effects and gives no per-request feedback, while anycast paths reflect routing topology rather than application health, load, or necessarily lowest latency, and withdrawing an announcement does not drain work.",
+      "A shorter TTL makes failover instantaneous and weighted DNS answers react to each selected site's current load.",
+      "Anycast withdrawal drains existing application work, so local health checks become unnecessary during regional failure.",
+      "Geographic DNS answers prove a user's precise location and fastest path, so local balancing can be omitted."
+    ],
+    "correctIndex": 0,
+    "explanation": "Global management usually has coarser and slower information than local balancing. It still needs local health checks, overload controls, and a partial-regional-failure plan."
+  },
+  {
+    "id": "net-api-gateways-q3",
+    "guideId": "networking/api-gateways",
+    "anchor": "establish-identity-at-the-correct-boundary",
+    "difficulty": "foundational",
+    "stem": "Clients can reach an application programming interface (API) directly, bypassing a gateway, and the gateway-to-API channel cannot be authenticated. Who must verify credentials?",
+    "options": [
+      "The gateway alone, because network location behind it is strong enough context even with a direct path.",
+      "Either side interchangeably, because client-supplied identity headers can be forwarded without removing originals.",
+      "The API must remain the credential verifier and gateway checks are defense-in-depth only; gateway-as-verifier requires a mandatory path for all traffic and an authenticated gateway-to-API channel, for example with mutual Transport Layer Security (mTLS).",
+      "The client, because possessing a credential allows it to decide whether gateway assertions are trustworthy."
+    ],
+    "correctIndex": 2,
+    "explanation": "If any direct-to-API path exists or the gateway-to-API channel cannot be authenticated, gateway verification cannot be the sole boundary. Client-supplied identity versions must be removed before the gateway sets its own."
+  },
+  {
+    "id": "net-api-gateways-q4",
+    "guideId": "networking/api-gateways",
+    "anchor": "validate-inputs-and-bound-their-cost",
+    "difficulty": "intermediate",
+    "stem": "Gateway schema validation passes a request's structure, yet the actor does not own the tenant object named in it. What can schema validation establish?",
+    "options": [
+      "It can check structure and declared value constraints and reject malformed work early, but it does not establish object permissions, tenant ownership, business invariants, or current permission; gateway and service contracts need one publishing owner and compatibility tests to avoid drift and ambiguous parsing.",
+      "It proves tenant ownership because a structurally valid tenant identifier has been authenticated.",
+      "It removes the need for service authorization because malformed requests are the only bypass risk.",
+      "Generated and manually maintained rules cannot drift if both are deployed at the gateway."
+    ],
+    "correctIndex": 0,
+    "explanation": "Schema validation is a structural check, not an authorization decision. Differences in parsing or normalization between gateway and service can create bypasses even when each component looks correct alone."
+  },
+  {
+    "id": "net-api-gateways-q5",
+    "guideId": "networking/api-gateways",
+    "anchor": "preserve-errors-secrets-and-evidence",
+    "difficulty": "advanced",
+    "stem": "An application programming interface (API) gateway replaces every upstream failure with a generic success or server-error status and logs authorization headers to aid debugging. What does the guide require instead?",
+    "options": [
+      "Collapse failures, because clients cannot use distinctions among authentication, authorization, throttling, overload, and timeout outcomes.",
+      "Preserve protocol distinctions among malformed requests, failed authentication, denied authorization, throttling, invalid upstream responses, overload, and timeouts (for Hypertext Transfer Protocol (HTTP), distinctions among 401, 403, 429, 502, 503, and 504), and redact authorization headers, cookies, API keys, and sensitive parameters while treating bodies as potentially sensitive.",
+      "Log full request and response bodies by default, because a generated request identifier proves identity and authorizes payload inspection.",
+      "Return success when gateway work completes, even if the upstream operation failed, and expose stack traces for diagnosis."
+    ],
+    "correctIndex": 1,
+    "explanation": "Status distinctions help clients and operators react correctly, and telemetry should identify route, policy, upstream, timing, and failure reason without becoming a credential archive. A generated request identifier aids correlation but does not prove identity."
+  },
+  {
+    "id": "net-api-gateways-q6",
+    "guideId": "networking/api-gateways",
+    "anchor": "distinguish-runtime-policy-from-api-management",
+    "difficulty": "intermediate",
+    "stem": "A team conflates per-request gateway enforcement with the broader lifecycle around an application programming interface (API) and grants management-plane administrators unrestricted runtime data-path permissions. What is the distinction?",
+    "options": [
+      "Management is runtime enforcement, and runtime policy is the catalog and lifecycle process around it.",
+      "A portal and monetization are required before any gateway can enforce a per-request policy.",
+      "Management-plane credentials and runtime data-path permissions are the same boundary, so separation would slow publication.",
+      "Runtime policy is per-request enforcement in the data path, such as routing, credential checks, limits, and validation, while the management plane defines and publishes that policy and lifecycle data; keep administrative credentials separate from runtime permissions and define behavior when management is unavailable."
+    ],
+    "correctIndex": 3,
+    "explanation": "API management can include discovery, onboarding, credential administration, change management, and business operations, but not every program needs a portal or monetization. The planes have different permissions and failure behavior."
+  },
+  {
+    "id": "net-kubernetes-ingress-q3",
+    "guideId": "networking/kubernetes-ingress",
+    "anchor": "start-with-a-service-not-an-ingress",
+    "difficulty": "foundational",
+    "stem": "Why should engineers start with a Kubernetes Service before defining Ingress for external Hypertext Transfer Protocol (HTTP) access?",
+    "options": [
+      "A Service type LoadBalancer by itself supplies HTTP host matching, Uniform Resource Locator (URL) rewrites, and request-level routing.",
+      "An Ingress backend references a Service by name and port, and the Service provides the stable logical backend set, name, and usually a stable virtual Internet Protocol (IP) address while Pod addresses churn; its basic distribution does not itself provide rich HTTP routing.",
+      "Pod addresses are durable, so a Service is optional when an Ingress lists them directly.",
+      "A Service defines public exposure and TLS policy, making Ingress routing rules unnecessary."
+    ],
+    "correctIndex": 1,
+    "explanation": "EndpointSlices track changing backends behind the Service abstraction. Until that logical set and endpoint selection exist, a controller has nothing durable to route to as Pods churn."
+  },
+  {
+    "id": "net-kubernetes-ingress-q4",
+    "guideId": "networking/kubernetes-ingress",
+    "anchor": "use-gateway-api-for-role-oriented-routing",
+    "difficulty": "intermediate",
+    "stem": "In the Kubernetes Gateway application programming interface (API), what allows a route to attach to a Gateway listener?",
+    "options": [
+      "The route's preference alone, regardless of the GatewayClass or listener rules.",
+      "A GatewayClass definition of listeners and routes, with no bidirectional choice between route and Gateway.",
+      "Both choices must allow it: the route names Gateway parents through parentRefs, and the listener's allowedRoutes restricts which route kinds and namespaces may attach; a Gateway references exactly one GatewayClass.",
+      "Creation of the Gateway alone, because any route in any namespace automatically attaches to every listener."
+    ],
+    "correctIndex": 2,
+    "explanation": "Gateway API separates infrastructure ownership from application routing. Attachment succeeds only when route references and listener rules both allow it, and the controller translates that combined intent into an implementation."
+  },
+  {
+    "id": "net-kubernetes-ingress-q5",
+    "guideId": "networking/kubernetes-ingress",
+    "anchor": "recognize-portability-boundaries",
+    "difficulty": "intermediate",
+    "stem": "An Ingress manifest moved to a different controller remains valid, but rewrites, timeout behavior, and authentication silently change. What explains this?",
+    "options": [
+      "A valid object proves identical security and availability behavior on every controller.",
+      "Annotations are part of the portable Ingress core, so moving the manifest preserves their values everywhere.",
+      "Gateway API eliminates implementation differences in provisioning, filter semantics, conflict handling, and scaling.",
+      "Those behaviors are commonly configured by implementation-specific Ingress annotations absent from the portable core; moving the manifest without them can silently change behavior, and Gateway API typed fields reduce but do not eliminate implementation differences, so test with the actual controller and data plane."
+    ],
+    "correctIndex": 3,
+    "explanation": "Infrastructure provisioning and supported features remain implementation boundaries even with typed fields. Accepted API objects are only the start of verification with real requests and negative cases."
+  },
+  {
+    "id": "net-kubernetes-ingress-q6",
+    "guideId": "networking/kubernetes-ingress",
+    "anchor": "design-tls-and-client-address-handling-deliberately",
+    "difficulty": "advanced",
+    "stem": "A backend trusts X-Forwarded-* headers from any Internet source and assumes it always sees the original source Internet Protocol (IP) address. What two flaws does the guide identify?",
+    "options": [
+      "Forwarded headers are trustworthy only from known proxy hops that sanitize untrusted input and rewrite consistently; preserving the original source IP is a separate environment-dependent load-balancer or Service/cloud-provider mechanism, so verify the address the backend actually observes.",
+      "Any client-supplied forwarded header is safe once one trusted proxy appends its value.",
+      "Header preservation and source-IP preservation are the same mechanism, so either one proves the other.",
+      "Trusting client addresses from headers is safe if redirects and rate-limit logs use the same unvalidated value."
+    ],
+    "correctIndex": 0,
+    "explanation": "Spoofed address, host, or protocol values can mislead redirects, logs, rate limits, and authorization. The design must document which hop sets each field and test TLS and client-address handling with the real data plane."
+  },
+  {
+    "id": "net-service-mesh-q3",
+    "guideId": "networking/service-mesh",
+    "anchor": "compare-proxy-placement-models",
+    "difficulty": "foundational",
+    "stem": "What does sidecarless mean for a service mesh proxy placement model?",
+    "options": [
+      "No enforcement component exists, because workloads run without any proxy or other mediation mechanism.",
+      "It describes workload packaging with little or no per-workload proxy footprint, often using a remote or shared proxy; exactly which component terminates connections, holds credentials, emits telemetry, and enforces policy must still be identified.",
+      "A per-workload sidecar is always isolated and secure merely because it is per-workload.",
+      "A shared proxy is always less secure, regardless of implementation, tenants, and threat model."
+    ],
+    "correctIndex": 1,
+    "explanation": "Placement models trade workload association and localized failure against overhead, shared blast radius, extra hops, and tenant isolation. Shared does not always mean less secure, and per-workload does not always mean isolated."
+  },
+  {
+    "id": "net-service-mesh-q4",
+    "guideId": "networking/service-mesh",
+    "anchor": "distinguish-discovery-routing-and-load-balancing",
+    "difficulty": "intermediate",
+    "stem": "A mesh registry returns the current healthy endpoints for a logical service, but traffic still reaches the wrong service version. Which functions have been confused?",
+    "options": [
+      "Discovery, because a registry record is itself a Layer 7 (L7) route to a version.",
+      "Load balancing, because choosing a version is the same decision as choosing among that version's eligible endpoints.",
+      "Discovery answers which endpoints represent the logical service, routing answers which service or version should receive the request, and load balancing then chooses among that version's eligible endpoints; a registry or Domain Name System (DNS) answer is not a Layer 7 (L7) route.",
+      "Routing, because path and header inputs are supplied automatically by endpoint registration."
+    ],
+    "correctIndex": 2,
+    "explanation": "These functions cooperate but answer different questions, with different inputs and failure concerns. Stale discovery also does not necessarily drain established connections immediately."
+  },
+  {
+    "id": "net-service-mesh-q5",
+    "guideId": "networking/service-mesh",
+    "anchor": "plan-for-control-plane-failure",
+    "difficulty": "advanced",
+    "stem": "A service mesh control plane becomes unavailable. A team claims all proxies must stop at once, while another claims the system can run unchanged indefinitely. What does the guide say?",
+    "options": [
+      "All proxies must stop immediately whenever any control-plane function fails.",
+      "Existing configuration proves the mesh can remain unchanged indefinitely, including identity rotation and discovery updates.",
+      "Telemetry export failure and configuration-distribution failure always have identical forwarding effects.",
+      "There is no universal result: proxies may continue with last valid configuration, but new routes and policies stop converging, discovery can go stale, new workloads may be unable to join, and credential expiry can turn a prolonged outage into traffic failure, so test partitions and restarts."
+    ],
+    "correctIndex": 3,
+    "explanation": "Configuration, discovery, identity issuance, telemetry, and authorization dependencies fail independently. A surviving request path is not proof of indefinite operation, and an outage is not proof every proxy must stop immediately."
+  },
+  {
+    "id": "net-service-mesh-q6",
+    "guideId": "networking/service-mesh",
+    "anchor": "build-consistent-bounded-telemetry",
+    "difficulty": "intermediate",
+    "stem": "Mesh dashboards count inbound and outbound observations of the same call as separate end-to-end requests, hide retries, and use unbounded user identifiers as metric labels. What telemetry corrections does the guide require?",
+    "options": [
+      "Decide whether dashboards measure attempts or end-to-end requests and make retries visible, standardize service, workload, route, status, and timing semantics, control cardinality by avoiding raw user identifiers, session identifiers, arbitrary Uniform Resource Locators (URLs), full query strings, and unbounded errors as labels, and redact sensitive payloads.",
+      "Counting both proxy observations is correct because each sighting is a separate logical call.",
+      "Encrypted passthrough exposes application responses to the mesh merely because the connection is mediated.",
+      "High-cardinality labels improve comparability even when names, templates, histogram boundaries, and clocks differ."
+    ],
+    "correctIndex": 0,
+    "explanation": "Inbound and outbound proxies can observe the same logical call twice, so retry and attempt visibility must be deliberate. Detailed investigation belongs in sampled traces or protected logs, not unbounded metric labels."
+  },
+  {
+    "id": "net-cdn-and-waf-q3",
+    "guideId": "networking/cdn-and-waf",
+    "anchor": "map-the-delivery-path",
+    "difficulty": "foundational",
+    "stem": "A request misses in the browser cache and then misses at a content delivery network (CDN) point of presence (PoP). What does the delivery path describe next?",
+    "options": [
+      "The PoP must fetch directly from the origin because an origin shield can never satisfy a PoP miss.",
+      "A cache miss always means an origin request, with no intermediate tier able to satisfy it.",
+      "The PoP may consult an origin shield if one is configured and otherwise the origin; the response returns through tiers and may be stored at each tier under its policy, and concurrent misses for the same key may be collapsed where sharing rules allow.",
+      "A cache hit at the PoP proves the browser cache was bypassed and the origin generated a fresh response."
+    ],
+    "correctIndex": 2,
+    "explanation": "A shield can reduce origin traffic when many PoPs miss the same object, but adds another cache, policy boundary, and possible stale source. Misses from revalidation also differ from full transfers."
+  },
+  {
+    "id": "net-cdn-and-waf-q4",
+    "guideId": "networking/cdn-and-waf",
+    "anchor": "choose-an-invalidation-strategy",
+    "difficulty": "intermediate",
+    "stem": "A team issues a purge for an emergency content change and assumes the old representation is instantly erased everywhere and stale serving is forbidden. What does the invalidation comparison say?",
+    "options": [
+      "Purge guarantees immediate global erasure, regardless of propagation, wildcard scope, rate limits, acknowledgement, or downstream caches.",
+      "Purge targets emergency or event-driven changes but propagation and acknowledgement vary and downstream caches may remain; short freshness bounds reuse until expiry, versioned URLs create a new key without necessarily erasing old objects, and stale-on-error or stale-while-revalidate must be deliberately chosen per data class.",
+      "Versioned URLs erase old objects automatically when references change together.",
+      "Serving stale content always hides outages safely, including obsolete authorization decisions."
+    ],
+    "correctIndex": 1,
+    "explanation": "No single strategy is sufficient by itself: lifetime, validation, purge, versioning, and staleness policy have different constraints. Broad purges should be reserved for exceptional changes."
+  },
+  {
+    "id": "net-cdn-and-waf-q5",
+    "guideId": "networking/cdn-and-waf",
+    "anchor": "separate-edge-security-capabilities",
+    "difficulty": "intermediate",
+    "stem": "A web application firewall (WAF) rule is deployed for a known vulnerability while the origin code remains unfixed, and the team cancels the patch. How does the guide classify that rule?",
+    "options": [
+      "A permanent secure-code fix, because external inspection removes the underlying weakness.",
+      "A substitute for authentication and object-level authorization at the origin.",
+      "Upstream network capacity that by itself absorbs packet and connection floods.",
+      "Virtual patching: a temporary risk-reduction layer that can reduce exposure before or while the origin is fixed, with false positives and bypass potential, not a substitute for a secure-code change and regression test."
+    ],
+    "correctIndex": 3,
+    "explanation": "A WAF can inspect HTTP messages when it can see plaintext, but it does not replace secure design, patching, authentication, or object authorization. DDoS and bot controls also remain separate capabilities."
+  },
+  {
+    "id": "net-cdn-and-waf-q6",
+    "guideId": "networking/cdn-and-waf",
+    "anchor": "prevent-cache-assisted-data-exposure",
+    "difficulty": "advanced",
+    "stem": "A multi-tenant cache key omits host and scheme, letting one tenant's response be served under another tenant's name, while cache and origin normalize paths differently. Which failures are present?",
+    "options": [
+      "Cache poisoning from unkeyed inputs changing a response later served under another key, compounded by normalization disagreement; purging removes the poisoned object but does not fix the disagreement, so prefer deny-by-default caching for authenticated and dynamic responses and test duplicate and unusual inputs.",
+      "Only a hit-ratio problem, because serving a cached response under the wrong tenant name cannot result from key design.",
+      "Cookies automatically prevent the leak, so explicit directives and key behavior are unnecessary.",
+      "Dynamic acceleration proves the response was cacheable, so acceleration and cache correctness need not be evaluated separately."
+    ],
+    "correctIndex": 0,
+    "explanation": "The guide separates personalized leakage, cache poisoning, normalization disagreement, and deceptive caching. Correctness requires matching cache keys and sharing policy to every input that changes content, authorization, tenancy, encoding, or language."
+  },
+  {
+    "id": "net-nat-firewalls-and-vpns-q3",
+    "guideId": "networking/nat-firewalls-and-vpns",
+    "anchor": "port-forwarding-is-not-reverse-proxying",
+    "difficulty": "foundational",
+    "stem": "Port forwarding sends traffic arriving at one address and port to another socket. How is that different from reverse proxying?",
+    "options": [
+      "Port forwarding parses the authority and path, terminates Transport Layer Security (TLS), and creates an upstream Hypertext Transfer Protocol (HTTP) request.",
+      "Reverse proxying only rewrites addresses and ports while the internal server receives the untouched application protocol in all cases.",
+      "Port forwarding typically uses destination translation or a transport relay selected by transport-facing fields, with the internal server still handling the application protocol; a reverse proxy accepts HTTP, can terminate TLS, parses the message, applies policy, chooses an upstream by authority or path, and creates an upstream request.",
+      "A product using a transport proxy necessarily implements NAT rather than port forwarding behavior."
+    ],
+    "correctIndex": 2,
+    "explanation": "Observed termination behavior matters more than the product label. The guide cautions to check whether Transmission Control Protocol (TCP) or TLS terminates and whether original peer information is exposed before assuming either behavior."
+  },
+  {
+    "id": "net-nat-firewalls-and-vpns-q4",
+    "guideId": "networking/nat-firewalls-and-vpns",
+    "anchor": "compare-filtering-boundaries",
+    "difficulty": "foundational",
+    "stem": "A stateful firewall allows return traffic matching an allowed conversation. Does that make it application-aware enough to authorize an object in a Hypertext Transfer Protocol Secure (HTTPS) request?",
+    "options": [
+      "Yes, because tracking a flow means it parses HTTP bodies and proves object-level authorization.",
+      "No: stateful tracking lets return traffic match an allowed conversation without separate rules, but permitted application traffic can still contain attacks or abuse; a web application firewall (WAF) needs plaintext HTTP visibility and still cannot replace application authorization.",
+      "Stateless packet filters track conversations, while stateful firewalls decide each packet without any flow state.",
+      "Stateful filtering and WAF are synonyms, with both answering only address and port questions."
+    ],
+    "correctIndex": 1,
+    "explanation": "Stateful describes flow tracking, not application awareness. Network policy coverage and identity semantics likewise depend on the actual enforcement point."
+  },
+  {
+    "id": "net-nat-firewalls-and-vpns-q5",
+    "guideId": "networking/nat-firewalls-and-vpns",
+    "anchor": "design-split-tunneling-and-dns-together",
+    "difficulty": "advanced",
+    "stem": "Split tunneling sends selected destinations through a virtual private network (VPN) while other traffic goes direct, but private names begin resolving to unreachable addresses. What must be designed and tested together?",
+    "options": [
+      "Packet routing alone, because Domain Name System (DNS) resolution automatically follows the tunnel route in every state.",
+      "Only the tunnel route, because allowing an address guarantees its required private DNS answer.",
+      "Only the resolver choice, because resolved addresses do not affect routes or firewall rules.",
+      "Design split-tunnel routing and DNS together: document resolver and search domains per tunnel state, private and public zone separation, how resolved addresses map to routes and firewall rules, and behavior on connect, drop, and reconnect, then test both name-resolution and connection paths."
+    ],
+    "correctIndex": 3,
+    "explanation": "A client can resolve through one network and connect through another, causing private-name failures or disclosure. Allowing a route without its private DNS answer is as broken as resolving a name whose addresses cannot be reached."
+  },
+  {
+    "id": "net-nat-firewalls-and-vpns-q6",
+    "guideId": "networking/nat-firewalls-and-vpns",
+    "anchor": "choose-the-narrowest-useful-boundary",
+    "difficulty": "intermediate",
+    "stem": "The requirement is only to let private-address workloads reach external addresses. What separate question does the guide attach to the candidate mechanism of Network Address Translation (NAT) with explicit egress policy?",
+    "options": [
+      "Which destinations and compromised-workload paths are allowed, since NAT provides translation and a possible stable exit address but is not by itself authentication, destination policy, or protection against a compromised workload borrowing the egress path.",
+      "Whether NAT replicates workload state, because translation mappings make every replica's sessions available after failure.",
+      "Which Host routing rules NAT will apply, because NAT inherently chooses an upstream by Host.",
+      "Whether every added mechanism is unnecessary because one broad bundled boundary guarantees the needed outcome."
+    ],
+    "correctIndex": 0,
+    "explanation": "The narrowest-boundary table pairs NAT for address reachability with an explicit destination question. Each added intermediary still receives metadata and becomes a failure dependency."
+  },
+  {
+    "id": "net-architecture-selection-q3",
+    "guideId": "networking/architecture-selection",
+    "anchor": "match-the-starting-stack-to-the-scenario",
+    "difficulty": "foundational",
+    "stem": "For a public static web app, what does the guide list as the minimal starting point before adding a Content Delivery Network (CDN) or a Web Application Firewall (WAF)?",
+    "options": [
+      "The full reference chain from CDN and WAF through an API gateway to load-balanced origins, because every tier is mandatory.",
+      "A Hypertext Transfer Protocol Secure (HTTPS) static origin with restricted writes and a small deployment path; add a CDN for distributed delivery, cacheable assets, or origin shielding, and a WAF only for an identified HTTP threat.",
+      "An API gateway for shared quotas and protocol mediation, even if no shared policy need has been demonstrated.",
+      "A service mesh, because east-west mediation is required before static content can be served."
+    ],
+    "correctIndex": 1,
+    "explanation": "The scenario table gives illustrative minimal stacks, not mandatory tiers. Add a component only for a demonstrated need that an existing component cannot safely own."
+  },
+  {
+    "id": "net-architecture-selection-q4",
+    "guideId": "networking/architecture-selection",
+    "anchor": "make-health-checks-and-draining-agree",
+    "difficulty": "foundational",
+    "stem": "During a rollout, a team removes an address from Domain Name System (DNS) and immediately terminates instances, claiming draining is complete. What does the guide require instead?",
+    "options": [
+      "DNS removal is prompt draining because caches and retained connections do not affect the path.",
+      "Terminate existing long-lived work at once, since bounded drain periods are only for cached DNS answers.",
+      "First stop new assignments, then let existing requests and connections finish within a bounded drain period, accounting for long polling, WebSockets, streams, and queued work, because clients and intermediaries cache answers and retain connections.",
+      "Keep readiness and liveness identical so a dependency-heavy check can restart every instance during a shared outage."
+    ],
+    "correctIndex": 2,
+    "explanation": "Removing an address from DNS alone is not prompt draining. Health decisions should stay separate, and health endpoints should not become expensive or unauthenticated information leaks."
+  },
+  {
+    "id": "net-architecture-selection-q5",
+    "guideId": "networking/architecture-selection",
+    "anchor": "establish-the-trusted-proxy-chain",
+    "difficulty": "intermediate",
+    "stem": "Multiple proxies forward client context, but each assumes a neighboring product's default for which list position the backend reads and whether fields are appended or overwritten. What must the chain define?",
+    "options": [
+      "Trust the first or last address by habit, because one position is universally authentic.",
+      "Accept client-supplied Forwarded and X-Forwarded-For values at the public boundary and append after them.",
+      "Let spoofed host or scheme influence password-reset links, redirects, cache keys, and authorization.",
+      "One documented convention for the whole chain: remove or overwrite untrusted forwarding headers at the public boundary, accept them only from configured trusted peers, and specify which hop overwrites versus appends, list order, and which position the backend reads, tested at every hop."
+    ],
+    "correctIndex": 3,
+    "explanation": "Forwarding headers are assertions, not facts, and backends need an explicit trusted-hop policy. The guide warns not to blindly select the first or last address from a list."
+  },
+  {
+    "id": "net-architecture-selection-q6",
+    "guideId": "networking/architecture-selection",
+    "anchor": "test-composition-specific-security-risks",
+    "difficulty": "advanced",
+    "stem": "A frontend and backend Hypertext Transfer Protocol (HTTP) parser pair disagree about message framing, so they see different request boundaries. What risk and response does the guide describe?",
+    "options": [
+      "Request smuggling exploits parser disagreements about framing, paths, duplicate fields, or downgrade; reject ambiguous framing, use consistent normalization, keep components maintained, and test frontend and backend pairs together rather than in isolation.",
+      "Ambiguous framing can be forwarded safely if each component passes its own isolated tests.",
+      "Conflicting Content-Length and Transfer-Encoding interpretations are harmless when a gateway is present.",
+      "Request-boundary disagreements are only a logging issue because status codes prove which interpretation was used."
+    ],
+    "correctIndex": 0,
+    "explanation": "A control correct in isolation can be bypassed when two tiers decode the same request differently. Composition testing should also cover cache poisoning, direct-origin access, forwarded headers, and upgrade handling."
   }
 ]

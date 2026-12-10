@@ -58,5 +58,125 @@
     ],
     "correctIndex": 3,
     "explanation": "The guide warns that DPoP-binding the local API token does not automatically sender-constrain the vault handle or exchange, refresh, and logout endpoints. A current body handle accepted alone is therefore a bearer credential, and rotation only limits reuse of older handles."
+  },
+  {
+    "id": "auth-browser-backend-q3",
+    "guideId": "authentication/browser-backend",
+    "anchor": "choose-deliberately",
+    "difficulty": "foundational",
+    "stem": "A team is choosing between a backend session with a backend-for-frontend (BFF) and a standards-based access-token design for its application programming interface (API). Which pair of considerations does the guide present for that choice?",
+    "options": [
+      "Use a backend session whenever several backend instances serve requests, because process-local memory alone can hold the shared session and replay state.",
+      "There is a universal winner, so the API should always use the same design regardless of which clients call it or whether provider tokens may enter the browser.",
+      "If the API only serves your own browser, a backend session/BFF is often the smallest trust boundary; if other first-party or third-party clients call the API, a standards-based access-token API may fit better.",
+      "If the browser must never see provider tokens, put those tokens in browser storage so the transport can stay simple, regardless of the local session design."
+    ],
+    "correctIndex": 2,
+    "explanation": "The guide rejects a universal winner and asks who calls the API: a backend session/BFF is often the smallest trust boundary for a browser-only API, while other clients may fit a standards-based access-token API. It also says provider tokens should stay in a backend vault when the browser must never see them, and multiple instances need shared rather than process-local state."
+  },
+  {
+    "id": "auth-browser-backend-q4",
+    "guideId": "authentication/browser-backend",
+    "anchor": "two-common-application-designs",
+    "difficulty": "intermediate",
+    "stem": "In a backend-session design, the backend stores the session and gives the browser an opaque session identifier in an HttpOnly, Secure cookie. A developer says HttpOnly alone prevents cross-site request forgery (CSRF). What does the guide require instead?",
+    "options": [
+      "Treat HttpOnly as keeping the identifier out of JavaScript, not as CSRF prevention; add strict origin checks, CSRF tokens, and safe Cross-Origin Resource Sharing (CORS) settings, rotate the session identifier after sign-in and privilege changes, and set absolute and idle expiry with server-side revocation.",
+      "Accept the developer's claim and skip origin checks and CSRF tokens, because JavaScript being unable to read the cookie stops forged cross-site requests.",
+      "Use Cross-Origin Resource Sharing (CORS) alone as the CSRF defense, since browser read permission is equivalent to protecting state-changing cookie-authenticated requests.",
+      "Keep the same session identifier indefinitely, because rotation after sign-in and explicit expiry are optional refinements rather than session-design requirements."
+    ],
+    "correctIndex": 0,
+    "explanation": "HttpOnly keeps the session identifier out of JavaScript but does not prevent CSRF. The guide calls for strict origin checks, CSRF tokens, safe CORS settings, identifier rotation after sign-in and privilege changes, explicit expiry, and server-side revocation; CORS alone is not CSRF protection."
+  },
+  {
+    "id": "auth-browser-backend-q5",
+    "guideId": "authentication/browser-backend",
+    "anchor": "a-hybrid-vault-provider-tokens-issue-local-credentials",
+    "difficulty": "intermediate",
+    "stem": "In a hybrid design, a backend keeps upstream tokens from an identity provider (IdP) in a server-side vault and gives the browser separate local credentials for its application programming interface (API). How does the guide separate the three credentials and their lifetimes?",
+    "options": [
+      "Store the upstream provider tokens in browser memory as the API credential, keep the application access token in the backend vault, and use the vault-session handle only to authorize API requests.",
+      "Send the IdP authorization code to the browser as the vault-session handle, and treat that code as the long-lived application access token for API calls.",
+      "Use one credential for all purposes: the vault-session handle authorizes API requests, refreshes upstream tokens, and replaces the short-lived application access token, so the three lifetimes do not need separate tracking.",
+      "Keep upstream provider tokens in the backend vault for communicating with the IdP and provider APIs, give the browser a vault-session handle (in an HttpOnly cookie or browser-visible session storage) only to refresh or revoke that vault session, and issue a separate short-lived application access token held in browser memory to authorize API requests."
+    ],
+    "correctIndex": 3,
+    "explanation": "The hybrid separates upstream provider tokens in the backend vault, a handle that refreshes or revokes the vault session, and a short-lived application access token in browser memory for API authorization. The guide presents those as three credentials with different owners, purposes, and lifetimes."
+  },
+  {
+    "id": "auth-browser-backend-q6",
+    "guideId": "authentication/browser-backend",
+    "anchor": "two-common-application-designs",
+    "difficulty": "advanced",
+    "stem": "An application programming interface (API) accepts a short-lived application access token that the browser normally sends in the Authorization header. What does the guide say about validating that token and about replay and storage?",
+    "options": [
+      "A valid signature is enough: the API need not check the exact issuer, audience, algorithm, or expiry, and a Bearer token cannot be replayed by whoever obtains it.",
+      "Validate the exact issuer, audience, signature, algorithm, and expiry; keep a Bearer token short-lived and in memory where practical because whoever obtains it can replay it, prevent cross-site scripting (XSS) regardless of storage, and consider a Demonstrating Proof of Possession (DPoP)-bound token only with its added key, nonce, and replay-management complexity.",
+      "Put the Bearer token in persistent browser storage to reduce the impact of an XSS compromise, because persistent storage shortens the lifetime of a stolen token.",
+      "Choose a DPoP-bound token instead of a Bearer token and then skip XSS prevention, because sender constraint makes malicious code in the browser irrelevant."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide requires exact issuer, audience, signature, algorithm, and expiry validation for a short-lived access token. A Bearer token can be replayed by its holder, so it should be short-lived and kept in memory where practical, while DPoP adds key and replay-management complexity and does not remove the need for XSS prevention."
+  },
+  {
+    "id": "auth-flow-patterns-q3",
+    "guideId": "authentication/flow-patterns",
+    "anchor": "pattern-3-direct-spa-authorization",
+    "difficulty": "foundational",
+    "stem": "A single-page application (SPA) runs an OpenID Connect (OIDC) authorization-code flow with Proof Key for Code Exchange (PKCE) directly against an authorization server, with no application backend brokering sign-in. A developer proposes hiding a reusable client secret in the shipped JavaScript. What does the guide say instead?",
+    "options": [
+      "Obfuscating the secret in shipped JavaScript makes it safe, because browser users and developer tools cannot recover a reusable secret from public code.",
+      "The client identifier, registered redirect addresses, and PKCE together authenticate the public client and prove its identity to the authorization server.",
+      "Because there is no application backend in the sign-in path, the frontend can hide provider tokens and enforce permissions, and the resource API need not validate every token itself.",
+      "A SPA cannot safely contain a reusable client secret because shipped JavaScript and developer tools are public; a client identifier and registered redirect addresses identify and constrain the client and PKCE protects the authorization-code transaction, but none of them authenticates a public client, so the authorization server needs an explicit public-client policy."
+    ],
+    "correctIndex": 3,
+    "explanation": "A browser SPA cannot safely contain a reusable client secret, and neither its client identifier nor registered redirect addresses nor PKCE authenticates the public client. Those values identify or constrain the client and protect the code transaction, so the authorization server must apply an explicit public-client policy."
+  },
+  {
+    "id": "auth-flow-patterns-q4",
+    "guideId": "authentication/flow-patterns",
+    "anchor": "pattern-2-token-vault-bff-with-local-api-credentials",
+    "difficulty": "intermediate",
+    "stem": "In a token-vault backend-for-frontend (BFF), an identity provider (IdP) returns a provider code to the backend, and the backend then redirects the browser to a frontend callback with a different local code. How do those two codes differ, and how should the local code be handled?",
+    "options": [
+      "The local exchange code goes to the IdP for application credentials, while the provider code goes to the frontend callback, and either code may be reused until it expires.",
+      "The provider code is exchanged by the backend with the IdP, while the local exchange code is exchanged by the frontend with the BFF for application credentials; the local code should be one-time, short-lived, and bound to its transaction, rather than sending a long-lived vault handle through a Uniform Resource Locator (URL), where history, logs, and referrers could expose it.",
+      "Both codes are the same kind of credential, so the BFF can return the long-lived vault-session handle directly in the callback address for convenience.",
+      "The provider code becomes the browser's application programming interface (API) access token, and the local code should be kept permanently so a reload can exchange it again without the BFF issuing a new one."
+    ],
+    "correctIndex": 1,
+    "explanation": "The provider code is exchanged with the IdP by the backend, whereas the local code is exchanged with the BFF by the frontend for application credentials. The local code should be one-time, short-lived, and transaction-bound; putting a long-lived vault handle in a URL would expose it to history, logs, and referrers."
+  },
+  {
+    "id": "auth-flow-patterns-q5",
+    "guideId": "authentication/flow-patterns",
+    "anchor": "authorization-belongs-after-authentication",
+    "difficulty": "intermediate",
+    "stem": "An application programming interface (API) receives a valid, correctly signed token whose scopes include documents:read. The request asks for one specific document. What must the backend still do before allowing it?",
+    "options": [
+      "Run application authorization for this user, action, resource, tenant, and request context using authoritative backend data, because a read scope does not identify which documents the user may read.",
+      "Allow the request, because the documents:read scope by itself identifies every document the authenticated user is permitted to read.",
+      "Rely on hidden buttons or frontend route guards to decide access, because a valid token plus a coarse scope check completes the backend authorization decision.",
+      "Accept any correctly signed token from the same authorization server for this API, because pinning the expected issuer and audience is unnecessary once the signature validates."
+    ],
+    "correctIndex": 0,
+    "explanation": "Authentication and token validation establish who presented an acceptable credential, while a scope such as documents:read is only a coarse check. The backend must still enforce user, tenant, and object-level permission for the specific action and resource from authoritative data, not from hidden frontend controls."
+  },
+  {
+    "id": "auth-flow-patterns-q6",
+    "guideId": "authentication/flow-patterns",
+    "anchor": "bearer-or-dpop-for-the-local-access-token",
+    "difficulty": "advanced",
+    "stem": "A resource application programming interface (API) supports both Bearer tokens and Demonstrating Proof of Possession (DPoP)-bound tokens. A client presents a DPoP-bound token through the Bearer scheme with no proof. What does the guide require?",
+    "options": [
+      "Accept it through the Bearer scheme when the token signature is valid, because a DPoP-bound token may fall back to Bearer whenever a proof is inconvenient.",
+      "Treat one DPoP proof as a reusable static header for later requests, because DPoP proofs are not request-specific and need no freshness or replay checks.",
+      "Reject the Bearer presentation when both schemes are supported, and require a fresh, request-specific DPoP proof; validate the proof's HTTP method and Uniform Resource Locator (URL), access-token hash, freshness, signature, and replay protections, and confirm its public key matches the key bound to the token.",
+      "Assume DPoP makes browser compromise harmless, because binding the token to a browser-held private key stops malicious script already running in the browser from using that key."
+    ],
+    "correctIndex": 2,
+    "explanation": "DPoP proofs are request-specific, and a DPoP-bound token must not be accepted through the Bearer scheme when both schemes are supported. The API must validate the proof's method, URL, token hash, freshness, signature, and replay protections and confirm the bound key, while DPoP still does not stop malicious script in the browser."
   }
 ]

@@ -178,5 +178,365 @@
     ],
     "correctIndex": 1,
     "explanation": "A non-extractable key stops ordinary JavaScript from exporting raw key material, but same-origin code may still request signing operations with it. It also does not necessarily mean the key is hardware-backed, attested, or protected from device-level access, and extractability normally cannot be relaxed later."
+  },
+  {
+    "id": "pki-foundations-q3",
+    "guideId": "cryptography/certificates-and-pki/foundations",
+    "anchor": "read-a-certificate-by-field",
+    "difficulty": "foundational",
+    "stem": "What does an X.509 certificate normally contain regarding keys, and how should its public nature be treated?",
+    "options": [
+      "It contains the subject public key in Subject Public Key Info, not the corresponding private key, so it can normally be distributed publicly although its identity fields may reveal inventory or privacy useful information",
+      "It contains both the subject public key and private key so a relying party can perform private-key operations",
+      "It contains only the issuing certification authority (CA) private key used to sign it",
+      "Because it is public, its identity fields cannot reveal information useful for inventory or privacy analysis"
+    ],
+    "correctIndex": 0,
+    "explanation": "The field table lists Subject Public Key Info as the subject public key, algorithm identifier, and parameters, and the guide states that a certificate contains a public key rather than the corresponding private key. Such a certificate can normally be distributed publicly, although identity fields may still reveal inventory or privacy useful information."
+  },
+  {
+    "id": "pki-foundations-q4",
+    "guideId": "cryptography/certificates-and-pki/foundations",
+    "anchor": "use-extensions-to-constrain-meaning",
+    "difficulty": "intermediate",
+    "stem": "A validator encounters an X.509 extension marked critical that it does not understand. What does marking the extension critical require, and what does it not do?",
+    "options": [
+      "The validator may ignore it, because critical is only an advisory importance label",
+      "It tells the validator that it must understand and enforce that extension, and marking it critical does not make an unsupported system interoperable",
+      "It guarantees that every product will implement the extension correctly and interoperably",
+      "It encrypts the extension value so unsupported validators cannot read it"
+    ],
+    "correctIndex": 1,
+    "explanation": "A critical extension tells a validator that it must understand and enforce that extension. Marking an extension critical does not make an unsupported system interoperable."
+  },
+  {
+    "id": "pki-foundations-q5",
+    "guideId": "cryptography/certificates-and-pki/foundations",
+    "anchor": "separate-structure-from-encoding",
+    "difficulty": "foundational",
+    "stem": "A team treats the deterministic binary Distinguished Encoding Rules (DER) encoding and the textual Privacy-Enhanced Mail (PEM) Base64 labeled form as if they provided encryption or authenticity. What does the guide say about these encodings and file name extensions?",
+    "options": [
+      "DER determinism by itself guarantees integrity even without a valid signature",
+      "A BEGIN CERTIFICATE label authenticates the contents and proves the issuer is trusted",
+      "A .key extension guarantees a file holds a private key and a .pem file can never hold one",
+      "DER and PEM provide no security property by themselves, Base64 provides no encryption, integrity, or authenticity, and file extensions are conventions rather than reliable descriptions of contents"
+    ],
+    "correctIndex": 3,
+    "explanation": "The guide table states that DER is a deterministic binary encoding with no security property by itself and PEM is a textual Base64 representation with no security property by itself. Base64 is a reversible encoding with no encryption, integrity, or authenticity, and extensions such as .crt, .pem, .key, and .csr are conventions, so the actual format and labels must be inspected."
+  },
+  {
+    "id": "pki-foundations-q6",
+    "guideId": "cryptography/certificates-and-pki/foundations",
+    "anchor": "follow-the-trust-chain",
+    "difficulty": "advanced",
+    "stem": "Two relying parties receive the same leaf certificate but may still build different certification paths because of cross-signing or locally cached intermediates. Why can their chosen paths differ, and why is a valid chain not sufficient by itself?",
+    "options": [
+      "The server presents the root, so both parties must trust that presented root and use the identical chain order",
+      "A valid signature chain guarantees that the intended purpose, service identity, and revocation status are all acceptable",
+      "Path building may select alternate chains through different issuers, the root is trusted because it was securely installed in a trust store rather than because the server presented it, and the relying party must also check validity, usages, constraints, expected identity, and revocation policy",
+      "Cross-signing requires the leaf to be reissued for every possible path before either party can validate it"
+    ],
+    "correctIndex": 2,
+    "explanation": "Cross-signing and locally cached intermediates can create alternate paths through different issuers, so path building may select different chains across relying parties even for the same leaf. A valid chain is necessary but not sufficient because validity intervals, allowed usages, constraints, expected service identity, and applicable revocation policy must also be checked."
+  },
+  {
+    "id": "pki-certificate-requests-q3",
+    "guideId": "cryptography/certificates-and-pki/certificate-requests",
+    "anchor": "define-the-request-before-running-commands",
+    "difficulty": "foundational",
+    "stem": "Before generating a key and certificate signing request (CSR), an operator wants to include Key Usage and Extended Key Usage (EKU) values. What is the status of those requested extensions?",
+    "options": [
+      "The applicant imposes them on the certificate, so the certification authority (CA) must copy them exactly",
+      "They are requested extensions rather than applicant-imposed settings, and the CA still decides which requested extensions appear in the issued certificate under its profile",
+      "Submitting them in a CSR guarantees the CA will accept every other requested identity as well",
+      "Requesting broader usages makes the issued certificate valid for every application purpose"
+    ],
+    "correctIndex": 1,
+    "explanation": "Key Usage and Extended Key Usage are requested extensions, not settings the applicant imposes on the CA. The operator should confirm the CA profile before running commands, and the CA still decides which requested extensions appear in the issued certificate."
+  },
+  {
+    "id": "pki-certificate-requests-q4",
+    "guideId": "cryptography/certificates-and-pki/certificate-requests",
+    "anchor": "reuse-an-existing-private-key",
+    "difficulty": "intermediate",
+    "stem": "When policy permits, a service renewing a certificate can either reuse its existing private key for a new certificate signing request (CSR) or generate a replacement key. What tradeoff does the guide describe?",
+    "options": [
+      "Reusing prevents any historical compromise from mattering, while a new key can still be deployed with the old certificate",
+      "A fresh CSR by itself renews and deploys the replacement certificate, so neither choice needs coordination",
+      "Generating a new key automatically revokes the old key everywhere and erases every old certificate copy",
+      "Reuse preserves continuity for systems deliberately bound to that public key but extends exposure to historical compromise and provides no rekeying, whereas a new key limits lifetime and removes dependence on older custody but requires deployment coordination and updates to legitimate public-key bindings"
+    ],
+    "correctIndex": 3,
+    "explanation": "Reuse benefits systems bound to the public key but extends exposure to historical compromise and does not provide rekeying. A new key limits lifetime and older custody dependence, but requires deployment coordination and updates to public-key bindings, and the deployed public keys must match."
+  },
+  {
+    "id": "pki-certificate-requests-q5",
+    "guideId": "cryptography/certificates-and-pki/certificate-requests",
+    "anchor": "generate-an-ecdsa-request-where-supported",
+    "difficulty": "intermediate",
+    "stem": "Why should an operator not mechanically add a SHA-256 digest option to every certificate signing request (CSR), for example for Ed25519, Ed448, or Module-Lattice-Based Digital Signature Algorithm (ML-DSA) keys?",
+    "options": [
+      "That digest option encrypts every CSR, so algorithms with fixed signing procedures cannot use it for confidentiality reasons",
+      "Every key type needs the same digest option so the CSR signature algorithm matches the certification authority (CA) signature algorithm",
+      "P-256 and other ECDSA requests should be made to resemble RSA requests, including algorithm names, for relying parties to accept them",
+      "EdDSA and ML-DSA define their own signing procedures rather than accepting an arbitrary separate digest option, and RSA-PSS requires explicit policy-compatible parameters rather than being interchangeable with the RSA PKCS #1 v1.5 signature name"
+    ],
+    "correctIndex": 3,
+    "explanation": "Ed25519, Ed448, and ML-DSA define their own signing procedures, so a separate digest option must not be added mechanically. RSA-PSS likewise requires explicit, policy-compatible signature parameters rather than the interchangeable RSA PKCS #1 v1.5 naming used in the RSA example."
+  },
+  {
+    "id": "pki-certificate-requests-q6",
+    "guideId": "cryptography/certificates-and-pki/certificate-requests",
+    "anchor": "use-a-configuration-file-for-repeatable-requests",
+    "difficulty": "advanced",
+    "stem": "A team builds repeatable certificate signing requests (CSRs) from an OpenSSL configuration file but inserts untrusted service names into the configuration syntax and stores the private-key passphrase in that file. What does the guide require instead?",
+    "options": [
+      "Validate names and templates rather than inserting untrusted input into OpenSSL configuration syntax, keep only non-secret request data in a reviewed configuration file, never store private-key passphrases there, and use typed Subject Alternative Name (SAN) entries for only authorized identities the service needs",
+      "Configuration files encrypt private keys by themselves, so storing the passphrase beside the ciphertext is safe",
+      "Untrusted template input is safe because OpenSSL will interpret any requested SAN literally as intended",
+      "Requested extensions in a configuration file are automatically copied into the certificate, so later inspection is unnecessary"
+    ],
+    "correctIndex": 0,
+    "explanation": "Configuration generation is part of the security boundary, so names and templates must be validated rather than built from untrusted input inserted into OpenSSL configuration syntax. Non-secret request data belongs in a reviewed file, private-key passphrases must not be stored there, and requested extensions must still be checked in the issued certificate."
+  },
+  {
+    "id": "pki-validation-and-deployment-q3",
+    "guideId": "cryptography/certificates-and-pki/validation-and-deployment",
+    "anchor": "deploy-the-chain-the-server-needs",
+    "difficulty": "foundational",
+    "stem": "For a Transport Layer Security (TLS) server, what should it normally present and protect, and what is the role of the root certificate in that presentation?",
+    "options": [
+      "Present only the root, because clients should trust a root asserted by the connection rather than their local configuration",
+      "Present only the leaf and rely on clients universally retrieving missing intermediates through Authority Information Access (AIA)",
+      "Present the leaf and required intermediates, protect the matching private key separately, and usually omit the root because clients use their locally installed trust anchor and a sent root never becomes trusted merely by being sent",
+      "Place the private key in the same world-readable bundle as the public certificates for operational convenience"
+    ],
+    "correctIndex": 2,
+    "explanation": "A TLS server commonly needs its leaf, required intermediates in the order expected by its stack, the matching private key protected separately, and configuration selecting the credential for the virtual host. It usually does not need to send the root, because trust comes from the client local configuration rather than from a root supplied by the connection."
+  },
+  {
+    "id": "pki-validation-and-deployment-q4",
+    "guideId": "cryptography/certificates-and-pki/validation-and-deployment",
+    "anchor": "separate-path-building-validation-identity-and-key-possession",
+    "difficulty": "intermediate",
+    "stem": "In Transport Layer Security (TLS) authentication, why is proof that the peer controls the private key separate from chain validation and expected identity checking, and where does application authorization fit?",
+    "options": [
+      "The peer must prove control of the leaf private key during the handshake, which a copied public certificate alone cannot do, and application authorization is a separate decision afterward",
+      "A valid chain by itself grants the peer access to every application resource",
+      "A familiar hostname in the certificate repairs an untrusted chain or a failed private-key proof",
+      "Encryption to an unauthenticated endpoint is sufficient, so identity and key possession checks are optional refinements"
+    ],
+    "correctIndex": 0,
+    "explanation": "Path building, path validation, application identity and purpose, and private-key possession are conceptually separable checks. The peer proves control of the corresponding private key during the TLS handshake, and application authorization remains a separate decision afterward."
+  },
+  {
+    "id": "pki-validation-and-deployment-q5",
+    "guideId": "cryptography/certificates-and-pki/validation-and-deployment",
+    "anchor": "inspect-certificates-before-deployment",
+    "difficulty": "intermediate",
+    "stem": "In OpenSSL diagnostics, how do the verify option -CAfile differ from -untrusted, and how does the live-test option -servername differ from -verify_hostname?",
+    "options": [
+      "-CAfile supplies untrusted intermediates and -untrusted identifies trusted anchors, while -servername checks identity and -verify_hostname sends Server Name Indication (SNI)",
+      "-CAfile and -untrusted are interchangeable names for the same trust input, and both name options perform identity verification",
+      "A successful signature-only test proves HTTPS identity validation, so hostname options are redundant",
+      "-CAfile identifies trusted anchors and -untrusted supplies path-building intermediates, while -servername sends SNI and -verify_hostname checks the expected identity"
+    ],
+    "correctIndex": 3,
+    "explanation": "In the verify example, -CAfile identifies trusted test anchors and -untrusted supplies certificates for path building, while -purpose sslserver selects the TLS server purpose. In s_client, -servername sends SNI whereas -verify_hostname checks the expected identity, and a signature-only or chain-only test does not prove HTTPS identity validation."
+  },
+  {
+    "id": "pki-validation-and-deployment-q6",
+    "guideId": "cryptography/certificates-and-pki/validation-and-deployment",
+    "anchor": "treat-private-pki-trust-as-its-own-deployment",
+    "difficulty": "advanced",
+    "stem": "How should a private public key infrastructure (PKI) root be deployed, and how should operators respond to validation failures in production?",
+    "options": [
+      "Add the private root to a general system browser store because broad authority makes deployment simpler",
+      "Distribute it through an authenticated controlled mechanism only to intended trust stores and applications, separate environments and purposes where practical, constrain and inventory it for rotation or removal, prefer application- or domain-scoped trust, and never disable verification in production",
+      "Publish a Certificate Revocation List (CRL) URL and assume every client can reach and will enforce it",
+      "Disable certificate verification in production whenever a client reports a validation failure"
+    ],
+    "correctIndex": 1,
+    "explanation": "A private root should be distributed through an authenticated controlled mechanism, installed only where intended, separated and constrained where practical, and inventoried so it can be rotated or removed. Adding it to a general browser store can give broad authority, so application- or domain-scoped trust is preferred and production verification must not be disabled."
+  },
+  {
+    "id": "pki-lifecycle-q3",
+    "guideId": "cryptography/certificates-and-pki/lifecycle",
+    "anchor": "maintain-a-useful-inventory",
+    "difficulty": "foundational",
+    "stem": "What should a certificate inventory track, where should certificates be discovered from, and what must never be placed in the inventory?",
+    "options": [
+      "Track the service, identities, serial and SHA-256 fingerprint, issuer, validity and renewal window, deployment and reload details, key custody, enrollment authorization, revocation contacts, and hard dependencies, discover certificates from traffic and deployments as well as certification authority (CA) records, and never put private keys, enrollment passwords, or secret challenge values in it",
+      "CA records alone are complete because imported certificates and managed load balancer certificates are always registered there",
+      "The inventory should contain backup copies of private keys so replacement certificates can reuse them silently",
+      "Only the expiry date matters, because owners, deployment locations, and trust dependencies do not affect renewal"
+    ],
+    "correctIndex": 0,
+    "explanation": "A useful inventory tracks both certificates and dependent systems, including identities, issuer and chain, validity and renewal window, deployment and reload mechanism, key custody, enrollment credentials reference, revocation contacts, and hard dependencies. Certificates should also be discovered from traffic and deployments because CA records miss imported certificates, and private keys or secrets must not be stored in the inventory."
+  },
+  {
+    "id": "pki-lifecycle-q4",
+    "guideId": "cryptography/certificates-and-pki/lifecycle",
+    "anchor": "choose-an-enrollment-pattern",
+    "difficulty": "intermediate",
+    "stem": "With Automated Certificate Management Environment (ACME) enrollment, what does the account key do, and what do identifier challenges not automatically establish?",
+    "options": [
+      "The account key is each certificate subject private key and should be uploaded to the certification authority (CA) for safekeeping",
+      "Passing an identifier challenge automatically establishes the organization legal identity for every purpose",
+      "ACME eliminates private-key custody, chain assembly, deployment, and reload work",
+      "The account key authenticates the enrollment account and is separate from each certificate subject key, while identifier challenges demonstrate control under the CA validation policy rather than automatically establishing legal identity"
+    ],
+    "correctIndex": 3,
+    "explanation": "With ACME, the account key authenticates the enrollment account and is separate from each certificate subject key. Identifier challenges demonstrate control under the CA validation policy, and the enrollment protocol does not eliminate private-key custody or deployment work."
+  },
+  {
+    "id": "pki-lifecycle-q5",
+    "guideId": "cryptography/certificates-and-pki/lifecycle",
+    "anchor": "build-a-safe-automated-renewal-flow",
+    "difficulty": "advanced",
+    "stem": "In automated renewal, after a certification authority (CA) returns a replacement certificate, what sequence protects against mismatched or unhealthy deployment before old access is removed?",
+    "options": [
+      "Replace files on the generating host, delete the old key immediately, and alert only if the final expiry alert fires",
+      "Validate the response against the expected public key, Subject Alternative Names (SANs), Extended Key Usage (EKU), issuer policy, and validity, assemble the required chain without blindly trusting returned ordering, stage and reload atomically, probe every replica and critical client path including SNI and service identity, retain rollback until healthy, and only then remove obsolete key access",
+      "Blindly trust returned file ordering and unrelated certificates, then probe only the system that generated the CSR (certificate signing request)",
+      "Deploy the old certificate with a newly generated key to test whether clients still accept the familiar names"
+    ],
+    "correctIndex": 1,
+    "explanation": "The safe flow validates the response, assembles the required chain, stages and reloads atomically so no process sees a mismatched pair, and probes every replica and critical client path. Rollback material is retained until the new credential is proven healthy, and obsolete key access is removed only afterward."
+  },
+  {
+    "id": "pki-lifecycle-q6",
+    "guideId": "cryptography/certificates-and-pki/lifecycle",
+    "anchor": "plan-backup-and-destruction-by-key-role",
+    "difficulty": "advanced",
+    "stem": "Why should backup and recovery policy differ for certification authority (CA) keys, decryption keys, and short-lived Transport Layer Security (TLS) authentication keys, and what makes a backup a real recovery plan?",
+    "options": [
+      "Every key should be backed up forever in the same way, because key role and lifetime do not affect recovery needs",
+      "Losing an end-entity key means the CA can recover the private key or an unrelated certificate can be reused silently",
+      "Non-exportable Hardware Security Module (HSM) or Key Management Service (KMS) keys need device or service recovery planning, archived CA and revocation-signing capability may be needed for retained certificates or evidence, and backing up a routine TLS key creates another copy to protect so rekeying may be safer, with recovery tested realistically because an undecryptable or unauthorized backup is not a plan",
+      "Archived CA signing capability should be destroyed immediately after issuance even if retained certificates still need revocation evidence"
+    ],
+    "correctIndex": 2,
+    "explanation": "CA keys, decryption keys, and short-lived TLS authentication keys have different recovery needs, including HSM or service recovery for non-exportable keys and longer retention for archived CA revocation capability. A backup only counts as recovery if it can actually be decrypted, imported, and authorized during an incident."
+  },
+  {
+    "id": "pki-post-quantum-q3",
+    "guideId": "cryptography/certificates-and-pki/post-quantum",
+    "anchor": "understand-ml-dsa-without-treating-it-as-a-drop-in-rsa-replacement",
+    "difficulty": "foundational",
+    "stem": "Module-Lattice-Based Digital Signature Algorithm (ML-DSA) parameter sets 44, 65, and 87 correspond to security categories 2, 3, and 5. How should those category numbers be interpreted when selecting a parameter set?",
+    "options": [
+      "The largest category is always required because a larger number is automatically safer in every deployment",
+      "The category numbers are not key sizes or simple bits of security, so selection should follow system policy, interoperability, and performance testing rather than choosing the largest value by default",
+      "ML-DSA-87 means exactly 87 bits of security and ML-DSA-44 means exactly 44 bits",
+      "Standardized ML-DSA is interchangeable with earlier Dilithium implementations because they share a design family"
+    ],
+    "correctIndex": 1,
+    "explanation": "ML-DSA-44, ML-DSA-65, and ML-DSA-87 map to National Institute of Standards and Technology (NIST) post-quantum cryptography (PQC) security categories 2, 3, and 5, but those numbers are not key sizes or simple bits of security. Selection should follow system policy, interoperability, and performance testing, and standardized ML-DSA is not interchangeable with earlier Dilithium implementations."
+  },
+  {
+    "id": "pki-post-quantum-q4",
+    "guideId": "cryptography/certificates-and-pki/post-quantum",
+    "anchor": "distinguish-private-pki-experiments-from-public-deployment",
+    "difficulty": "intermediate",
+    "stem": "Why can a successful private or loopback laboratory test still mislead a team about public post-quantum public key infrastructure (PKI) deployment?",
+    "options": [
+      "Kilobyte-scale ML-DSA keys and signatures multiplied across a chain can exceed the initial congestion window and fragment handshakes, adding round trips or retransmissions and interacting badly with Maximum Transmission Unit (MTU) limits and middleboxes on public paths, so representative public paths and clients must be measured",
+      "A laboratory success proves that public certification authorities (CAs), browsers, and inspection devices already support the profile",
+      "Certificate size is only a cryptographic property and cannot affect handshake latency, fragmentation, or retransmission",
+      "Merkle Tree Certificates are an OpenSSL CSR option that makes ordinary X.509 size concerns disappear"
+    ],
+    "correctIndex": 0,
+    "explanation": "ML-DSA keys and signatures are generally larger than conventional ones, and the effect multiplies across chains, revocation objects, and handshake messages. Public-path size can exceed the initial congestion window, fragment handshakes, and interact with MTU limits and middleboxes in ways a loopback or private-network lab will not reproduce."
+  },
+  {
+    "id": "pki-post-quantum-q5",
+    "guideId": "cryptography/certificates-and-pki/post-quantum",
+    "anchor": "detect-openssl-capabilities",
+    "difficulty": "intermediate",
+    "stem": "An OpenSSL binary lists a post-quantum signature primitive among its capabilities. What does that presence prove, and what does absence from one binary list mean?",
+    "options": [
+      "Listing the primitive proves X.509 profile support, certification authority (CA) issuance, chain validation, Transport Layer Security (TLS) negotiation, and browser acceptance",
+      "Presence in a Key-Encapsulation Mechanism (KEM) list proves the same tool can issue signing certificates for TLS authentication",
+      "Support can be inferred from the version of a different openssl binary installed elsewhere on the same system",
+      "Presence in a capability list does not prove X.509, CA, TLS, or browser support, each relevant list must be inspected separately, and absence means that binary and provider set does not expose the feature rather than that the algorithm is unavailable in all tooling"
+    ],
+    "correctIndex": 3,
+    "explanation": "Capability inspection must look in the relevant public-key, signature, KEM, and TLS lists separately, and absence from one binary means that provider set does not expose the feature. Primitive presence alone does not prove X.509 profile support, CA issuance, chain validation, TLS negotiation, or browser acceptance."
+  },
+  {
+    "id": "pki-post-quantum-q6",
+    "guideId": "cryptography/certificates-and-pki/post-quantum",
+    "anchor": "plan-a-migration-rather-than-an-algorithm-switch",
+    "difficulty": "advanced",
+    "stem": "A team proposes inventing a hybrid certificate by concatenating classical and Module-Lattice-Based Digital Signature Algorithm (ML-DSA) signatures because no standardized hybrid authentication profile is yet supported by its certification authority (CA) and clients. What does the guide recommend instead, and why define a downgrade policy?",
+    "options": [
+      "Concatenating RSA or ECDSA with ML-DSA automatically creates a safe hybrid protocol wherever it is assembled",
+      "Delete classical credentials and trust paths before the new system is proven, because rollback weakens migration",
+      "Use standardized profiles and maintained implementations rather than an invented combiner, stage compatibility with parallel classical and post-quantum credentials for the same identity where needed, and define downgrade policy because a stronger option gives limited assurance if an attacker can force a weaker accepted alternative",
+      "Hybrid key establishment and hybrid authentication are the same claim, so proving one proves the other"
+    ],
+    "correctIndex": 2,
+    "explanation": "Hybrid can describe different standardized compositions, and concatenating classical signatures with ML-DSA does not automatically create a safe hybrid protocol. Where no standardized hybrid authentication profile is supported, parallel credentials with negotiation and policy are the supported composition, and downgrade policy matters because a forced weaker alternative limits the stronger option assurance."
+  },
+  {
+    "id": "pki-browser-enrollment-q3",
+    "guideId": "cryptography/certificates-and-pki/browser-enrollment",
+    "anchor": "draw-the-trust-architecture-first",
+    "difficulty": "foundational",
+    "stem": "In browser enrollment, a certificate signing request (CSR) is signed by a browser-held private key. What does that signature prove, what must the enrollment backend enforce independently, and how should the private key be handled?",
+    "options": [
+      "The CSR signature authenticates the browser user and authorizes every requested identity, so backend checks are redundant",
+      "It proves possession of the private key corresponding to the CSR, but it does not authenticate the user or authorize requested identities or purpose, so the backend must enforce those independently and must not receive the private key for ordinary safekeeping",
+      "The private key should be uploaded to the enrollment backend after generation so the CA can escrow every browser key by default",
+      "Browser enrollment is only valid if the browser runs OpenSSL locally to create the CSR"
+    ],
+    "correctIndex": 1,
+    "explanation": "The CSR signature proves possession of the corresponding private key, not user authentication or authorization of DNS names, device identity, or certificate purpose. Ordinary CSR enrollment needs only the public key and signed request, and a private key should not be uploaded for safekeeping unless escrow is an explicit separately threat-modeled requirement."
+  },
+  {
+    "id": "pki-browser-enrollment-q4",
+    "guideId": "cryptography/certificates-and-pki/browser-enrollment",
+    "anchor": "compare-javascript-and-webassembly-honestly",
+    "difficulty": "intermediate",
+    "stem": "Does moving certificate signing request (CSR) logic into WebAssembly (WASM) create a separate trust domain from JavaScript (JS) on the hosting page, or make it automatically safer?",
+    "options": [
+      "Yes, WASM is a separate trust domain, so same-origin JS cannot interact with the module or request signatures",
+      "Yes, WASM implementations are automatically isolated, constant-time, and free of side channels",
+      "No, WASM is not a separate trust domain from the hosting page, malicious same-origin JS can interact with the module, alter inputs, request signatures, or capture exported data, and memory safety and zeroization depend on language, compiler, allocator, libraries, and runtime rather than being assumed",
+      "No, but the only relevant issue is performance, because Web Crypto keys can always be exported into WASM without affecting extractability goals"
+    ],
+    "correctIndex": 2,
+    "explanation": "WASM is not a separate trust domain from the hosting page, and malicious same-origin JavaScript can interact with the module or request signatures. WASM-based handling is not automatically safer, isolated, constant-time, or free of side channels, and its memory and zeroization behavior depends on the implementation stack."
+  },
+  {
+    "id": "pki-browser-enrollment-q5",
+    "guideId": "cryptography/certificates-and-pki/browser-enrollment",
+    "anchor": "protect-the-enrollment-origin",
+    "difficulty": "advanced",
+    "stem": "A browser enrollment page uses non-extractable keys. Why must the enrollment origin still be protected with controls such as a restrictive Content Security Policy (CSP) and limits on third-party scripts?",
+    "options": [
+      "Non-extractable keys make a CSP unnecessary because malicious code cannot request signatures with them",
+      "Analytics and session-replay scripts are safe on enrollment pages because keys are never exported",
+      "A downloaded offline HTML and WASM tool is automatically more trustworthy than a controlled web origin",
+      "Browser-delivered cryptography inherits code-delivery and origin security, and non-extractable keys do not prevent malicious code from requesting fraudulent signatures, so HTTPS secure contexts, CSP and cross-site scripting (XSS) prevention, minimal reviewed scripts, protected pipelines, network allowlists, and origin separation are still required"
+    ],
+    "correctIndex": 3,
+    "explanation": "Non-extractable keys prevent ordinary export but do not prevent malicious code from requesting fraudulent signatures. Script injection, a compromised application server, a malicious dependency, or an untrusted extension can undermine enrollment even when the cryptographic implementation is correct, so the origin and code-delivery channel must be protected."
+  },
+  {
+    "id": "pki-browser-enrollment-q6",
+    "guideId": "cryptography/certificates-and-pki/browser-enrollment",
+    "anchor": "plan-installation-and-recovery",
+    "difficulty": "intermediate",
+    "stem": "A browser enrollment flow receives a valid issued certificate. Why might that certificate still be unusable, and what must renewal handle about the original key?",
+    "options": [
+      "Receiving a certificate means it must be usable by every native application through the browser key, and renewal can silently substitute a different key",
+      "Ordinary JavaScript can silently install a browser-issued client certificate into arbitrary system trust or client-certificate stores",
+      "Renewal can deploy an old certificate beside a newly generated private key because browsers match them by subject name",
+      "A server certificate still needs deployment beside its matching server-held private key, a browser client certificate may need platform-specific installation that ordinary JavaScript cannot silently perform, a non-extractable browser key may be usable only by the enrollment origin, and renewal must locate the original key or deliberately rekey and reauthorize"
+    ],
+    "correctIndex": 3,
+    "explanation": "Receiving a certificate is not the same as making it usable, because the intended consumer must be able to access the matching key through an appropriate store or deployment. Renewal must locate the original key or deliberately rekey and reauthorize, otherwise a valid CSR can produce a certificate no intended client can use."
   }
 ]

@@ -88,5 +88,275 @@
     ],
     "correctIndex": 0,
     "explanation": "If a verifier trusted the token alg, key-location, or embedded-key values, an attacker could present a token signed with the attacker key and have it verified under attacker-chosen policy. A key identifier is only a selection hint within an allowlisted set, and a signed JWT payload is normally only encoded, not encrypted."
+  },
+  {
+    "id": "crypto-overview-q3",
+    "guideId": "cryptography/overview",
+    "anchor": "name-the-security-goal",
+    "difficulty": "foundational",
+    "stem": "A team uses encryption to provide confidentiality and assumes that alone detects tampering, then adds a hash solely to hide the underlying data. What distinction does the guide draw between these goals?",
+    "options": [
+      "Encryption without authentication still guarantees that unauthorized modification will be detected.",
+      "A hash or digital signature hides the underlying data while it provides integrity.",
+      "Confidentiality and integrity are different: encryption without authentication can allow undetected modification, and a hash or signature does not hide the underlying data.",
+      "Because integrity is checked, confidentiality no longer needs encryption or another hiding mechanism."
+    ],
+    "correctIndex": 2,
+    "explanation": "The guide separates the goals: encryption without authentication can allow undetected modification, so integrity needs a mechanism such as an authentication tag, message authentication code, or signature. A hash or signature does not hide the data itself."
+  },
+  {
+    "id": "crypto-overview-q4",
+    "guideId": "cryptography/overview",
+    "anchor": "authenticated-encryption",
+    "difficulty": "intermediate",
+    "stem": "While using authenticated encryption with associated data (AEAD), a developer treats the associated data as encrypted secret material and changes it during decryption, expecting the same result. What does the guide say about associated data?",
+    "options": [
+      "Associated data is encrypted, so changing it cannot affect decryption of the ciphertext.",
+      "Associated data is authenticated but not encrypted; changing it causes decryption to fail, and it must be encoded unambiguously and reproduced exactly.",
+      "Associated data must be kept secret and need not be available at decryption time.",
+      "Associated data lacks authentication, though the authentication tag still binds it to a tenant or purpose on its own."
+    ],
+    "correctIndex": 1,
+    "explanation": "Associated data is authenticated but not encrypted, and changing it causes decryption to fail. It can bind ciphertext to a tenant, record, purpose, or protocol message when encoded unambiguously and reproduced exactly."
+  },
+  {
+    "id": "crypto-overview-q5",
+    "guideId": "cryptography/overview",
+    "anchor": "random-generation",
+    "difficulty": "foundational",
+    "stem": "A developer uses Math.random() for secret values and assumes a randomly generated nonce is automatically unique regardless of its length or the number of messages under a key. What does the guide say should be used and checked instead for a cryptographically secure pseudorandom number generator (CSPRNG)?",
+    "options": [
+      "Math.random() is suitable for secrets when its output looks unpredictable in a few samples.",
+      "Any randomly generated nonce is unique enough, even with very few bits and unlimited messages under one key.",
+      "Encoding the random value changes its representation enough to make a general-purpose generator suitable for keys and tokens.",
+      "Use the platform's cryptographic random source; Math.random() is not designed for secrets, and a random nonce still needs enough bits and an appropriate generation strategy for the algorithm and number of messages under each key."
+    ],
+    "correctIndex": 3,
+    "explanation": "Use the platform cryptographic random source, such as Web Crypto's crypto.getRandomValues() in a browser or the operating-system-backed API on a server. Randomness is not automatically uniqueness, so a nonce needs enough bits and an appropriate generation strategy for the algorithm and message count under each key."
+  },
+  {
+    "id": "crypto-overview-q6",
+    "guideId": "cryptography/overview",
+    "anchor": "cryptographic-hashes",
+    "difficulty": "intermediate",
+    "stem": "Verification of a content fingerprint recomputes a hash and compares digests, but the reference digest sits in the same attacker-writable storage as the content and is not independently protected. Why does this fail, and why is an unkeyed hash not a message authentication code (MAC)?",
+    "options": [
+      "The integrity guarantee fails because an attacker can replace both the content and its unkeyed hash; recomputation then matches the replaced pair, unlike a MAC, which requires a secret key.",
+      "It cannot fail if comparison is constant-time, because timing-safe comparison proves the reference digest came from a trusted source.",
+      "It fails only because a hash is encryption and the decryption key was forgotten.",
+      "An unkeyed hash is a MAC because an attacker who knows the input cannot recompute its fixed-length digest."
+    ],
+    "correctIndex": 0,
+    "explanation": "Verifying a fingerprint is recomputation plus comparison, but the guarantee fails if the attacker can also replace the reference digest. A hash is not a MAC because such an attacker can often replace both the content and its unkeyed hash, and constant-time comparison does not make the reference trustworthy."
+  },
+  {
+    "id": "crypto-overview-q7",
+    "guideId": "cryptography/overview",
+    "anchor": "digital-signatures",
+    "difficulty": "advanced",
+    "stem": "A verifier takes a public key supplied with a message, parses and reserializes the message in its own format, and accepts the message because a signature verifies over those reserialized bytes. What has the guide warned is still missing?",
+    "options": [
+      "Nothing is missing, because verifying under the supplied public key proves that the key belongs to the expected signer.",
+      "Nothing depends on the exact bytes, because the signature authenticates the parsed object's meaning however the data is reserialized.",
+      "An authentic association between the public key and the expected signer, and agreement on the exact bytes signed; signing should use a deterministic or protocol-defined canonical representation because parsing and reserializing can change meaning or bytes.",
+      "Manually hashing and then signing is always required, including for schemes that define their own standardized signing procedures."
+    ],
+    "correctIndex": 2,
+    "explanation": "The verifier still needs an authentic way to associate the public key with the expected signer. Signature security also depends on the exact bytes signed, so a deterministic message format or protocol-defined canonical representation should be used."
+  },
+  {
+    "id": "crypto-overview-q8",
+    "guideId": "cryptography/overview",
+    "anchor": "keys-nonces-salts-and-ivs-are-not-interchangeable",
+    "difficulty": "advanced",
+    "stem": "A migration moves values between constructions: a key is handled like a stored salt, an initialization vector (IV) is treated as a nonce-safe substitute, and documentation for one mode is treated as permission to reuse a value in another. Which handling matches the guide's table?",
+    "options": [
+      "Salts are secret and must never be stored with the result, while nonces and IVs are interchangeable whenever neither value is secret.",
+      "A key is secret except public verification or encryption keys; a nonce is usually not secret but needs its required uniqueness or unpredictability, a salt is not secret and is normally stored with the result, and an IV is usually not secret but is not automatically a nonce-safe substitute.",
+      "A nonce, a key identifier, and associated data must all be secret, unlike keys and salts.",
+      "Values can be reused across modes provided only one of them was originally called an IV rather than a nonce."
+    ],
+    "correctIndex": 1,
+    "explanation": "The table separates secrecy from other requirements: keys are secret except public verification or encryption keys, salts are non-secret and normally stored with the result, and nonces and IVs are usually non-secret with construction-specific requirements. Documentation for one mode is not permission to reuse values in another."
+  },
+  {
+    "id": "crypto-algorithms-q3",
+    "guideId": "cryptography/algorithms",
+    "anchor": "hash-functions",
+    "difficulty": "foundational",
+    "stem": "For a new content identifier where an attacker benefits from a collision, a team proposes MD5 (Message-Digest algorithm 5) because it is compact and otherwise always selects the longest available hash output as automatically best. What does the guide say?",
+    "options": [
+      "MD5 remains acceptable for new collision-resistant fingerprints provided the digest is stored efficiently.",
+      "SHA-1 (Secure Hash Algorithm 1) remains preferred for new signatures and content identifiers where collision resistance is required.",
+      "The largest hash output is always best, regardless of storage, bandwidth, computation, or profile requirements.",
+      "Do not select MD5 or SHA-1 where collision resistance is required; choose a modern hash and an output length from the threat model and protocol profile rather than defaulting to the largest value."
+    ],
+    "correctIndex": 3,
+    "explanation": "MD5 and SHA-1 must not be selected where collision resistance is required. A longer digest is not automatically better, so output length should follow the threat model and protocol profile instead of defaulting to the largest value."
+  },
+  {
+    "id": "crypto-algorithms-q4",
+    "guideId": "cryptography/algorithms",
+    "anchor": "match-strength-across-the-whole-construction",
+    "difficulty": "intermediate",
+    "stem": "A design pairs a 256-bit key with a truncated authentication tag and a much lower collision target under authenticated encryption with associated data (AEAD), then claims 256-bit security for every property because the key is 256 bits. What is wrong with that claim?",
+    "options": [
+      "The claim is sound because the strongest component determines the security of the whole construction.",
+      "Security strength is only an approximate measure of classical attack work and does not guarantee that every property has that strength; a short tag, weak hash, excessive messages, or protocol limit can become the effective bound.",
+      "Increasing one component far beyond the rest proportionally raises whole-system security.",
+      "Only key length needs to meet the target; tag length, hash output, nonce limits, and protocol limits are irrelevant."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide warns that a system can pair a long key with a short tag, weak hash, excessive messages under one nonce space, or a protocol limit. For example, a 256-bit AEAD key does not make a truncated tag or a 128-bit collision target provide 256-bit security."
+  },
+  {
+    "id": "crypto-algorithms-q5",
+    "guideId": "cryptography/algorithms",
+    "anchor": "authenticated-encryption",
+    "difficulty": "intermediate",
+    "stem": "A developer reuses one nonce under the same key with AES in Galois/Counter Mode (AES-GCM), arguing that a misuse-resistant variant makes any reuse safe. What does the guide say?",
+    "options": [
+      "AES-GCM nonce reuse under one key is catastrophic and can expose plaintext relationships and authentication-key material; AES-GCM-SIV does not fail in the same way, but it is still not permission to design around reuse because repeated nonce, plaintext, and associated-data combinations produce equal ciphertexts.",
+      "Nonce reuse is harmless if the ciphertext remains secret and no key identifier is disclosed.",
+      "Nonce-misuse resistance means repeated nonce, plaintext, and associated-data combinations reveal nothing, including whether they are equal.",
+      "A sufficiently large nonce removes any need for uniqueness, a per-key invocation limit, or a nonce strategy appropriate to the deployment."
+    ],
+    "correctIndex": 0,
+    "explanation": "AES-GCM nonce reuse under one key is catastrophic because it can expose plaintext relationships and authentication-key material. AES-GCM-SIV is nonce-misuse resistant and does not cause that same catastrophic failure, but reuse is still not a design permission because repeated combinations can produce equal ciphertexts."
+  },
+  {
+    "id": "crypto-algorithms-q6",
+    "guideId": "cryptography/algorithms",
+    "anchor": "digital-signatures",
+    "difficulty": "advanced",
+    "stem": "An Elliptic Curve Digital Signature Algorithm (ECDSA) implementation generates each per-signature nonce with a home-grown method that is sometimes biased or repeated. The team argues that because signatures verify, private-key security is unaffected. What does the guide say?",
+    "options": [
+      "A verifiable signature proves that its nonce was unbiased, protected, and free from faults.",
+      "Repeated or biased ECDSA nonces affect only signature format and never the private key.",
+      "Per-signature nonce generation is security-critical: biased, repeated, leaked, or fault-induced nonces can reveal the private key, so use a maintained library with protected deterministic or hedged nonce generation.",
+      "A general-purpose random API can replace algorithm-specific nonce generation in all cases, making library protections unnecessary."
+    ],
+    "correctIndex": 2,
+    "explanation": "Per-signature nonce generation for ECDSA is security-critical, and biased, repeated, leaked, or fault-induced nonces can reveal the private key. Use a maintained library with protected deterministic or hedged nonce generation rather than a home-grown method."
+  },
+  {
+    "id": "crypto-algorithms-q7",
+    "guideId": "cryptography/algorithms",
+    "anchor": "deriving-keys-from-high-entropy-material",
+    "difficulty": "intermediate",
+    "stem": "A developer feeds a low-entropy human password into the Hash-based Message Authentication Code (HMAC)-based key derivation function (HKDF), labels its output a password verifier, and improvises context by concatenating fields ambiguously. What does the guide say?",
+    "options": [
+      "HKDF creates entropy from the password and makes a weak password expensive to guess.",
+      "HKDF output is suitable as a password verifier because it is produced by a keyed derivation function.",
+      "The info context can be improvised ambiguous concatenation, because field boundaries do not matter when the same input material is used.",
+      "HKDF requires input keying material with sufficient entropy and does not create entropy from a low-entropy password; it is not a password verifier, and its info context should unambiguously bind protocol, purpose, tenant, or transcript."
+    ],
+    "correctIndex": 3,
+    "explanation": "HKDF does not create entropy from a low-entropy password and is neither a password verifier nor a substitute for key agreement. Where required, use suitable salt handling and bind info to unambiguous context."
+  },
+  {
+    "id": "crypto-algorithms-q8",
+    "guideId": "cryptography/algorithms",
+    "anchor": "post-quantum-and-specialized-algorithms",
+    "difficulty": "advanced",
+    "stem": "A team adopts a Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM) parameter set to replace signing and certificate authentication, treats its category as identical in every respect to an Advanced Encryption Standard (AES) key size, and creates hybrid key establishment by concatenating classical and post-quantum secrets outside a specified combiner. Which response matches the guide?",
+    "options": [
+      "ML-KEM can sign, so it replaces certificate authentication, and its categories are direct AES key-size equivalences in every respect.",
+      "ML-KEM establishes shared secret material but is not a signing algorithm and does not replace certificate authentication; its categories are standardized strength classes rather than identical AES sizes in every respect, and hybrid establishment is meaningful only inside a specified combiner and transcript.",
+      "Any concatenation of classical and ML-KEM secrets or public keys counts as hybrid if both pieces are present.",
+      "Hybrid key establishment and certificate authentication are the same migration path, so one change removes the need for separate protocol analysis."
+    ],
+    "correctIndex": 1,
+    "explanation": "ML-KEM provides key establishment, not signing or certificate authentication, and its categories should not be treated as identical to AES key sizes in every respect. Hybrid key establishment means something only inside a specified combiner and transcript, so secrets or public keys should not be concatenated ad hoc."
+  },
+  {
+    "id": "crypto-application-patterns-q3",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "generate-random-secrets-correctly",
+    "difficulty": "foundational",
+    "stem": "A service creates password-reset tokens from timestamps and version 4 universally unique identifiers (UUIDv4) because they look random, and stores short numeric verification codes only as a digest assuming that alone stops offline guessing. What does the guide require for a cryptographically secure pseudorandom number generator (CSPRNG), rather than applications selecting a deterministic random bit generator (DRBG) algorithm themselves?",
+    "options": [
+      "Use the platform CSPRNG through a cryptographic library and generate at least 128 bits of randomness for bearer secrets such as reset tokens, transmitting them only through protected channels with narrow audience, appropriate single use, short expiry, and revocation.",
+      "Timestamps and UUIDv4 are acceptable substitutes merely because their output looks random.",
+      "A digest alone protects a low-entropy verification code from offline guessing, so no online attempt limits or short lifetimes are needed.",
+      "Applications should choose and implement their own DRBG algorithm, because the platform CSPRNG is only a menu option."
+    ],
+    "correctIndex": 0,
+    "explanation": "Applications should use the operating system or platform CSPRNG through a cryptographic library and should not select or implement a DRBG algorithm. A digest alone does not protect a low-entropy verification code from offline guessing, so such codes also need attempt limits, short lifetimes, and transaction binding."
+  },
+  {
+    "id": "crypto-application-patterns-q4",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "pattern-1-protect-transport-with-tls",
+    "difficulty": "foundational",
+    "stem": "Transport Layer Security (TLS) terminates at a proxy, after which traffic crosses an unprotected internal path. The team argues that data remains protected end to end, that an internal service is trustworthy because it presented a certificate, and that forwarded headers from untrusted clients may redefine the public origin. What does the guide say?",
+    "options": [
+      "TLS protects plaintext after termination, and presenting a certificate alone authorizes the requested operation.",
+      "Once TLS terminates at a proxy, the remaining network path needs no protection because the connection was encrypted at the edge.",
+      "TLS protects a connection between endpoints; it does not protect plaintext after termination, authorize an operation, or make an internal service trustworthy merely because it presents a certificate, so define the trusted proxy boundary, protect the remaining path, and do not let untrusted forwarded headers redefine origin or policy.",
+      "Correct certificate and hostname validation at the edge replaces the need to protect the remaining path or handle redirects securely."
+    ],
+    "correctIndex": 2,
+    "explanation": "TLS protects a connection between endpoints, including with correct certificate and hostname validation, but it does not protect plaintext after termination or authorize an operation. If TLS terminates at a proxy, define the trusted proxy boundary, protect the remaining path, and do not let untrusted forwarded headers redefine origin or policy."
+  },
+  {
+    "id": "crypto-application-patterns-q5",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "bind-ciphertext-to-its-context",
+    "difficulty": "intermediate",
+    "stem": "An application encrypts fields with authenticated encryption with associated data (AEAD) but may leave tenant, record, and field out of the associated data or use ambiguous concatenation when it does bind them. An attacker copies a valid ciphertext into another tenant's record. What does proper binding change?",
+    "options": [
+      "Without binding, a copied ciphertext still fails because the ciphertext inherently contains its tenant, record, and field.",
+      "Associated data is secret and encrypted, so it need not be available during decryption and field boundaries cannot shift.",
+      "If an attacker can alter both associated-data columns and the lookup path, storage integrity and authorization controls become unnecessary because binding alone solves the problem.",
+      "Deterministic, unambiguous associated data binding tenant, table, record, field, and format causes an authentication-tag failure under the wrong record's context instead of silently decrypting as the new record's plaintext."
+    ],
+    "correctIndex": 3,
+    "explanation": "Associated data can bind ciphertext to a tenant, record, purpose, or protocol message, and the wrong context should produce an authentication-tag failure. Associated data is not secret and must be available at decryption, and storage integrity and authorization controls are still needed if an attacker can alter both data columns and the lookup path."
+  },
+  {
+    "id": "crypto-application-patterns-q6",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "pattern-4-use-envelope-encryption-and-a-key-hierarchy",
+    "difficulty": "intermediate",
+    "stem": "Envelope encryption uses a data-encryption key (DEK) for application data, a key-encryption key (KEK) to wrap that DEK, and a key management service (KMS) or hardware security module (HSM) to own the KEK. A team proposes exporting the KEK into the application to avoid service calls and assumes a KMS-backed design needs no logging or least privilege because a compromised application cannot misuse retained decryption authority. What does the guide say?",
+    "options": [
+      "Exporting the KEK for local unwrapping is a normal performance choice, because service authorization is mainly about avoiding calls.",
+      "Authorize an unwrap operation with the KMS/HSM and decrypt locally without exporting the KEK, while logging access, applying least privilege, and monitoring, because a compromised application retaining decryption authority may still request decryptions.",
+      "KMS or HSM custody replaces application authorization, monitoring, and compromise response entirely.",
+      "Choosing finer DEK granularity, down to individual records, has no tradeoff in key metadata or KMS calls."
+    ],
+    "correctIndex": 1,
+    "explanation": "A DEK encrypts application data, a KEK wraps the DEK, and a KMS, HSM, or equivalently controlled service owns and authorizes use of the KEK. The application never needs to export the KEK, but custody does not replace authorization, monitoring, and compromise response."
+  },
+  {
+    "id": "crypto-application-patterns-q7",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "rotate-keys-without-an-outage",
+    "difficulty": "advanced",
+    "stem": "After a suspected compromise, a team introduces a new key-encryption key (KEK) and data-encryption key (DEK), immediately deletes the old decryption key, and declares that rotation has revoked exposed ciphertexts and issued credentials. It also assumes rotating a KEK means decrypting and re-encrypting every record. What does the guide say?",
+    "options": [
+      "Rotation is not revocation: it does not undo a previous compromise, invalidate ciphertext copies, or revoke issued credentials; retire legacy decryption only after backups, replicas, delayed jobs, exports, and recovery paths no longer need it, and rotating a KEK may only require re-wrapping DEKs rather than decrypting every record.",
+      "Starting to write new data with a new key proves the old decryption key can be deleted immediately without recovery checks.",
+      "Rotating a KEK always requires decrypting and re-encrypting every protected record, with no option to re-wrap only DEKs.",
+      "A key identifier and format version in stored data should let untrusted data choose arbitrary replacement algorithms during rotation."
+    ],
+    "correctIndex": 0,
+    "explanation": "Introduce the new key, write new data with it while retaining older decryption access, and retire legacy decryption only after backups, replicas, delayed jobs, exports, and recovery paths no longer need it. Rotating a KEK may only require re-wrapping DEKs, whereas rotating a DEK normally requires re-encryption or a documented new-data-only strategy."
+  },
+  {
+    "id": "crypto-application-patterns-q8",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "pattern-6-use-hybrid-encryption-for-recipient-public-keys",
+    "difficulty": "advanced",
+    "stem": "A team wants hybrid public key encryption (HPKE), built from key establishment, a key derivation function (KDF), and authenticated encryption with associated data (AEAD), but instead directly encrypts a large message with a public-key operation. It also assumes HPKE base mode authenticates the sender and a static recipient key automatically provides forward secrecy. What does the guide recommend?",
+    "options": [
+      "Directly encrypting large messages with a public-key operation and assembling a custom elliptic-curve and symmetric combination is equivalent to using reviewed HPKE.",
+      "HPKE base mode authenticates the sender because the recipient can decrypt, and static recipient keys automatically provide forward secrecy if the private key is later compromised.",
+      "Use reviewed HPKE for encrypting to a recipient public key; confirm the mode provides needed sender authentication because base mode does not authenticate the sender, and do not assume static recipient keys provide forward secrecy after private-key compromise.",
+      "Sender authentication is unnecessary whenever a ciphertext decrypts successfully, and forward secrecy follows automatically from keeping a static recipient key secret."
+    ],
+    "correctIndex": 2,
+    "explanation": "HPKE standardizes a combination of key establishment, key derivation, and AEAD for encrypting to a recipient public key. Its base mode does not authenticate the sender, and static recipient keys do not automatically provide forward secrecy if that private key is later compromised."
   }
 ]
