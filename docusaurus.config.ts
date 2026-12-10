@@ -103,27 +103,9 @@ const config: Config = {
           position: 'left',
         },
         {
-          type: 'dropdown',
+          to: '/docs/tools',
           label: 'Tools',
           position: 'left',
-          items: [
-            {
-              label: 'All tools',
-              to: '/docs/tools',
-            },
-            {
-              label: 'Browser login',
-              to: '/docs/tools/browser-login',
-            },
-            {
-              label: 'Encryption key generator',
-              to: '/docs/tools/key-generator',
-            },
-            {
-              label: 'Quiz',
-              to: '/quiz',
-            },
-          ],
         },
       ],
     },
