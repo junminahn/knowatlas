@@ -36,6 +36,10 @@ const config: Config = {
             from: '/docs/authentication-flow-patterns',
             to: '/docs/authentication/flow-patterns',
           },
+          {
+            from: '/tools/browser-login',
+            to: '/docs/tools/browser-login',
+          },
         ],
       },
     ],
@@ -99,9 +103,27 @@ const config: Config = {
           position: 'left',
         },
         {
-          to: '/tools/browser-login',
-          label: 'Browser login',
+          type: 'dropdown',
+          label: 'Tools',
           position: 'left',
+          items: [
+            {
+              label: 'All tools',
+              to: '/docs/tools',
+            },
+            {
+              label: 'Browser login',
+              to: '/docs/tools/browser-login',
+            },
+            {
+              label: 'Encryption key generator',
+              to: '/docs/tools/key-generator',
+            },
+            {
+              label: 'Quiz',
+              to: '/quiz',
+            },
+          ],
         },
       ],
     },
@@ -120,8 +142,16 @@ const config: Config = {
               to: '/quiz',
             },
             {
+              label: 'All tools',
+              to: '/docs/tools',
+            },
+            {
               label: 'Browser login tool',
-              to: '/tools/browser-login',
+              to: '/docs/tools/browser-login',
+            },
+            {
+              label: 'Encryption key generator',
+              to: '/docs/tools/key-generator',
             },
             {
               label: 'Authentication & Authorization',
