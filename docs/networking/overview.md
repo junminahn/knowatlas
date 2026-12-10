@@ -110,7 +110,7 @@ The workload-to-proxy and proxy-to-workload connections depend on the mesh archi
 
 Layers compose, but their security properties do not automatically add. Two TLS hops still expose plaintext at the intermediary between them; two authorization layers can use different identities; two caches can apply different keys. Evaluate the complete path under normal operation, partial failure, and an actively malicious client.
 
-For scenario-based tradeoffs and operational ownership across these layers, keep [choosing and operating a traffic architecture](/docs/networking/architecture-selection.md) for after the role guides; it assumes the vocabulary established here and in the role guides.
+For long-lived browser connections that these layers must carry — polling, streaming, and sockets — see [Keeping browser and backend state in sync](/docs/networking/realtime-sync.md) after the role guides. For scenario-based tradeoffs and operational ownership across these layers, keep [choosing and operating a traffic architecture](/docs/networking/architecture-selection.md) for after the role guides; it assumes the vocabulary established here and in the role guides.
 
 ## Next[​](#next "Direct link to Next")
 

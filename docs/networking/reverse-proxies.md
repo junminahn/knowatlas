@@ -99,7 +99,7 @@ Automatic retries need an end-to-end duplicate policy. Restrict them to requests
 
 Buffering a request can shield an origin from slow clients and simplify inspection or replay, but consumes memory or disk and delays upstream processing. Buffering a response can help caching or compression, yet adds latency and can prevent incremental delivery.
 
-Use streaming for large transfers and protocols that depend on incremental events. Server-sent events, gRPC streams, WebSockets, and interactive uploads need timely flushing and backpressure; a proxy timeout that is suitable for a short request may kill an otherwise healthy long-lived stream.
+Use streaming for large transfers and protocols that depend on incremental events. Server-sent events, gRPC streams, WebSockets, and interactive uploads need timely flushing and backpressure; a proxy timeout that is suitable for a short request may kill an otherwise healthy long-lived stream. [Keeping browser and backend state in sync](/docs/networking/realtime-sync.md) covers choosing among those browser-facing mechanisms and keeping them alive across this chain.
 
 Apply explicit limits to request targets, header count and bytes, body bytes, concurrent streams, queued requests, and buffered data. Enforce body limits while receiving rather than only after a complete upload. If the proxy decompresses content, also bound expanded size and processing cost.
 

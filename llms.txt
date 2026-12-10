@@ -61,6 +61,7 @@ Understand how forward and reverse proxies, load balancers, API gateways, ingres
 - [Load balancing and traffic distribution](/docs/networking/load-balancing.md): Choose traffic-distribution layers and algorithms, manage health and draining, and coordinate retries, overload controls, and global routing.
 - [NAT, firewalls, VPNs, and related boundaries](/docs/networking/nat-firewalls-and-vpns.md): Distinguish routing, address translation, proxies, firewalls, VPNs, and identity-aware access by their actual traffic and trust behavior.
 - [Traffic management in web systems](/docs/networking/overview.md): Distinguish proxies, load balancers, gateways, meshes, edge delivery, and network controls by request path, role, and trust boundary.
+- [Keeping browser and backend state in sync](/docs/networking/realtime-sync.md): Compare polling, long polling, server-sent events, fetch streaming, WebSockets, and related mechanisms for keeping browser and backend state consistent, including reconnect, ordering, authorization, and fan-out.
 - [Reverse proxies](/docs/networking/reverse-proxies.md): Understand origin-side routing, TLS termination, trusted forwarding headers, protocol translation, streaming limits, caching, and origin-bypass risks.
 - [Service mesh architecture](/docs/networking/service-mesh.md): Evaluate service mesh data planes, control planes, proxy placement, workload identity, resilience, telemetry, egress, migration, and operational tradeoffs.
 

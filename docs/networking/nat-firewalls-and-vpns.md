@@ -147,7 +147,7 @@ Combining mechanisms can be appropriate, but each added intermediary receives me
 
 ## Next[​](#next "Direct link to Next")
 
-* Continue to [Choosing and operating a traffic architecture](/docs/networking/architecture-selection.md) to compose these boundaries into a complete design.
+* Continue to [Keeping browser and backend state in sync](/docs/networking/realtime-sync.md) for the long-lived connections these boundaries must carry, then to [Choosing and operating a traffic architecture](/docs/networking/architecture-selection.md) to compose everything into a complete design.
 
 ## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
 

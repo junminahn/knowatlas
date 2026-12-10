@@ -20,7 +20,7 @@ The examples below are illustrative optional stacks, not mandatory tiers or prod
 | **East-west microservices**            | Direct service communication with discovery, authentication, authorization, and measured timeouts | Service mesh or distributed load balancing when centralized identity, policy, traffic control, or telemetry justifies its operation. |
 | **Global delivery**                    | Regional origins behind a deliberate steering and failover design                                 | CDN/shields and regional proxy tiers where latency, capacity, residency, or failure isolation requires them.                         |
 
-For component definitions, use the guides on [reverse proxies](/docs/networking/reverse-proxies.md), [forward proxies](/docs/networking/forward-proxies.md), [API gateways](/docs/networking/api-gateways.md), [Kubernetes ingress](/docs/networking/kubernetes-ingress.md), [service meshes](/docs/networking/service-mesh.md), [load balancing](/docs/networking/load-balancing.md), [CDNs and WAFs](/docs/networking/cdn-and-waf.md), and [network boundaries](/docs/networking/nat-firewalls-and-vpns.md). This guide focuses on the interactions between them.
+For component definitions, use the guides on [reverse proxies](/docs/networking/reverse-proxies.md), [forward proxies](/docs/networking/forward-proxies.md), [API gateways](/docs/networking/api-gateways.md), [Kubernetes ingress](/docs/networking/kubernetes-ingress.md), [service meshes](/docs/networking/service-mesh.md), [load balancing](/docs/networking/load-balancing.md), [CDNs and WAFs](/docs/networking/cdn-and-waf.md), and [network boundaries](/docs/networking/nat-firewalls-and-vpns.md). For long-lived browser connections — polling, streams, and sockets — use [Keeping browser and backend state in sync](/docs/networking/realtime-sync.md). This guide focuses on the interactions between them.
 
 ## Evaluate the decision axes together[​](#evaluate-the-decision-axes-together "Direct link to Evaluate the decision axes together")
 
@@ -93,7 +93,7 @@ Global steering, health-based removal, and regional load distribution are detail
 
 A health check should answer a specific operational question. Liveness can justify restarting a stuck process; readiness controls whether it should receive new work; a dependency-heavy check can remove every replica at once during a shared backend outage. Keep those decisions separate and protect health endpoints from becoming expensive or unauthenticated information leaks.
 
-During rollout or shutdown, first stop new assignments, then allow existing requests and connections to finish within a bounded drain period. Account for long polling, WebSockets, streams, and queued work. Removing an address from DNS alone is not prompt draining because clients and intermediaries cache answers and retain connections.
+During rollout or shutdown, first stop new assignments, then allow existing requests and connections to finish within a bounded drain period. Account for long polling, WebSockets, streams, and queued work — see [Keeping browser and backend state in sync](/docs/networking/realtime-sync.md#keep-intermediaries-from-breaking-long-lived-connections) for reconnect and resync expectations. Removing an address from DNS alone is not prompt draining because clients and intermediaries cache answers and retain connections.
 
 ## Budget timeouts and retries across every hop[​](#budget-timeouts-and-retries-across-every-hop "Direct link to Budget timeouts and retries across every hop")
 
