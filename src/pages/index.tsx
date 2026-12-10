@@ -49,6 +49,15 @@ const guides = [
     to: '/docs/networking/overview',
     linkLabel: 'Map the traffic path',
   },
+  {
+    number: '06',
+    label: 'Identity protocols',
+    title: 'OAuth, OIDC, SAML, and beyond',
+    description:
+      'Four jobs — authenticate, delegate, provision, present credentials — mapped to OAuth 2.0, OpenID Connect, SAML, SCIM, GNAP, and verifiable credentials.',
+    to: '/docs/identity-protocols/overview',
+    linkLabel: 'Map the protocol families',
+  },
 ];
 
 const principles = [
@@ -136,6 +145,9 @@ export default function Home() {
         <section className={styles.topicStrip} aria-label="Topics covered">
           <div className={`container ${styles.topicInner}`}>
             <span>OpenID Connect</span>
+            <span>OAuth 2.0</span>
+            <span>SAML 2.0</span>
+            <span>SCIM</span>
             <span>Access tokens</span>
             <span>DPoP</span>
             <span>AEAD</span>

@@ -46,7 +46,7 @@ const config: Config = {
       {
         siteTitle: 'The Knowledge Atlas',
         siteDescription:
-          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, cryptography and PKI, and networking/traffic management.',
+          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, and networking/traffic management.',
         depth: 2,
         content: {
           enableMarkdownFiles: true,
@@ -129,6 +129,10 @@ const config: Config = {
             {
               label: 'Networking & Traffic Management',
               to: '/docs/networking',
+            },
+            {
+              label: 'Identity & Federation Protocols',
+              to: '/docs/identity-protocols',
             },
           ],
         },

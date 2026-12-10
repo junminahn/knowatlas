@@ -1,6 +1,6 @@
 # The Knowledge Atlas
 
-A Docusaurus field guide to practical web architecture. Current topics cover browser ↔ backend authentication and authorization, cryptographic foundations, algorithm selection, and application patterns, X.509 certificates and public key infrastructure, and networking and traffic management.
+A Docusaurus field guide to practical web architecture. Current topics cover browser ↔ backend authentication and authorization, identity and federation protocols (OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, GNAP/UMA, verifiable credentials), cryptographic foundations, algorithm selection, and application patterns, X.509 certificates and public key infrastructure, and networking and traffic management.
 
 ## Develop
 
@@ -54,7 +54,7 @@ The build also publishes agent-readable exports at the site root — `llms.txt` 
 
 Each top-level folder under `docs/` is a topic with its own `_category_.json` metadata and generated landing page. The sidebar and `/docs` topic index are generated automatically. Nested collections such as `docs/cryptography/certificates-and-pki/` use the same metadata pattern and are also discovered automatically.
 
-Use `docs/authentication/`, `docs/cryptography/`, and `docs/networking/` as complete examples. To add another topic, create its folder and `_category_.json`, then add the first article. For example, a future observability topic could begin with:
+Use `docs/authentication/`, `docs/identity-protocols/`, `docs/cryptography/`, and `docs/networking/` as complete examples. To add another topic, create its folder and `_category_.json`, then add the first article. For example, a future observability topic could begin with:
 
 ```md
 ---

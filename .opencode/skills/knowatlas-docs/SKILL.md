@@ -100,17 +100,26 @@ description: One sentence answering what the reader learns; used for search and 
 
 ## Canonical homes (link, do not restate)
 
-| Concept                           | Home                                                                                                           |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Encoding vs. security             | `docs/cryptography/overview.md#encoding-is-not-a-security-operation`                                           |
-| Algorithm/strength selection      | `docs/cryptography/algorithms.md`                                                                              |
-| Password records in applications  | `docs/cryptography/application-patterns.md#pattern-2-store-passwords-with-a-password-hashing-function`         |
-| Token signing/validation policy   | `docs/cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy` |
-| `state` / `nonce` / PKCE meanings | `docs/authentication/browser-backend.md#start-with-oidc-not-a-password-form`                                   |
-| Logout layers                     | `docs/authentication/flow-patterns.md#logout-is-more-than-clearing-browser-state`                              |
-| Certificate validation gates      | `docs/cryptography/certificates-and-pki/validation-and-deployment.md` (first section)                          |
-| Forwarded-header sanitization     | `docs/networking/reverse-proxies.md#treat-forwarding-metadata-as-untrusted-input`                              |
-| TLS hop modes                     | `docs/networking/reverse-proxies.md#make-tls-hop-boundaries-explicit`                                          |
+| Concept                            | Home                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Encoding vs. security              | `docs/cryptography/overview.md#encoding-is-not-a-security-operation`                                           |
+| Algorithm/strength selection       | `docs/cryptography/algorithms.md`                                                                              |
+| Password records in applications   | `docs/cryptography/application-patterns.md#pattern-2-store-passwords-with-a-password-hashing-function`         |
+| Token signing/validation policy    | `docs/cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy` |
+| `state` / `nonce` / PKCE meanings  | `docs/authentication/browser-backend.md#start-with-oidc-not-a-password-form`                                   |
+| Logout layers                      | `docs/authentication/flow-patterns.md#logout-is-more-than-clearing-browser-state`                              |
+| Certificate validation gates       | `docs/cryptography/certificates-and-pki/validation-and-deployment.md` (first section)                          |
+| Forwarded-header sanitization      | `docs/networking/reverse-proxies.md#treat-forwarding-metadata-as-untrusted-input`                              |
+| TLS hop modes                      | `docs/networking/reverse-proxies.md#make-tls-hop-boundaries-explicit`                                          |
+| OAuth grants/clients/tokens        | `docs/identity-protocols/oauth-2.md`                                                                           |
+| OAuth discovery/PAR/FAPI/userinfo  | `docs/identity-protocols/oauth-hardening.md`                                                                   |
+| OIDC ID-token validation           | `docs/identity-protocols/openid-connect.md#validate-the-id-token-do-not-just-decode-it`                        |
+| SAML validation (XSW defenses)     | `docs/identity-protocols/saml-2.md#validate-the-response-the-checklist-that-prevents-bypasses`                 |
+| SCIM provisioning/deprovisioning   | `docs/identity-protocols/provisioning-scim.md`                                                                 |
+| Device/CIBA/token-exchange/step-up | `docs/identity-protocols/delegated-flows.md`                                                                   |
+| GNAP/UMA/AuthZEN                   | `docs/identity-protocols/negotiated-authorization.md`                                                          |
+| Verifiable credentials/OpenID4VC   | `docs/identity-protocols/verifiable-credentials.md`                                                            |
+| Browser credential custody         | `docs/authentication/flow-patterns.md` (protocols define messages; custody stays with the auth topic)          |
 
 Use relative `.md` links (Docusaurus resolves them and the build validates anchors).
 Recompute the target heading slug after any heading rename and update inbound links —
