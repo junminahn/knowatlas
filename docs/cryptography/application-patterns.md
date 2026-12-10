@@ -98,7 +98,7 @@ The exact binary or textual format can come from the selected library/protocol. 
 
 ### Bind ciphertext to its context
 
-Use associated data to prevent a valid ciphertext from being moved silently to another context. The operational consequence of binding is a tag failure on the wrong record: a ciphertext copied into another tenant's record no longer verifies under that record's context, instead of silently decrypting as the new record's plaintext. For example:
+Use associated data to prevent a valid ciphertext from being moved silently to another context. The operational consequence of binding is a tag failure on the wrong record: a ciphertext copied into another tenant's record no longer verifies under that record's context, instead of silently decrypting as the new record's plaintext — which is what happens without binding, where the copy decrypts successfully as the wrong record's plaintext. For example:
 
 ```text
 tenant=tenant-42 | table=documents | record=doc-17 | field=body | format=1
