@@ -89,6 +89,21 @@ export const QUIZ_TOPICS: QuizTopic[] = [
       },
     ],
   },
+  {
+    id: 'tools',
+    label: 'Tools',
+    groups: [
+      {
+        id: 'tools',
+        label: 'Tools',
+        guides: [
+          guide('tools/overview', 'Interactive tools'),
+          guide('tools/browser-login', 'Browser login tool'),
+          guide('tools/key-generator', 'Encryption key generator'),
+        ],
+      },
+    ],
+  },
 ];
 
 export const ALL_GUIDES: QuizGuide[] = QUIZ_TOPICS.flatMap((topic) => topic.groups.flatMap((group) => group.guides));

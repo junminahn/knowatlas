@@ -100,27 +100,27 @@ description: One sentence answering what the reader learns; used for search and 
 
 ## Canonical homes (link, do not restate)
 
-| Concept                            | Home                                                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Encoding vs. security              | `docs/cryptography/overview.md#encoding-is-not-a-security-operation`                                           |
-| Algorithm/strength selection       | `docs/cryptography/algorithms.md`                                                                              |
-| Password records in applications   | `docs/cryptography/application-patterns.md#pattern-2-store-passwords-with-a-password-hashing-function`         |
-| Token signing/validation policy    | `docs/cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy` |
-| `state` / `nonce` / PKCE meanings  | `docs/authentication/browser-backend.md#start-with-oidc-not-a-password-form`                                   |
-| Logout layers                      | `docs/authentication/flow-patterns.md#logout-is-more-than-clearing-browser-state`                              |
-| Certificate validation gates       | `docs/cryptography/certificates-and-pki/validation-and-deployment.md` (first section)                          |
-| Forwarded-header sanitization      | `docs/networking/reverse-proxies.md#treat-forwarding-metadata-as-untrusted-input`                              |
-| TLS hop modes                      | `docs/networking/reverse-proxies.md#make-tls-hop-boundaries-explicit`                                          |
-| OAuth grants/clients/tokens        | `docs/identity-protocols/oauth-2.md`                                                                           |
-| OAuth discovery/PAR/FAPI/userinfo  | `docs/identity-protocols/oauth-hardening.md`                                                                   |
-| OIDC ID-token validation           | `docs/identity-protocols/openid-connect.md#validate-the-id-token-do-not-just-decode-it`                        |
-| SAML validation (XSW defenses)     | `docs/identity-protocols/saml-2.md#validate-the-response-the-checklist-that-prevents-bypasses`                 |
-| SCIM provisioning/deprovisioning   | `docs/identity-protocols/provisioning-scim.md`                                                                 |
-| Device/CIBA/token-exchange/step-up | `docs/identity-protocols/delegated-flows.md`                                                                   |
-| GNAP/UMA/AuthZEN                   | `docs/identity-protocols/negotiated-authorization.md`                                                          |
-| Verifiable credentials/OpenID4VC   | `docs/identity-protocols/verifiable-credentials.md`                                                            |
-| Browser credential custody         | `docs/authentication/flow-patterns.md` (protocols define messages; custody stays with the auth topic)          |
-| Browser-only login tool            | `src/components/browser-login/` (page: `src/pages/tools/browser-login.tsx`)                                    |
+| Concept                              | Home                                                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Encoding vs. security                | `docs/cryptography/overview.md#encoding-is-not-a-security-operation`                                           |
+| Algorithm/strength selection         | `docs/cryptography/algorithms.md`                                                                              |
+| Password records in applications     | `docs/cryptography/application-patterns.md#pattern-2-store-passwords-with-a-password-hashing-function`         |
+| Token signing/validation policy      | `docs/cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy` |
+| `state` / `nonce` / PKCE meanings    | `docs/authentication/browser-backend.md#start-with-oidc-not-a-password-form`                                   |
+| Logout layers                        | `docs/authentication/flow-patterns.md#logout-is-more-than-clearing-browser-state`                              |
+| Certificate validation gates         | `docs/cryptography/certificates-and-pki/validation-and-deployment.md` (first section)                          |
+| Forwarded-header sanitization        | `docs/networking/reverse-proxies.md#treat-forwarding-metadata-as-untrusted-input`                              |
+| TLS hop modes                        | `docs/networking/reverse-proxies.md#make-tls-hop-boundaries-explicit`                                          |
+| OAuth grants/clients/tokens          | `docs/identity-protocols/oauth-2.md`                                                                           |
+| OAuth discovery/PAR/FAPI/userinfo    | `docs/identity-protocols/oauth-hardening.md`                                                                   |
+| OIDC ID-token validation             | `docs/identity-protocols/openid-connect.md#validate-the-id-token-do-not-just-decode-it`                        |
+| SAML validation (XSW defenses)       | `docs/identity-protocols/saml-2.md#validate-the-response-the-checklist-that-prevents-bypasses`                 |
+| SCIM provisioning/deprovisioning     | `docs/identity-protocols/provisioning-scim.md`                                                                 |
+| Device/CIBA/token-exchange/step-up   | `docs/identity-protocols/delegated-flows.md`                                                                   |
+| GNAP/UMA/AuthZEN                     | `docs/identity-protocols/negotiated-authorization.md`                                                          |
+| Verifiable credentials/OpenID4VC     | `docs/identity-protocols/verifiable-credentials.md`                                                            |
+| Browser credential custody           | `docs/authentication/flow-patterns.md` (protocols define messages; custody stays with the auth topic)          |
+| Tools (browser login, key generator) | `docs/tools/` articles embedding `src/components/browser-login/` and `src/components/KeyGenerator.tsx`         |
 
 Use relative `.md` links (Docusaurus resolves them and the build validates anchors).
 Recompute the target heading slug after any heading rename and update inbound links —
@@ -189,24 +189,48 @@ anchor links are part of the contract.
   a deliberate design change — the privacy promise is part of the feature.
 - Deep link: `/quiz?guide=<guideId>` pre-fills the setup with that guide.
 
-## Browser login tool
+## Tools
 
-- The tool (`/tools/browser-login`) runs the browser-only public-client flow
-  (OIDC authorization code + PKCE, or OAuth-only) against an OP the user
-  configures: discovery with exact issuer matching, PKCE/state/nonce in
-  `sessionStorage` only for the redirect round-trip, direct token exchange,
-  ID-token verification against the OP JWKS plus claims checks, UserInfo,
-  and RP-initiated logout.
-- **Non-negotiable privacy/custody rules:** tokens live in page memory only
-  (never localStorage, never sent anywhere except the configured OP
-  endpoints); passwords only ever at the OP; the page warns that tokens are
-  secrets and that clearing local state does not revoke them. Never add a
-  backend, credential storage, or a bundled demo OP credential — the
-  user-supplied OP/client configuration is the feature.
-- Verify changes with a local mock OP (discovery/JWKS/authorize/token/
-  userinfo with CORS) driven headlessly: discovery checks pass, redirect
-  callback exchanges the code, ID-token validation passes, UserInfo sub
-  matches, and the session resumes correctly after reload.
+Tools are a regular docs topic (`docs/tools/` + `_category_.json`, position
+after the content topics), so the single autogenerated Docusaurus sidebar
+is the left tool menu — never build custom tool navigation/shells. The
+top-navigation **Tools** dropdown and footer link into the same articles.
+Each tool is one reusable component embedded both in its Tools article
+and, where useful, in the guide section teaching the concept. Never fork
+a component for its article — embed the same one in both places. The quiz
+is the exception: it stays the standalone `/quiz` page (an application,
+not an article), catalogued from the Tools overview article.
+
+- **Browser login** (`/docs/tools/browser-login`,
+  `src/components/browser-login/`): runs the browser-only public-client
+  flow (OIDC authorization code + PKCE, or OAuth-only) against an OP the
+  user configures: discovery with exact issuer matching, PKCE/state/nonce
+  in `sessionStorage` only for the redirect round-trip, direct token
+  exchange, ID-token verification against the OP JWKS plus claims checks,
+  UserInfo, and RP-initiated logout.
+  - **Non-negotiable privacy/custody rules:** tokens live in page memory
+    only (never localStorage, never sent anywhere except the configured OP
+    endpoints); passwords only ever at the OP; the article warns that
+    tokens are secrets and that clearing local state does not revoke them.
+    Never add a backend, credential storage, or a bundled demo OP
+    credential — the user-supplied OP/client configuration is the feature.
+  - Verify changes with a local mock OP (discovery/JWKS/authorize/token/
+    userinfo with CORS) driven headlessly over clean URLs (`pnpm serve`):
+    discovery checks pass, redirect callback exchanges the code, ID-token
+    validation passes, UserInfo sub matches.
+- **Encryption key generator** (`/docs/tools/key-generator`,
+  `src/components/KeyGenerator.tsx`): docs article embedding the same
+  component embedded in `docs/cryptography/algorithms.md`. Keep both
+  surfaces in sync by construction (one component); demo-only custody
+  warnings live in the component/guide text.
+- **Adding a tool:** component under `src/components/<tool>/`, article
+  under `docs/tools/` following the page template (all four frontmatter
+  fields, Audience line, Test-yourself line, Next), quiz questions in
+  `src/data/quiz/questions/tools.json` + registration in
+  `src/data/quiz/topics.ts` (validator: every guide needs questions),
+  navbar dropdown + footer entries, cross-link from the demonstrating
+  guide. Headless QA: serve via `pnpm serve` (clean URLs) — python
+  `http.server` on `.html` URLs duplicates SSR+hydrated DOM copies.
 
 ## Build, commit, publish
 

@@ -220,6 +220,8 @@ In the form, choose an algorithm group and variant, then select **Generate key**
 
 <KeyGenerator />
 
+The same generator is also available as a standalone [key generator tool](/docs/tools/key-generator) from the Tools menu, for use outside this guide’s flow.
+
 ### What is feasible with browser JavaScript?
 
 | Category                                       | Feasibility on a static Docusaurus site                                                                                                                                                                                                                                                                                                                                                               |
