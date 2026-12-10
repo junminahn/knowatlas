@@ -47,6 +47,27 @@ export const QUIZ_TOPICS: QuizTopic[] = [
     ],
   },
   {
+    id: 'identity-protocols',
+    label: 'Identity & Federation Protocols',
+    groups: [
+      {
+        id: 'identity-protocols',
+        label: 'Identity & Federation Protocols',
+        guides: [
+          guide('identity-protocols/overview', 'Identity delegation and federation in web systems'),
+          guide('identity-protocols/oauth-2', 'The OAuth 2.0 authorization framework'),
+          guide('identity-protocols/oauth-hardening', 'Hardening OAuth 2.0 deployments'),
+          guide('identity-protocols/openid-connect', 'OpenID Connect: identity on top of OAuth 2.0'),
+          guide('identity-protocols/saml-2', 'SAML 2.0: assertions, bindings, and federation'),
+          guide('identity-protocols/provisioning-scim', 'Provisioning identities with SCIM'),
+          guide('identity-protocols/delegated-flows', 'Delegated and decoupled authorization flows'),
+          guide('identity-protocols/negotiated-authorization', 'Negotiated access: GNAP, UMA, and authorization APIs'),
+          guide('identity-protocols/verifiable-credentials', 'Verifiable credentials and wallet protocols'),
+        ],
+      },
+    ],
+  },
+  {
     id: 'networking',
     label: 'Networking & Traffic Management',
     groups: [
