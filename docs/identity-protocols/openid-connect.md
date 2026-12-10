@@ -25,6 +25,10 @@ Modern OIDC sign-in is the OAuth authorization code flow plus three messages:
 
 Older response types — implicit (`id_token`, `id_token token`) and hybrid (`code id_token`, `code token`, combinations) — returned tokens through the browser-visible authorization response. They predate PKCE best practice, leak through front-channel exposure, and cannot sender-constrain tokens the same way. RFC 9700 deprecates issuing access tokens from the authorization response, and the OAuth 2.1 draft omits the implicit grant. New integrations use the code flow; hybrid is a legacy-compatibility topic, not a design starting point.
 
+Try it in your browser
+
+The [browser login tool](/tools/browser-login) runs this exact public-client flow — discovery, PKCE redirect sign-in, direct token exchange, and the validation below — against an authorization server you configure, entirely from the browser tab.
+
 ## Validate the ID token; do not just decode it[​](#validate-the-id-token-do-not-just-decode-it "Direct link to Validate the ID token; do not just decode it")
 
 An ID token is a signed JSON Web Token (JWT) whose payload is Base64url-encoded JSON. Decoding it proves nothing — anyone can forge the payload. Validation, per OpenID Connect Core §3.1.3.7, is the RP’s job (usually a library’s, configured correctly):
