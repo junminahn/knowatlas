@@ -74,6 +74,8 @@ A browser application does not need to become an identity provider. It needs a s
 
 *Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth terms are defined as they appear below, and [authentication flow patterns](/docs/authentication/flow-patterns.md) goes deeper.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=authentication/browser-backend).
+
 That usually involves three actors with different jobs:
 
 | Actor                       | Responsibility                                                                                               |
@@ -234,6 +236,8 @@ Continue to [authentication flow patterns](/docs/authentication/flow-patterns.md
 The same OIDC sign-in can lead to very different browser ↔ backend architectures. The difference is what happens **after** identity has been established: who owns the provider tokens, what the browser retains, and what the API accepts as proof on each request.
 
 *Audience: developers choosing among browser/backend sign-in architectures. Assumes: the models introduced in [Browser ↔ backend authentication](/docs/authentication/browser-backend.md); sequences here add ownership and storage detail.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=authentication/flow-patterns).
 
 This guide compares three common patterns. Their HTTP paths are illustrative, not a prescribed API.
 
@@ -586,6 +590,8 @@ An algorithm name is not a complete cryptographic design. Security also depends 
 
 *Audience: engineers selecting cryptographic mechanisms for a web system. Assumes: basic public-key concepts; mechanisms are defined at first use below, and [application cryptography patterns](/docs/cryptography/application-patterns.md) shows them composed in running designs.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/algorithms).
+
 Start with the operation and trust model. Then choose a standardized protocol suite that provides the required property. Only fall back to selecting individual primitives when an existing protocol profile or storage format leaves that choice to the application.
 
 ## Start with the operation, not the algorithm name[​](#start-with-the-operation-not-the-algorithm-name "Direct link to Start with the operation, not the algorithm name")
@@ -925,6 +931,8 @@ Most applications should compose established protocols and high-level library op
 
 *Audience: engineers applying cryptography in running systems. Assumes: the mechanism catalogue in [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md); this guide composes those mechanisms into patterns.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/application-patterns).
+
 | Application need                                                 | Starting pattern                                                                                                               |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Browser ↔ server or service ↔ service transport                  | TLS with correct certificate validation                                                                                        |
@@ -1191,6 +1199,8 @@ A browser application can generate a key pair, construct a CSR (certificate sign
 
 *Audience: engineers evaluating browser-side enrollment for managed user or device certificates. Assumes: CSR and X.509 basics — see [X.509 certificates and PKI foundations](/docs/cryptography/certificates-and-pki/foundations.md) and [understand the certificate request](/docs/cryptography/certificates-and-pki/foundations.md#understand-the-certificate-request) for the request structure this page builds on.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/browser-enrollment).
+
 This pattern is most relevant to managed user or device enrollment. It is usually not the simplest way to provision an ordinary public TLS server certificate, whose private key belongs on the serving endpoint.
 
 ## Draw the trust architecture first[​](#draw-the-trust-architecture-first "Direct link to Draw the trust architecture first")
@@ -1337,6 +1347,8 @@ Prefer endpoint-native or platform enrollment when hardware-backed key attestati
 OpenSSL can generate keys and PKCS #10 certificate signing requests (CSRs), inspect their contents, and verify their self-signatures. The commands below use OpenSSL 3 syntax, link to the OpenSSL 3.5 reference documentation, and use example names in the reserved `.example` domain. Check the documentation for the exact version and providers installed locally.
 
 *Audience: operators issuing certificates with OpenSSL 3. Assumes: a working OpenSSL installation and the CSR structure from [understand the certificate request](/docs/cryptography/certificates-and-pki/foundations.md#understand-the-certificate-request); commands state their purpose, and inspection sections show the output to expect.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/certificate-requests).
 
 A successful CSR is only an enrollment input. The CA (certification authority) decides whether to issue, which extensions to include, its own signature algorithm, and the certificate's validity and chain.
 
@@ -1629,6 +1641,8 @@ An X.509 certificate is a signed data structure that binds a **public key** to a
 
 *Audience: engineers who deploy or validate certificates. Assumes: basic public-key signatures — see [Cryptography in web systems](/docs/cryptography/overview.md#digital-signatures); certificate structure is built from first principles.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/foundations).
+
 The infrastructure includes more than cryptography: certificate authorities, registration and approval processes, policies, trust stores, revocation services, key custody, auditing, and operational ownership all affect the result.
 
 ## Start with the actors[​](#start-with-the-actors "Direct link to Start with the actors")
@@ -1809,6 +1823,8 @@ Certificate-based authentication and application authorization remain separate d
 Certificate failures are often process failures rather than algorithm failures: an owner leaves, a renewal job loses access, a chain changes unexpectedly, or one replica keeps serving an old credential. Treat certificates and their keys as managed assets with explicit lifecycles.
 
 *Audience: operators responsible for issued certificates over time. Assumes: certificates already exist; [foundations](/docs/cryptography/certificates-and-pki/foundations.md) and [validation and deployment](/docs/cryptography/certificates-and-pki/validation-and-deployment.md) cover issuance and checking.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/lifecycle).
 
 ## Model the complete lifecycle[​](#model-the-complete-lifecycle "Direct link to Model the complete lifecycle")
 
@@ -2020,6 +2036,8 @@ Post-quantum cryptography (PQC) addresses cryptographic systems believed to resi
 
 *Audience: engineers planning cryptographic migration. Assumes: the signature and key-establishment choices in [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md); migration sequencing is developed here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/post-quantum).
+
 Ecosystem status
 
 Protocol support and browser/CA policy are evolving. This guide was last reviewed in **December 2026** and deliberately avoids a browser-version support matrix. Verify current primary documentation for every target client and CA before deployment.
@@ -2205,6 +2223,8 @@ Some ecosystems are exploring alternative certificate representations, including
 A certificate is useful only when a relying party can validate it for the **intended purpose and identity**. Installing a certificate without checking that path can produce intermittent failures across browsers, runtimes, proxies, and service clients.
 
 *Audience: engineers deploying certificates and debugging validation failures. Assumes: the trust-chain model in [foundations](/docs/cryptography/certificates-and-pki/foundations.md); failure modes are mapped to the checks that catch them.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/validation-and-deployment).
 
 This guide focuses on TLS because it is common in web systems. Other certificate uses—document signing, email, code signing, or device identity—have different profiles and validation rules.
 
@@ -2422,6 +2442,8 @@ Cryptography gives a system specific security properties under a specific threat
 
 *Audience: engineers who use cryptography in web systems but do not design primitives. Assumes: basic request/response and key concepts. Primitives are introduced in [Map the primitives](#map-the-primitives); algorithm criteria and parameters are in the linked [algorithms](/docs/cryptography/algorithms.md) guide.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/overview).
+
 Start with what must be protected, from whom, and where trust boundaries lie. Then select a reviewed protocol and maintained library that provide those properties. A **threat model** names the assets, the attacker capabilities you assume, and the failures you accept; a **trust boundary** is any point where the system stops trusting input, a component, or a peer and starts verifying it.
 
 ## Name the security goal[​](#name-the-security-goal "Direct link to Name the security goal")
@@ -2596,6 +2618,8 @@ For public-key identities and certificate operations, continue to [Certificates 
 An **API gateway** is an architectural and product category for routing API traffic and applying shared policy. It often combines a reverse proxy, load balancing, credential checks, resource controls, and administration APIs, but implementations differ. The category does not guarantee any particular security property.
 
 *Audience: engineers placing API policy at an edge boundary. Assumes: HTTP APIs and token/session authentication basics from [Browser ↔ backend authentication](/docs/authentication/browser-backend.md); gateway-versus-service ownership is developed here.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/api-gateways).
 
 The term needs two distinctions:
 
@@ -2804,6 +2828,8 @@ Traffic architecture is the composition of paths, policy decisions, and operatio
 
 *Audience: engineers composing a complete traffic architecture. Assumes: the role guides in this topic; this page supplies the selection process and operating checks.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/architecture-selection).
+
 ## Match the starting stack to the scenario[​](#match-the-starting-stack-to-the-scenario "Direct link to Match the starting stack to the scenario")
 
 The examples below are illustrative optional stacks, not mandatory tiers or product recommendations.
@@ -2996,6 +3022,8 @@ A **content delivery network (CDN)** distributes delivery through caches and net
 
 *Audience: engineers designing edge delivery and inspection. Assumes: basic HTTP caching concepts; cache tiers, web application firewall (WAF) placement, and origin protection are developed here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/cdn-and-waf).
+
 ## Map the delivery path[​](#map-the-delivery-path "Direct link to Map the delivery path")
 
 Each cache tier can satisfy, revalidate, or pass a request onward — a miss at one tier need not reach the origin.
@@ -3145,6 +3173,8 @@ CDN and WAF logs can contain IP addresses, device data, URLs, query strings, coo
 A forward proxy handles outbound traffic on behalf of clients. It can centralize destination policy, authentication, caching, and inspection, but it also becomes a highly privileged observer and a route into every network it can reach.
 
 *Audience: engineers controlling outbound client traffic. Assumes: the role vocabulary in [Traffic management in web systems](/docs/networking/overview.md); client-selected versus intercepted placement is distinguished here.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/forward-proxies).
 
 The defining question is not whether a box sits “in front of” something. It is whether the client side selects or encounters an intermediary for requests to other origins. For the contrasting origin-side role, see [reverse proxies](/docs/networking/reverse-proxies.md); for shared terminology, see the [networking overview](/docs/networking/overview.md).
 
@@ -3367,6 +3397,8 @@ Ingress is the pattern of accepting traffic from outside a system and directing 
 
 *Audience: engineers exposing cluster services. Assumes: basic Kubernetes Service and pod concepts; ingress controllers and the Gateway API model are developed here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/kubernetes-ingress).
+
 The generic pattern does not prescribe a particular product or even a separate ingress tier. A small system might use one reverse proxy; a larger one might chain an edge network, cloud load balancer, and application proxy. Each additional intermediary can change the source address, TLS boundary, observable latency, and failure behavior.
 
 Status — reviewed December 2026
@@ -3508,6 +3540,8 @@ An accepted API object is only the start of verification. Exercise real requests
 Load balancing is the **function of selecting where work goes**, not necessarily a particular appliance or service. A proxy, application library, routing control plane, or global traffic manager can perform it. The design questions are what counts as work, which endpoints are eligible, and what happens when the selection turns out badly.
 
 *Audience: engineers distributing traffic across instances. Assumes: a reverse-proxy or equivalent entry point exists; selection algorithms and health behaviour are developed here.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/load-balancing).
 
 | Decision             | Examples                                                                      |
 | -------------------- | ----------------------------------------------------------------------------- |
@@ -3679,6 +3713,8 @@ Networking products often bundle several boundary functions under names such as 
 
 *Audience: engineers drawing network boundaries below HTTP. Assumes: basic IP addressing and routing; translation, filtering, and tunnelling are distinguished here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/nat-firewalls-and-vpns).
+
 ## Separate routing, translation, and proxying[​](#separate-routing-translation-and-proxying "Direct link to Separate routing, translation, and proxying")
 
 An **IP router** forwards packets between networks using routing state. “Default gateway” commonly means the next-hop router for a host. An **HTTP gateway**, by contrast, is an application intermediary that accepts requests on one side and translates or forwards them to another server; in many deployments it is a reverse proxy. The same English word does not imply the same connection semantics.
@@ -3838,6 +3874,8 @@ Traffic-management names describe a mixture of **roles**, **deployment locations
 
 *Audience: engineers designing request paths through intermediaries. Assumes: basic HTTP client/server concepts; role vocabulary is defined here before the detailed guides use it.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/overview).
+
 Start with the request path rather than a product label. Identify who selected an intermediary, which connections it terminates, what it can read or change, and which policy it enforces. Then draw the remaining hops to the program that can give an authoritative response.
 
 ## Compare the roles[​](#compare-the-roles "Direct link to Compare the roles")
@@ -3965,6 +4003,8 @@ For scenario-based tradeoffs and operational ownership across these layers, keep
 A reverse proxy accepts client requests for an origin and forwards them to another server selected by the origin operator. Clients normally address the public origin rather than explicitly choosing the proxy, and may have no knowledge of the backends behind it.
 
 *Audience: engineers placing an origin-side intermediary. Assumes: the role vocabulary in [Traffic management in web systems](/docs/networking/overview.md); TLS and forwarding-header boundaries are developed here.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/reverse-proxies).
 
 This matches the HTTP **gateway** role in [RFC 9110 section 3.7](https://datatracker.ietf.org/doc/html/rfc9110#section-3.7): toward the client, the intermediary acts as an origin server; behind it, another server supplies content. “Reverse proxy” emphasizes deployment direction, while routing, load balancing, caching, and security inspection are optional capabilities.
 
@@ -4136,6 +4176,8 @@ A shared process does not make policies identical. Name which layer owns authent
 A **service mesh** is service-networking infrastructure that mediates communication and centrally manages concerns such as discovery, routing, workload identity, security policy, resilience, and telemetry. It moves some functions out of individual application libraries into a data plane controlled as a fleet.
 
 *Audience: engineers evaluating workload-to-workload infrastructure. Assumes: a reverse-proxy/load-balancer entry path exists; proxy placement and failure domains are developed here.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/service-mesh).
 
 A mesh primarily handles **east-west traffic** between services. Its ingress and egress gateways may also handle north-south traffic, but those gateways do not make every external request part of an internal service-to-service policy domain.
 

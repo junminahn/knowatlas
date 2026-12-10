@@ -4,6 +4,8 @@ Networking products often bundle several boundary functions under names such as 
 
 *Audience: engineers drawing network boundaries below HTTP. Assumes: basic IP addressing and routing; translation, filtering, and tunnelling are distinguished here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/nat-firewalls-and-vpns).
+
 ## Separate routing, translation, and proxying[​](#separate-routing-translation-and-proxying "Direct link to Separate routing, translation, and proxying")
 
 An **IP router** forwards packets between networks using routing state. “Default gateway” commonly means the next-hop router for a host. An **HTTP gateway**, by contrast, is an application intermediary that accepts requests on one side and translates or forwards them to another server; in many deployments it is a reverse proxy. The same English word does not imply the same connection semantics.

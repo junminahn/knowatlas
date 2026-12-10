@@ -4,6 +4,8 @@ Post-quantum cryptography (PQC) addresses cryptographic systems believed to resi
 
 *Audience: engineers planning cryptographic migration. Assumes: the signature and key-establishment choices in [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md); migration sequencing is developed here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/post-quantum).
+
 Ecosystem status
 
 Protocol support and browser/CA policy are evolving. This guide was last reviewed in **December 2026** and deliberately avoids a browser-version support matrix. Verify current primary documentation for every target client and CA before deployment.

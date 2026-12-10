@@ -4,6 +4,8 @@ The same OIDC sign-in can lead to very different browser ↔ backend architectur
 
 *Audience: developers choosing among browser/backend sign-in architectures. Assumes: the models introduced in [Browser ↔ backend authentication](/docs/authentication/browser-backend.md); sequences here add ownership and storage detail.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=authentication/flow-patterns).
+
 This guide compares three common patterns. Their HTTP paths are illustrative, not a prescribed API.
 
 | Pattern                                                | What the browser uses on API requests                                               | Where provider tokens live                      |

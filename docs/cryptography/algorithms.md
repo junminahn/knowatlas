@@ -4,6 +4,8 @@ An algorithm name is not a complete cryptographic design. Security also depends 
 
 *Audience: engineers selecting cryptographic mechanisms for a web system. Assumes: basic public-key concepts; mechanisms are defined at first use below, and [application cryptography patterns](/docs/cryptography/application-patterns.md) shows them composed in running designs.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/algorithms).
+
 Start with the operation and trust model. Then choose a standardized protocol suite that provides the required property. Only fall back to selecting individual primitives when an existing protocol profile or storage format leaves that choice to the application.
 
 ## Start with the operation, not the algorithm name[​](#start-with-the-operation-not-the-algorithm-name "Direct link to Start with the operation, not the algorithm name")

@@ -4,6 +4,8 @@ Most applications should compose established protocols and high-level library op
 
 *Audience: engineers applying cryptography in running systems. Assumes: the mechanism catalogue in [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md); this guide composes those mechanisms into patterns.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/application-patterns).
+
 | Application need                                                 | Starting pattern                                                                                                               |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Browser ↔ server or service ↔ service transport                  | TLS with correct certificate validation                                                                                        |

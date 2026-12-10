@@ -4,6 +4,8 @@ A forward proxy handles outbound traffic on behalf of clients. It can centralize
 
 *Audience: engineers controlling outbound client traffic. Assumes: the role vocabulary in [Traffic management in web systems](/docs/networking/overview.md); client-selected versus intercepted placement is distinguished here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/forward-proxies).
+
 The defining question is not whether a box sits “in front of” something. It is whether the client side selects or encounters an intermediary for requests to other origins. For the contrasting origin-side role, see [reverse proxies](/docs/networking/reverse-proxies.md); for shared terminology, see the [networking overview](/docs/networking/overview.md).
 
 ## Explicit and interception proxies[​](#explicit-and-interception-proxies "Direct link to Explicit and interception proxies")

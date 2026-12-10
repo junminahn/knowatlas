@@ -4,6 +4,8 @@ Traffic-management names describe a mixture of **roles**, **deployment locations
 
 *Audience: engineers designing request paths through intermediaries. Assumes: basic HTTP client/server concepts; role vocabulary is defined here before the detailed guides use it.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/overview).
+
 Start with the request path rather than a product label. Identify who selected an intermediary, which connections it terminates, what it can read or change, and which policy it enforces. Then draw the remaining hops to the program that can give an authoritative response.
 
 ## Compare the roles[​](#compare-the-roles "Direct link to Compare the roles")

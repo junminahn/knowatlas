@@ -4,6 +4,8 @@ An **API gateway** is an architectural and product category for routing API traf
 
 *Audience: engineers placing API policy at an edge boundary. Assumes: HTTP APIs and token/session authentication basics from [Browser ↔ backend authentication](/docs/authentication/browser-backend.md); gateway-versus-service ownership is developed here.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=networking/api-gateways).
+
 The term needs two distinctions:
 
 * RFC 9110 uses **gateway** for an HTTP intermediary that presents itself as an origin server while forwarding requests to other servers. An API gateway commonly builds on that role but adds application-facing routing and policy.

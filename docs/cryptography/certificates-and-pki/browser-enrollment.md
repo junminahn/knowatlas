@@ -4,6 +4,8 @@ A browser application can generate a key pair, construct a CSR (certificate sign
 
 *Audience: engineers evaluating browser-side enrollment for managed user or device certificates. Assumes: CSR and X.509 basics — see [X.509 certificates and PKI foundations](/docs/cryptography/certificates-and-pki/foundations.md) and [understand the certificate request](/docs/cryptography/certificates-and-pki/foundations.md#understand-the-certificate-request) for the request structure this page builds on.*
 
+Test yourself: [take a quiz on this guide](/quiz?guide=cryptography/certificates-and-pki/browser-enrollment).
+
 This pattern is most relevant to managed user or device enrollment. It is usually not the simplest way to provision an ordinary public TLS server certificate, whose private key belongs on the serving endpoint.
 
 ## Draw the trust architecture first[​](#draw-the-trust-architecture-first "Direct link to Draw the trust architecture first")
