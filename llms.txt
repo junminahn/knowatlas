@@ -1,0 +1,50 @@
+# The Knowledge Atlas
+
+> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, cryptography and PKI, and networking/traffic management.
+
+
+## docs
+
+Practical guides to the protocols, boundaries, and design decisions behind web systems.
+
+- [Explore The Knowledge Atlas](/docs.md): Practical guides to the protocols, boundaries, and design decisions behind web systems.
+
+### authentication
+
+Compare browser and backend identity flows, credential ownership, session design, and API authorization.
+
+- [Authentication & Authorization](/docs/authentication.md): Compare browser and backend identity flows, credential ownership, session design, and API authorization.
+- [Browser ↔ backend authentication](/docs/authentication/browser-backend.md): Understand where identity, sessions, and API credentials belong when a browser application talks to its backend.
+- [Authentication flow patterns](/docs/authentication/flow-patterns.md): Compare backend sessions, token-vault BFFs, and direct SPA authorization, including credential ownership, API authorization, and logout.
+
+### cryptography
+
+Understand cryptographic primitives and algorithm selection, certificates, public key infrastructure, key management, and their practical use in web systems.
+
+- [Cryptography](/docs/cryptography.md): Understand cryptographic primitives and algorithm selection, certificates, public key infrastructure, key management, and their practical use in web systems.
+- [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md): Compare standardized hashes, AEADs, signatures, key-establishment mechanisms, KDFs, and password hashes by purpose, strength, size, interoperability, and migration constraints.
+- [Application cryptography patterns](/docs/cryptography/application-patterns.md): Apply standard cryptographic patterns to transport, passwords, stored data, API tokens, hybrid encryption, random tokens, and key rotation.
+- [Certificates and public key infrastructure](/docs/cryptography/certificates-and-pki.md): Understand X.509 certificates, certificate requests, trust chains, deployment, lifecycle operations, and browser-based enrollment.
+- [Browser-based key generation and enrollment](/docs/cryptography/certificates-and-pki/browser-enrollment.md): Evaluate Web Crypto, JavaScript, and WebAssembly for local key generation and CSR creation without confusing browser capability with PKI trust.
+- [Create certificate requests with OpenSSL](/docs/cryptography/certificates-and-pki/certificate-requests.md): Generate and inspect PKCS
+- [X.509 certificates and PKI](/docs/cryptography/certificates-and-pki/foundations.md): Understand how certificates bind public keys to identities, how CSRs and CAs fit together, and what certificate encodings and extensions mean.
+- [Certificate lifecycle and PKI operations](/docs/cryptography/certificates-and-pki/lifecycle.md): Design certificate enrollment, renewal, rekeying, rollover, revocation, inventory, recovery, and CA operations as repeatable system processes.
+- [Post-quantum certificates and migration](/docs/cryptography/certificates-and-pki/post-quantum.md): Distinguish ML-DSA from ML-KEM, assess end-to-end certificate compatibility, and plan a measured post-quantum PKI migration.
+- [Certificate validation and deployment](/docs/cryptography/certificates-and-pki/validation-and-deployment.md): Validate trust paths and service identity, deploy complete chains, understand revocation limits, and diagnose common TLS certificate failures.
+- [Cryptography in web systems](/docs/cryptography/overview.md): Build a mental model of encryption, hashes, MACs, signatures, key derivation, random values, and the security properties they provide.
+
+### networking
+
+Understand how forward and reverse proxies, load balancers, API gateways, ingress controllers, service meshes, CDNs, and network boundaries shape web traffic.
+
+- [Networking and traffic management](/docs/networking.md): Understand how forward and reverse proxies, load balancers, API gateways, ingress controllers, service meshes, CDNs, and network boundaries shape web traffic.
+- [API gateways and API policy](/docs/networking/api-gateways.md): Place API gateway routing, identity, authorization, validation, resource governance, and lifecycle policy without weakening service trust boundaries.
+- [Choosing and operating a traffic architecture](/docs/networking/architecture-selection.md): Select a minimal traffic architecture and operate its trust boundaries, failure domains, request budgets, telemetry, and safe changes.
+- [CDNs, WAFs, and edge delivery](/docs/networking/cdn-and-waf.md): Design CDN caching, WAF inspection, DDoS protections, and secure origin access without confusing their distinct responsibilities.
+- [Forward proxies and outbound access](/docs/networking/forward-proxies.md): Understand explicit and interception proxies, HTTP and SOCKS forwarding, CONNECT tunnels, DNS, TLS inspection, egress policy, and privacy boundaries.
+- [Kubernetes ingress and Gateway API](/docs/networking/kubernetes-ingress.md): Understand ingress traffic flow, Kubernetes Services and Ingress controllers, Gateway API roles, TLS boundaries, portability limits, and production validation.
+- [Load balancing and traffic distribution](/docs/networking/load-balancing.md): Choose traffic-distribution layers and algorithms, manage health and draining, and coordinate retries, overload controls, and global routing.
+- [NAT, firewalls, VPNs, and related boundaries](/docs/networking/nat-firewalls-and-vpns.md): Distinguish routing, address translation, proxies, firewalls, VPNs, and identity-aware access by their actual traffic and trust behavior.
+- [Traffic management in web systems](/docs/networking/overview.md): Distinguish proxies, load balancers, gateways, meshes, edge delivery, and network controls by request path, role, and trust boundary.
+- [Reverse proxies](/docs/networking/reverse-proxies.md): Understand origin-side routing, TLS termination, trusted forwarding headers, protocol translation, streaming limits, caching, and origin-bypass risks.
+- [Service mesh architecture](/docs/networking/service-mesh.md): Evaluate service mesh data planes, control planes, proxy placement, workload identity, resilience, telemetry, egress, migration, and operational tradeoffs.
