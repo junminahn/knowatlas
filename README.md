@@ -32,13 +32,13 @@ This is a documentation-only repository: there is no release, tagging, or change
 
 - `Lint and Build` (`.github/workflows/ci.yml`) runs on pushes and pull requests to `main`: checkout, tool setup from `.tool-versions`, frozen pnpm install, then `pnpm lint` (TypeScript check plus a production build, which also validates links).
 - `Check code/commit conventions` (`.github/workflows/pre-commit.yml`) runs the pre-commit hooks on pushes and pull requests to `main`. On pushes it may commit hook fixes (such as formatting) back to the branch; on pull requests it only reports.
-- `Publish Docusaurus via GitHub Pages` (`.github/workflows/deploy.yml`) runs on pushes to `main` and manual dispatch: it builds the site and deploys it to GitHub Pages. Enable it in the repository settings under **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- `Publish Docusaurus static site` (`.github/workflows/deploy.yml`) runs on pushes to `main` and manual dispatch: it builds the site and pushes the static output (no source) to the `cf-pages` branch. Any static host can serve that branch — GitHub Pages (**Settings → Pages → Source: Deploy from a branch**, folder `/ (root)`), Cloudflare Pages, Vercel, and so on.
 
 Shared setup lives in `.github/actions/setup-tools` (asdf tools plus `requirements.txt`) and `.github/actions/setup-npm` (frozen pnpm install with caching).
 
 ## Deployment configuration
 
-Set `DOCS_URL` to the public site origin and, when hosted below a subpath, set `DOCS_BASE_URL` (for example, `/knowatlas/`). In GitHub Actions, set the repository variables `DOCS_URL` and `DOCS_BASE_URL` to override the origin and base path detected from GitHub Pages (for example, for a custom domain); when they are unset, the deploy workflow derives both from the Pages configuration.
+Set `DOCS_URL` to the public site origin and, when hosted below a subpath, set `DOCS_BASE_URL` (for example, `/knowatlas/`). In GitHub Actions, set the repository variables `DOCS_URL` and `DOCS_BASE_URL` to override the deploy workflow defaults (for example, for a custom domain, or `/knowatlas/` for a GitHub Pages project site); when they are unset, the workflow builds for `https://<owner>.github.io/` at the site root.
 
 Content lives in `docs/`; the landing page is `src/pages/index.tsx`.
 
