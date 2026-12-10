@@ -31,7 +31,7 @@ An external load balancer makes an address reachable and distributes connections
 
 ## Start with a Service, not an Ingress
 
-A Kubernetes **Service** defines a logical set of endpoints, usually selected Pods, and a policy for accessing them. It gives clients a stable name and, for common Service types, a stable virtual IP while Pod addresses come and go. EndpointSlices track the changing backends.
+Start with the Service because an Ingress backend references it by name and port: until a Service defines the stable logical backend set and endpoint selection, an ingress controller has nothing durable to route to as Pod addresses churn. A Kubernetes **Service** defines a logical set of endpoints, usually selected Pods, and a policy for accessing them. It gives clients a stable name and, for common Service types, a stable virtual IP while Pod addresses come and go. EndpointSlices track the changing backends.
 
 Service networking provides basic traffic distribution, normally at transport level and often per connection. It does not inherently provide HTTP host matching, URL rewrites, or request-level routing. Long-lived connections can also outlive backend changes, so connection counts and request counts need not be balanced equally.
 
@@ -63,7 +63,7 @@ Gateway API is a Kubernetes API family for service networking, not a single daem
 | **HTTPRoute**    | Application or service owner                                     | Attaches HTTP matching, filtering, and backend-forwarding rules to one or more Gateways              |
 | **GRPCRoute**    | Application or service owner                                     | Expresses gRPC service and method routing to backend endpoints                                       |
 
-A Gateway references exactly one GatewayClass. Routes attach to Gateway listeners subject to both route references and listener attachment rules; this bidirectional choice is an important trust boundary. The controller translates the combined intent into a cloud load balancer, in-cluster proxy, or another implementation.
+A Gateway references exactly one GatewayClass. Routes attach to Gateway listeners subject to both route references and listener attachment rules; this bidirectional choice is an important trust boundary. Concretely, a route names its Gateway parents through `parentRefs` (route-owned references to a Gateway, optionally narrowed to specific listeners), and the listener's `allowedRoutes` further restricts which route kinds and namespaces may attach — attachment succeeds only when the route's `parentRefs` and the listener's rules both allow it. The controller translates the combined intent into a cloud load balancer, in-cluster proxy, or another implementation.
 
 This is only the resource model, not an exhaustive API tutorial. Other route types, policy mechanisms, extension points, and conformance levels exist. Use the specification for the installed API version and the implementation's conformance report rather than assuming every field is supported.
 
@@ -95,7 +95,7 @@ Ingress and Gateway resources can reference certificate material, but supported 
 
 For chain deployment, hostname verification, and mTLS identity, see [Certificate validation and deployment](../cryptography/certificates-and-pki/validation-and-deployment.md). For renewal, rekeying, revocation, and trust rollover, see [Certificate lifecycle and PKI operations](../cryptography/certificates-and-pki/lifecycle.md).
 
-NAT and proxies can hide the original client address and protocol. `Forwarded` and `X-Forwarded-*` headers preserve useful metadata only when each trusted proxy sanitizes untrusted input and appends or rewrites values consistently. Applications must trust these headers only from known proxy hops; otherwise clients can spoof addresses, hosts, or HTTPS state. Document which hop sets each field and how redirects, logs, rate limits, and authorization use it.
+NAT and proxies can hide the original client address and protocol. `Forwarded` and `X-Forwarded-*` headers preserve useful metadata only when each trusted proxy sanitizes untrusted input and appends or rewrites values consistently. Applications must trust these headers only from known proxy hops; otherwise clients can spoof addresses, hosts, or HTTPS state. Document which hop sets each field and how redirects, logs, rate limits, and authorization use it. Preserving the original source IP is a separate, environment-dependent mechanism (load-balancer or Service/cloud-provider settings, distinct from forwarding headers); verify what source address the backend actually observes from an external client instead of assuming it was preserved.
 
 ## Recognize portability boundaries
 

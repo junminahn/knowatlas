@@ -28,6 +28,8 @@ TLS authentication combines distinct operations:
 
 Application authorization happens afterward and is a separate decision. Encryption to an unauthenticated endpoint is not sufficient. Conversely, a familiar hostname in a certificate does not repair an untrusted or invalid chain.
 
+The four steps are conceptually separable, not a strict sequence every implementation runs in this order. In particular, usages appear twice with different questions: path validation asks whether the chain's constraints permit the claimed usage, while the identity step asks whether this leaf is appropriate for the intended operation; private-key possession is inherent to the handshake and can only be proven after the peer presents its certificate.
+
 ## Build a path from preconfigured trust
 
 A typical path is:
@@ -62,7 +64,7 @@ For common HTTPS connections:
 
 - match DNS names against `dNSName` entries in the subject alternative names (SANs);
 - match IP literals against `iPAddress` entries in SANs;
-- do not use the subject Common Name as the service-identity fallback; and
+- do not use the subject Common Name as the service-identity fallback — CN is a legacy distinguished-name attribute (often absent, or an organization name), while the SAN extension is the field designed to carry DNS names and IP addresses checked as service identity; and
 - require usages appropriate to TLS server authentication, including the applicable EKU profile.
 
 A wildcard such as `*.service.example` normally matches one left-most label, such as `api.service.example`, not `service.example` itself and not `deep.api.service.example`. Application protocol rules and local policy can restrict wildcard use further.
@@ -80,7 +82,7 @@ A TLS server commonly needs:
 - the matching private key, protected separately; and
 - configuration selecting the right credential for the virtual host or server name indication (SNI) name.
 
-The server usually does **not** need to send the root CA. Clients should use their locally installed trust anchor rather than trusting a root supplied by the connection.
+The server usually does **not** need to send the root CA. Clients should use their locally installed trust anchor rather than trusting a root supplied by the connection. Sending the root is unnecessary rather than forbidden — it never makes the root trusted, because trust comes only from the client's local configuration — so omit it unless a specific client is tested to require full-chain presentation.
 
 Avoid these ambiguous practices:
 
@@ -142,7 +144,7 @@ Certificates can be revoked before expiry through mechanisms such as:
 - **Online Certificate Status Protocol (OCSP):** queried status responses; and
 - **Short-lived certificates:** reduce the period during which stale credentials remain useful, but do not make key compromise harmless.
 
-Revocation behavior differs across ecosystems. Clients may fail closed, fail open, use cached information, require stapled responses, or omit some online checks. Revoke compromised certificates promptly, but also remove key access, replace credentials, and investigate use; revocation alone is not complete containment. It does not terminate existing sessions, erase copied keys, or make a compromised key safe to reuse.
+Revocation behavior differs across ecosystems. Clients may fail closed, fail open, use cached information, require stapled responses, or omit some online checks. The mechanisms also fail differently: a CRL is only as fresh as its last issued list, an OCSP check depends on responder availability and on whether the client soft-fails when the responder cannot be reached, and short lifetimes shrink the window in which any of these stale answers matter. Revoke compromised certificates promptly, but also remove key access, replace credentials, and investigate use; revocation alone is not complete containment. It does not terminate existing sessions, erase copied keys, or make a compromised key safe to reuse.
 
 **Certificate Transparency (CT)** provides public, append-only logs for publicly trusted certificate issuance. It improves detection and accountability. CT is not a revocation mechanism, a replacement for path validation, or proof that a service is safe.
 

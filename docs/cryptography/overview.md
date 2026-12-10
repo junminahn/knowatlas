@@ -11,9 +11,9 @@ import { AeadDiagram, HybridEncryptionDiagram } from '@site/src/components/diagr
 
 Cryptography gives a system specific security properties under a specific threat model. It does not make an application secure by itself. A well-chosen algorithm can still be defeated by exposed keys, reused nonces, unsafe protocol composition, compromised endpoints, or missing authorization.
 
-_Audience: engineers who use cryptography in web systems but do not design primitives. Assumes: basic request/response and key concepts; each property below is defined before use._
+_Audience: engineers who use cryptography in web systems but do not design primitives. Assumes: basic request/response and key concepts. Primitives are introduced in [Map the primitives](#map-the-primitives); algorithm criteria and parameters are in the linked [algorithms](./algorithms.md) guide._
 
-Start with what must be protected, from whom, and where trust boundaries lie. Then select a reviewed protocol and maintained library that provide those properties.
+Start with what must be protected, from whom, and where trust boundaries lie. Then select a reviewed protocol and maintained library that provide those properties. A **threat model** names the assets, the attacker capabilities you assume, and the failures you accept; a **trust boundary** is any point where the system stops trusting input, a component, or a peer and starts verifying it.
 
 ## Name the security goal
 
@@ -61,7 +61,7 @@ AEAD authenticates individual messages; it does not by itself prevent valid ciph
 
 A hash function maps arbitrary data to a fixed-length digest. Security-oriented hashes such as SHA-256 are designed to make collisions and preimages computationally infeasible.
 
-Use hashes for content fingerprints, integrity when the reference digest is independently protected, and as internal building blocks of standardized protocols.
+Use hashes for content fingerprints, integrity when the reference digest is independently protected, and as internal building blocks of standardized protocols. Verifying a fingerprint is recomputation plus comparison: hash the received content and compare digests in constant time for secret-adjacent values; the check fails if the attacker can also replace the reference digest.
 
 A hash is **not**:
 
@@ -87,7 +87,7 @@ Use constant-time comparison for secret equality decisions where required, but d
 
 ### Message authentication codes
 
-A message authentication code (MAC), such as HMAC, uses a shared secret to authenticate data. Anyone with the key can generally both create and verify tags.
+A message authentication code (MAC), such as HMAC, uses a shared secret to authenticate data. Anyone with the key can both create and verify tags — there is no separate signing-only capability — which is precisely why a MAC cannot prove to a third party which key holder produced a tag.
 
 Use a MAC when the same trust domain shares the key and all verifiers are also trusted to generate messages. A MAC does not provide confidentiality, and it cannot prove to a third party which key holder created a message.
 
@@ -95,7 +95,7 @@ Use a MAC when the same trust domain shares the key and all verifiers are also t
 
 A digital signature is created with a private key and verified with the corresponding public key. Modern choices include Ed25519 and ECDSA with an appropriate standardized curve; RSA-PSS remains an option in ecosystems that require RSA.
 
-Signatures provide integrity and data-origin authentication while allowing public verification. They do not encrypt the signed content. The verifier still needs an authentic way to associate the public key with the expected signer.
+Signatures provide integrity and data-origin authentication while allowing public verification. Without the private key, producing a valid signature for new content is computationally infeasible under a secure scheme and uncompromised key. They do not encrypt the signed content. The verifier still needs an authentic way to associate the public key with the expected signer.
 
 Signature security also depends on what bytes are signed. Define a deterministic message format or sign a protocol-defined canonical representation; parsing and reserializing data can change its meaning or bytes.
 
@@ -129,7 +129,7 @@ This is called **hybrid encryption**. Use a reviewed construction such as HPKE r
 | **Key ID / algorithm version** | No                                              | Unambiguous selection of migration and decryption policy                                        |
 | **Associated data**            | No                                              | Authentic, unambiguous context available at both encryption and decryption                      |
 
-Never treat documentation for one mode as permission to reuse values in another. AES-GCM, CBC, XChaCha20-Poly1305, and password hashing have different input requirements.
+Never treat documentation for one mode as permission to reuse values in another. AES-GCM, CBC (cipher block chaining), XChaCha20-Poly1305, and password hashing have different input requirements.
 
 ## Separate keys by purpose and context
 
