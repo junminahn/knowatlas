@@ -11,19 +11,19 @@ import { CdnTiersDiagram } from '@site/src/components/diagrams/networking';
 
 A **content delivery network (CDN)** distributes delivery through caches and network paths near users. It commonly acts as a reverse proxy for the public origin, but caching, proxying, security inspection, and request routing are separate capabilities. Enable only those whose behavior and failure modes the application can support.
 
-_Audience: engineers designing edge delivery and inspection. Assumes: basic HTTP caching concepts; cache tiers, WAF placement, and origin protection are developed here._
+_Audience: engineers designing edge delivery and inspection. Assumes: basic HTTP caching concepts; cache tiers, web application firewall (WAF) placement, and origin protection are developed here._
 
 ## Map the delivery path
 
 <CdnTiersDiagram />
 
-| Term              | Role                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| **PoP / edge**    | A deployment location that accepts client traffic and may cache, inspect, or execute logic. |
-| **Origin**        | The authoritative service or storage from which the CDN retrieves content.                  |
-| **Origin shield** | An optional intermediate cache that concentrates misses before they reach the origin.       |
-| **Cache hit**     | A reusable stored response satisfies the request under the cache's policy.                  |
-| **Cache miss**    | The cache has no acceptable reusable response and must fetch or generate one.               |
+| Term                               | Role                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| **PoP (point of presence) / edge** | A deployment location that accepts client traffic and may cache, inspect, or execute logic. |
+| **Origin**                         | The authoritative service or storage from which the CDN retrieves content.                  |
+| **Origin shield**                  | An optional intermediate cache that concentrates misses before they reach the origin.       |
+| **Cache hit**                      | A reusable stored response satisfies the request under the cache's policy.                  |
+| **Cache miss**                     | The cache has no acceptable reusable response and must fetch or generate one.               |
 
 A shield can reduce origin traffic when many PoPs miss the same object, but adds another cache, policy boundary, and source of stale data. A miss is not necessarily an origin request: another tier may satisfy it. Misses caused by revalidation also differ from full response transfers.
 

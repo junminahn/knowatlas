@@ -9,7 +9,7 @@ description: Generate and inspect PKCS #10 CSRs with new or existing keys, expli
 
 OpenSSL can generate keys and PKCS #10 certificate signing requests (CSRs), inspect their contents, and verify their self-signatures. The commands below use OpenSSL 3 syntax, link to the OpenSSL 3.5 reference documentation, and use example names in the reserved `.example` domain. Check the documentation for the exact version and providers installed locally.
 
-_Audience: operators issuing certificates with OpenSSL. Assumes: a working OpenSSL installation and the CSR structure from [understand the certificate request](./foundations.md#understand-the-certificate-request); every command states its purpose and expected output._
+_Audience: operators issuing certificates with OpenSSL 3. Assumes: a working OpenSSL installation and the CSR structure from [understand the certificate request](./foundations.md#understand-the-certificate-request); commands state their purpose, and inspection sections show the output to expect._
 
 A successful CSR is only an enrollment input. The CA (certification authority) decides whether to issue, which extensions to include, its own signature algorithm, and the certificate's validity and chain.
 
@@ -25,7 +25,9 @@ Confirm the CA's certificate profile and the service's requirements:
 - submission format, enrollment authentication, and returned chain format; and
 - where the private key will be generated, stored, backed up, and retired.
 
-Generate the key on the system or cryptographic module that should own it whenever practical. Moving a key through workstations, tickets, chat, source control, or deployment pipelines increases its exposure.
+Key Usage and Extended Key Usage are _requested_ extensions, not settings the applicant imposes: add them to a request with repeated `-addext` options when the CA profile accepts CSR extensions, for example `-addext "keyUsage=critical,digitalSignature,keyEncipherment"` and `-addext "extendedKeyUsage=serverAuth"`. The CA still decides which requested extensions appear in the issued certificate.
+
+Generate the key on the system or cryptographic module that should own it whenever practical. Moving a key through workstations, tickets, chat, source control, or deployment pipelines increases its exposure. Run the key-generation commands in a directory reserved for key material with restrictive permissions, and set restrictive permissions on the private-key file immediately if your umask would make it broadly readable.
 
 ## Generate an RSA key and CSR
 
@@ -52,7 +54,7 @@ Public-Key: (2048 bit)
 Signature Algorithm: sha256WithRSAEncryption
 ```
 
-These values describe the **subject key** and the **CSR self-signature**. They do not prescribe the issuing CA's signature algorithm. Despite its historical name, `sha256WithRSAEncryption` is a signature algorithm, not certificate encryption.
+Obtain them with `openssl req -in service-request.csr -noout -text` (see [Inspect and verify the CSR](#inspect-and-verify-the-csr)). These values describe the **subject key** and the **CSR self-signature**. They do not prescribe the issuing CA's signature algorithm. Despite its historical name, `sha256WithRSAEncryption` is a signature algorithm, not certificate encryption.
 
 An encrypted private-key file protects key material at rest only when its passphrase remains separate and protected. Use appropriate operating-system permissions or a managed key store as well. Automation should retrieve secrets through an approved mechanism rather than placing passphrases directly in command lines, logs, or repository files.
 
@@ -84,7 +86,7 @@ A fresh CSR does not renew anything by itself. A CA must issue a replacement cer
 
 ## Generate an ECDSA request where supported
 
-For a CA and relying-party ecosystem that supports ECDSA P-256:
+For a CA and relying-party ecosystem that supports ECDSA P-256, first run the discovery commands in [Discover local OpenSSL capabilities](#discover-local-openssl-capabilities) and confirm this installation actually exposes EC support (an active provider listing EC public-key algorithms); if it does not, use RSA below or a supported OpenSSL installation rather than assuming P-256 generation will work:
 
 ```sh
 openssl genpkey -algorithm EC \
@@ -208,17 +210,19 @@ Not everything in these lists is suitable for a CSR. Digest and symmetric-cipher
 
 ## Common request failures
 
-- Omitting SAN and placing a hostname only in Common Name.
-- Requesting every possible alias instead of the smallest useful identity set.
-- Assuming the CSR signature algorithm controls the CA certificate signature.
-- Reusing an old CSR after generating a replacement key.
-- Treating proof of possession as proof of domain or organization control.
-- Selecting SHA-1, MD5, or an algorithm outside the CA profile for a new request.
-- Applying an RSA digest option to algorithms with a fixed signing procedure.
-- Assuming every requested extension will be copied into the certificate.
-- Uploading the private key to the CA or including it in ordinary CSR submissions.
-- Losing the only key after the CA issues the certificate.
-- Using a self-signed test certificate as a production substitute without an explicit trust design.
+Each failure below is paired with the corrective action:
+
+- Omitting SAN and placing a hostname only in Common Name — add every identity as a typed SAN (`subjectAltName`); do not rely on CN.
+- Requesting every possible alias instead of the smallest useful identity set — request only identities the service is authorized to prove and actually serves.
+- Assuming the CSR signature algorithm controls the CA certificate signature — choose digest/signature options for the CSR only; the CA selects its own signing algorithm.
+- Reusing an old CSR after generating a replacement key — create a fresh CSR from the current key; never submit a CSR whose public key does not match the deployed private key.
+- Treating proof of possession as proof of domain or organization control — complete the CA's enrollment authentication and domain/organization validation separately; a CSR signature proves key possession only.
+- Selecting SHA-1, MD5, or an algorithm outside the CA profile for a new request — use a profile-accepted modern algorithm (the examples use SHA-256 where the suite allows a digest option).
+- Applying an RSA digest option to algorithms with a fixed signing procedure — omit `-sha256` for EdDSA/ML-DSA and follow the suite's parameter rules for RSA-PSS.
+- Assuming every requested extension will be copied into the certificate — inspect the issued certificate and confirm each identity and usage you depend on.
+- Uploading the private key to the CA or including it in ordinary CSR submissions — submit only the CSR; generate and keep the key on its owning system.
+- Losing the only key after the CA issues the certificate — protect key material with the backup/retirement plan defined before generation; a lost key means re-enrollment, not key recovery from the CA.
+- Using a self-signed test certificate as a production substitute without an explicit trust design — only do so where every relying party is deliberately configured to trust it (for example a controlled test environment), never as a silent stand-in for CA issuance.
 
 ## Next
 

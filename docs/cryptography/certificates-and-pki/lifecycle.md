@@ -50,6 +50,8 @@ Track both certificates and the systems that depend on them. Useful metadata inc
 - revocation contacts and emergency replacement procedure; and
 - known key pinners, embedded trust stores, and other hard dependencies.
 
+The people-roles in that list are distinct even when one person holds several: the **responsible team** owns the service outcome, the **key custodian** controls how key material is stored and who may access it, the **authorization account** is the enrollment credential authorized to request certificates (an account, not a person), and **revocation contacts** are the escalation path when a replacement must be issued urgently.
+
 Discover certificates from traffic and deployments as well as CA records. A CA inventory misses imported certificates; a file scan misses certificates held by managed load balancers or embedded in client devices.
 
 Do not put private keys, enrollment passwords, or secret challenge values in the inventory.
@@ -76,6 +78,8 @@ CA operations need controls beyond ordinary TLS key management:
 
 An RA or enrollment service must not approve identities merely because they appear in a CSR. It must authenticate the requester and authorize each requested identity and usage.
 
+End-entity owners hold the complementary duties: protect the subject private key, request only approved identities and usages, deploy and reload verified chains, monitor expiry and validation failures, and execute renewal, rekeying, revocation, and replacement inside the windows the CA's operations allow.
+
 ## Choose an enrollment pattern
 
 | Pattern                                                 | Appropriate use                                                   | Primary design concerns                                                               |
@@ -96,7 +100,7 @@ Generate the end-entity private key at its destination or inside its assigned cr
 
 ## Build a safe automated renewal flow
 
-A robust automation sequence is:
+A robust automation sequence falls into three groups — **before** renewal (steps 1–3: eligibility, key, authenticated request), **during** (steps 4–7: validate, assemble, stage/reload, probe), and **after** (steps 8–9: retain rollback until healthy, then remove obsolete access):
 
 1. **Detect eligibility** early enough to tolerate repeated failures and manual intervention.
 2. **Generate or select the key** according to the rekey policy.
@@ -152,7 +156,7 @@ Do not assume revocation reaches every relying party immediately or at all. Cont
 
 ### CA or enrollment compromise
 
-A compromised CA or approval path can affect identities beyond one certificate. Escalate to the CA incident process, assess subordinate-CA revocation or trust removal, identify potentially misissued certificates, and coordinate relying-party changes. Reissuing only the original leaf is rarely sufficient.
+A compromised CA or approval path can affect identities beyond one certificate, so work in scope order rather than reissuing one leaf: escalate to the CA incident process; establish which CA keys, systems, accounts, and time window were exposed; inventory every certificate issued or self-approved in that window; revoke affected end-entity certificates and, where the issuing CA itself is compromised, revoke the subordinate CA or remove its trust; coordinate relying-party changes (anchor removal or rollover) so clients stop trusting the old hierarchy; and reissue under the replacement hierarchy. Reissuing only the original leaf is rarely sufficient.
 
 ## Plan backup and destruction by key role
 

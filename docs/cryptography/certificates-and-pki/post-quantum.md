@@ -96,9 +96,9 @@ openssl list -tls-groups
 openssl list -tls-signature-algorithms
 ```
 
-Look for `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` in the relevant output. Inspect KEMs and TLS groups separately when evaluating ML-KEM. Primitive presence does not prove X.509 profile support, CA issuance, chain validation, TLS negotiation, or browser acceptance. Do not infer support from an unexecuted example or from the version of a different `openssl` binary on the same system.
+Look for `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` in the relevant output. Inspect KEMs and TLS groups separately when evaluating ML-KEM. On a supporting build the expected strings are `ML-DSA-44/65/87` among signature and public-key algorithms, `ML-KEM-512/768/1024` among KEM algorithms, and hybrid TLS group names containing `MLKEM` (for example `X25519MLKEM768`) among TLS groups; absence from a list means that binary and provider set does not expose the feature, not that the algorithm is unavailable in other tooling. Primitive presence does not prove X.509 profile support, CA issuance, chain validation, TLS negotiation, or browser acceptance. Do not infer support from an unexecuted example or from the version of a different `openssl` binary on the same system.
 
-For an isolated interoperability lab where the selected CA profile supports it, a request can be created as follows:
+For an isolated interoperability lab where the selected CA profile supports it (and the capability checks above found ML-DSA in this OpenSSL 3.5+ installation), a request can be created as follows. The `-aes-256-cbc` option makes key generation prompt for a passphrase, which protects the key file at rest and must be handled like any other password-hash secret — never placed in scripts or logs:
 
 ```sh
 openssl genpkey -algorithm ML-DSA-65 \
@@ -129,6 +129,8 @@ Public deployment additionally depends on:
 - revocation and transparency ecosystems; and
 - compatibility with inspection devices, service meshes, embedded clients, and other intermediaries.
 
+Size is an operational property, not only a cryptographic one: kilobyte-scale ML-DSA keys and signatures multiplied across a chain can exceed the initial congestion window and fragment handshakes, adding round trips or retransmissions — and, in the public Internet, interacting badly with MTU limits and middleboxes — in ways a loopback or private-LAN lab will not reproduce. Measure through representative public paths and clients, not only inside the lab.
+
 Some ecosystems are exploring alternative certificate representations, including Merkle Tree Certificates, to address post-quantum size and transparency tradeoffs. Those designs are not interchangeable with conventional X.509 certificates. Treat them as separate protocol and trust-infrastructure work, not as a CSR option enabled by OpenSSL.
 
 ## Plan a migration rather than an algorithm switch
@@ -143,7 +145,7 @@ Some ecosystems are exploring alternative certificate representations, including
 8. **Retain rollback and recovery.** Avoid deleting classical credentials or trust paths before the new system and its recovery procedures are proven.
 9. **Track primary sources.** Record the tested versions and review dates for client, CA, protocol, and library support.
 
-“Hybrid” can describe different standardized compositions in key establishment or authentication. It is not a universal security label, and concatenating RSA/ECDSA with ML-DSA does not automatically create a safe hybrid protocol.
+“Hybrid” can describe different standardized compositions in key establishment or authentication. It is not a universal security label, and concatenating RSA/ECDSA with ML-DSA does not automatically create a safe hybrid protocol. Where no standardized hybrid authentication profile is yet supported by your CA and clients, the supported composition is parallel credentials — separate classical and post-quantum certificates for the same identity, with negotiation and policy selecting between them (step 7) — not an invented combined signature.
 
 ## Production readiness checklist
 
