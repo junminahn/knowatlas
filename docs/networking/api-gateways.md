@@ -52,6 +52,8 @@ Choose and document one of these boundaries:
 - **The API remains a credential verifier.** It validates the credential and required context itself; the gateway may add independent edge checks.
 - **The gateway is the credential verifier.** The API accepts identity only from an authenticated gateway over a protected channel, using a narrowly defined and integrity-protected context.
 
+Choose gateway-as-verifier only when the gateway is the mandatory path for all traffic to that API and the gateway-to-API channel can itself be authenticated (for example service-to-service authentication or mTLS). If any direct-to-API path exists, or that channel cannot be authenticated, the API must remain the verifier and gateway checks are defense-in-depth only.
+
 If the gateway forwards identity headers, remove client-supplied versions before setting its own. Network location alone is weak context, and direct-origin access must not bypass the decision. For signed-token verification, issuer/audience policy, and sender-constraint considerations, see [application cryptography patterns](../cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy).
 
 ### Keep authorization authoritative
@@ -78,6 +80,8 @@ An **API key** usually identifies an application, integration, or client credent
 | **Quota**                  | Has an identity consumed its allowed amount over a defined period or budget? | Operations, data, tokens, compute, or another measured unit |
 | **Billing allowance/plan** | What commercial entitlement and charging rule applies?                       | Subscription, contract, usage records, and settlement rules |
 
+Placement follows meaning: rate limiting is runtime enforcement at the gateway or edge, per request; quota is enforced at runtime (gateway or service counters) against allowances defined in the management plane; billing is management-plane metering and settlement built from usage records, never a per-request runtime decision.
+
 These mechanisms can share usage data but should not silently share meaning. Exceeding a short-term rate is not the same as exhausting a monthly quota, and neither proves that a charge was successfully billed. Counting requests alone also misses expensive operations, large payloads, streaming duration, and fan-out.
 
 Specify the identity dimension—IP, key, client, user, tenant, or a combination—and how distributed counters converge. Return protocol-appropriate limit responses and retry guidance. Failover behavior for an unavailable limiter must match the risk: a local bounded fallback, fail-open policy, and fail-closed policy have different abuse and availability consequences.
@@ -86,7 +90,7 @@ Specify the identity dimension—IP, key, client, user, tenant, or a combination
 
 Gateway validation can reject malformed requests before they consume service capacity. Useful bounds include compressed and uncompressed body size, header and URL size, nesting, batch cardinality, upload duration, and content type. Choose limits from protocol and application requirements rather than universal magic numbers.
 
-Schema validation can check structure and declared value constraints. It does not establish object permissions, tenant ownership, business invariants, or whether an operation is currently allowed. Generated schemas and manually maintained gateway rules can drift, so define one contract owner and compatibility tests across gateway and service validation.
+Schema validation can check structure and declared value constraints. It does not establish object permissions, tenant ownership, business invariants, or whether an operation is currently allowed. Generated schemas and manually maintained gateway rules can drift, so define one contract owner and compatibility tests across gateway and service validation. The owner is the team that publishes the API: the versioned schema lives with the service, and gateway validation rules are generated from it or tested against its contract suite, rather than maintained as a second, independent contract at the edge.
 
 Reject ambiguous parsing deliberately. Differences in duplicate fields, Unicode normalization, numeric ranges, content encoding, or path normalization between gateway and service can create policy bypasses even when each component appears correct in isolation.
 
@@ -106,7 +110,7 @@ Aggregation needs explicit fan-out limits, deadlines, cancellation, partial-fail
 
 ## Distinguish runtime policy from API management
 
-**API management** is the broader lifecycle around APIs, not simply another name for the runtime proxy. Depending on organizational needs, it can include:
+**API management** is the broader lifecycle around APIs, not simply another name for the runtime proxy. **Runtime policy** is the per-request enforcement executed in the data path — routing, credential and scope checks, rate limits, validation — while the management plane defines and publishes that policy and lifecycle data for the data path to execute. Depending on organizational needs, it can include:
 
 | Lifecycle area                     | Examples                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------------- |

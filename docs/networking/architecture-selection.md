@@ -36,6 +36,8 @@ For component definitions, use the guides on [reverse proxies](./reverse-proxies
 | **Policy**                   | Which decisions use user, workload, device, tenant, destination, content, or network inputs? Which component is authoritative?                       |
 | **Scale and failure domain** | Is the bottleneck bandwidth, connections, requests, compute, or state? Must a host, zone, region, provider, or control plane be able to fail?        |
 | **State**                    | Where do sessions, cache entries, connection pools, rate budgets, certificates, and policy snapshots live? What happens when they expire or diverge? |
+| **Trust**                    | Who is trusted with plaintext, identities, keys, and logs at each hop? What is the effect if that component is compromised?                          |
+| **Cost**                     | What does each added tier cost to operate safely — latency, on-call, upgrades, failure handling — not only to deploy?                                |
 | **Ownership and compliance** | Who changes and debugs each tier? Who can see plaintext, identity, keys, and logs? Are residency and retention requirements different by region?     |
 
 A capability added for one axis often changes another. Central TLS inspection can simplify policy while expanding plaintext access; distributed caching can reduce origin load while increasing invalidation and data-residency work.
@@ -61,7 +63,7 @@ Document which tier owns authentication, authorization inputs, rate limits, requ
 
 ## Establish the trusted proxy chain
 
-Client-supplied `Forwarded`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`, and similar headers are assertions, not facts. At the public boundary, remove or overwrite untrusted forwarding headers. Each subsequent proxy should accept them only from a configured trusted peer and add its own observation according to one consistent convention.
+Client-supplied `Forwarded`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`, and similar headers are assertions, not facts. At the public boundary, remove or overwrite untrusted forwarding headers. Each subsequent proxy should accept them only from a configured trusted peer and add its own observation according to one consistent convention (documented once for the whole chain: which hop overwrites versus appends, list order, and which position the backend reads — tested at every hop, never assumed from a neighboring product's default).
 
 Backends need an explicit trusted-hop or trusted-proxy policy to derive client address, original protocol, and public authority. Do not blindly select the first or last address from a list, and do not let spoofed host/scheme data influence password-reset links, redirects, cache keys, or authorization. Preserve original values only when required and label them as untrusted. The [reverse proxy guide](./reverse-proxies.md#treat-forwarding-metadata-as-untrusted-input) covers forwarded-header handling and client-context preservation in more detail.
 
@@ -69,7 +71,7 @@ Backends need an explicit trusted-hop or trusted-proxy policy to derive client a
 
 The **data plane** carries live traffic. The **control plane** distributes configuration, policy, identities, routes, and desired state. Name the owner and administrative boundary for each, including emergency changes and audit access.
 
-Define what happens when the control plane is unavailable: whether the data plane continues with last-known-good state, how long cached identities or policies remain valid, and which operations must fail closed. Availability preferences do not justify indefinite use of revoked credentials or unsafe routes. Test stale configuration, partially applied updates, clock errors, and recovery without assuming every tier fails identically.
+Define what happens when the control plane is unavailable: whether the data plane continues with last-known-good state, how long cached identities or policies remain valid, and which operations must fail closed. Availability preferences do not justify indefinite use of revoked credentials or unsafe routes. Bound last-known-good use explicitly: cached identities and policies may continue only until their own validity expires, after which affected operations fail closed until the control plane recovers. Test stale configuration, partially applied updates, clock errors, and recovery without assuming every tier fails identically.
 
 ## Design independent failure domains
 
@@ -131,6 +133,7 @@ Trace and proxy metadata can reveal topology, user identifiers, internal hostnam
 2. **TCP/transport:** test route, firewall/NAT policy, listener, connection exhaustion, reset, and timeout at the intended address and port.
 3. **TLS:** check SNI, ALPN, certificate chain, hostname, validity time, trust store, key availability, and peer authentication.
 4. **HTTP:** verify authority/`Host`, scheme, path normalization, protocol version, headers, authentication, redirects, body framing, and status origin.
+5. **Application semantics:** verify the authenticated principal and authorization outcome, the request/response contract (schema, cacheability, idempotency handling), and the business result for a known test operation; a transport- and HTTP-successful response with the wrong principal or payload is a failure at this layer, not a pass.
 
 Repeat the smallest useful test at successive trusted hops and correlate safe request identifiers and timestamps. A direct-origin test can isolate the edge but must not become an unprotected public bypass. Also check UDP-based transports or alternate protocol negotiation when the selected stack uses them rather than assuming every path is TCP-only.
 

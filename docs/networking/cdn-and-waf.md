@@ -25,6 +25,8 @@ _Audience: engineers designing edge delivery and inspection. Assumes: basic HTTP
 | **Cache hit**                      | A reusable stored response satisfies the request under the cache's policy.                  |
 | **Cache miss**                     | The cache has no acceptable reusable response and must fetch or generate one.               |
 
+In text form: a client may first satisfy a request from its private browser cache; on a miss the PoP serves a hit or, on its own miss, consults the origin shield if configured and otherwise the origin; the origin response travels back and may be stored at each tier under that response's policy. Concurrent misses for the same key may be collapsed into one upstream fetch where sharing rules allow.
+
 A shield can reduce origin traffic when many PoPs miss the same object, but adds another cache, policy boundary, and source of stale data. A miss is not necessarily an origin request: another tier may satisfy it. Misses caused by revalidation also differ from full response transfers.
 
 When CDN or intermediary tiers are chained, prevent forwarding loops and preserve diagnostics. RFC 8586's `CDN-Loop` field provides a CDN-specific loop-prevention mechanism.
@@ -45,6 +47,8 @@ When several requests miss the same object concurrently, **request collapsing** 
 | `no-cache`   | Storage is allowed, but the cache must successfully validate with the origin before reuse. It does **not** mean “do not store.”                                                                           |
 
 Request directives are different: request `no-cache` requires successful validation before a stored response is reused, while request `no-store` asks caches not to store any part of that request or its response. Neither client directive is a reliable administrative purge of every cache; request `no-store` does not prevent satisfaction from an already stored response.
+
+Freshness **validators** are the response headers the origin provides for conditional revalidation — principally `ETag` and `Last-Modified`. The origin sets response directives and validators; CDN configuration may supplement them (for example forcing a minimum TTL) only under a documented contract, and must never broaden a `private` or `no-store` response into shared-cache storage.
 
 Do not replace these semantics with shorthand such as “`no-cache` disables caching” or “`private` prevents downloads.” Test browser, CDN, shield, and any downstream intermediary independently.
 
@@ -72,7 +76,7 @@ Cookies are **not** a universal cache switch. A request `Cookie` or response `Se
 | Versioned URLs           | Gives each immutable representation a new key        | References must change together; old objects are not necessarily erased.                          |
 | Serve stale under policy | Can hide origin latency or some outages              | May expose obsolete authorization or content decisions if used indiscriminately.                  |
 
-Version public assets with content-derived names where practical. Keep HTML or manifests that select those assets under a shorter, validated policy. Reserve broad purges for exceptional changes, and define whether stale-if-error or stale-while-revalidate behavior is acceptable for each data class.
+Version public assets with content-derived names where practical. Keep HTML or manifests that select those assets under a shorter, validated policy. Reserve broad purges for exceptional changes, and define for each data class whether **stale-on-error** (serve the stored stale response when origin validation or fetch fails) or **stale-while-revalidate** (serve stale immediately while refreshing asynchronously in the background) is acceptable.
 
 ## Write and test a route-level cache contract
 
@@ -95,7 +99,7 @@ Exercise first request, fresh hit, stale validation, changed representation, pur
 Cache defects often arise from two systems assigning different meanings to the same request:
 
 - **Personalized data leakage:** authentication, tenancy, locale, or feature entitlements affect a response but are absent from its sharing policy.
-- **Cache poisoning:** an unkeyed header, host value, path, or parameter changes a response that is later served under another request's key.
+- **Cache poisoning:** an unkeyed header, host value, scheme, path, or parameter changes a response that is later served under another request's key — for example when a multi-tenant cache key omits host or scheme, one tenant's response can be served to another tenant's name.
 - **Normalization disagreement:** the cache and origin decode paths, duplicate fields, or query parameters differently, causing an unsafe object to occupy a benign-looking key.
 - **Deceptive caching:** error, redirect, or partial responses become reusable beyond their intended audience.
 
@@ -122,7 +126,7 @@ An **application delivery controller (ADC)** is an umbrella category that may co
 
 If clients can reach the origin directly, they may bypass WAF, rate-limit, and cache policy. Restrict origin ingress to intended edge paths, authenticate edge-to-origin requests where appropriate, and protect alternate hostnames, admin interfaces, test environments, and old DNS records. Network allowlisting alone is not application authorization.
 
-Use validated TLS on both client-to-edge and edge-to-origin legs when confidentiality and peer authentication are required. Termination at the edge exposes plaintext to that trust boundary; disabling origin certificate verification would remove server authentication on the remaining leg. Mutual TLS can strengthen origin authentication but introduces certificate lifecycle ownership.
+Use validated TLS on both client-to-edge and edge-to-origin legs when confidentiality and peer authentication are required. Termination at the edge exposes plaintext to that trust boundary; disabling origin certificate verification would remove server authentication on the remaining leg. Mutual TLS can strengthen origin authentication but introduces certificate lifecycle ownership. Client access to edge-cached objects can additionally be gated with signed URLs or signed cookies — short-lived, resource-bound capability tokens validated at the edge — which authorize retrieval of a specific object only and are not application authorization for actions at the origin.
 
 CDN and WAF logs can contain IP addresses, device data, URLs, query strings, cookies, authorization metadata, and inspected payloads. Minimize collection, redact secrets and personal data, restrict access, define retention and residency, and include edge vendors or operators in incident response. Intermediary diagnostics such as [Proxy-Status](./architecture-selection.md#observe-the-whole-request-path), alongside documented cache-status metadata, aid diagnosis only if they are trusted and logged safely.
 
