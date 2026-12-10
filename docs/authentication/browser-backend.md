@@ -2,7 +2,7 @@
 
 A browser application does not need to become an identity provider. It needs a safe way to ask **who the user is**, keep that answer for a bounded amount of time, and prove it to an API on later requests.
 
-*Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth terms are defined as they appear below, and [authentication flow patterns](/docs/authentication/flow-patterns.md) goes deeper.*
+*Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth messages are defined as they appear below, the protocol mechanics live in [identity and federation protocols](/docs/identity-protocols/overview.md), and [authentication flow patterns](/docs/authentication/flow-patterns.md) goes deeper on custody.*
 
 Test yourself: [take a quiz on this guide](/quiz?guide=authentication/browser-backend).
 
@@ -156,4 +156,4 @@ The [logout model in authentication flow patterns](/docs/authentication/flow-pat
 
 ## Next: compare the flows[​](#next-compare-the-flows "Direct link to Next: compare the flows")
 
-Continue to [authentication flow patterns](/docs/authentication/flow-patterns.md) for sequence diagrams, credential ownership, browser storage choices, and authorization checkpoints across the common architectures.
+Continue to [authentication flow patterns](/docs/authentication/flow-patterns.md) for sequence diagrams, credential ownership, browser storage choices, and authorization checkpoints across the common architectures. For the wire protocols underneath these patterns — OAuth grants, ID-token validation, SAML, and beyond — start with [identity delegation and federation in web systems](/docs/identity-protocols/overview.md).

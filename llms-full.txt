@@ -1,6 +1,6 @@
 # The Knowledge Atlas
 
-> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, cryptography and PKI, and networking/traffic management.
+> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, and networking/traffic management.
 
 
 ## docs
@@ -32,6 +32,21 @@ Understand cryptographic primitives and algorithm selection, certificates, publi
 - [Post-quantum certificates and migration](/docs/cryptography/certificates-and-pki/post-quantum.md): Distinguish ML-DSA from ML-KEM, assess end-to-end certificate compatibility, and plan a measured post-quantum PKI migration.
 - [Certificate validation and deployment](/docs/cryptography/certificates-and-pki/validation-and-deployment.md): Validate trust paths and service identity, deploy complete chains, understand revocation limits, and diagnose common TLS certificate failures.
 - [Cryptography in web systems](/docs/cryptography/overview.md): Build a mental model of encryption, hashes, MACs, signatures, key derivation, random values, and the security properties they provide.
+
+### identity-protocols
+
+Understand OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, negotiated access, and verifiable credentials — and how their trust models differ.
+
+- [Identity and federation protocols](/docs/identity-protocols.md): Understand OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, negotiated access, and verifiable credentials — and how their trust models differ.
+- [Delegated and decoupled authorization flows](/docs/identity-protocols/delegated-flows.md): Choose among device, backchannel, token-exchange, and step-up patterns when the user, client, and resource are not in one browser redirect chain.
+- [Negotiated access: GNAP, UMA, and authorization APIs](/docs/identity-protocols/negotiated-authorization.md): Compare GNAP negotiation, UMA user-managed party-to-party access, and the AuthZEN decision API with fixed OAuth grants.
+- [The OAuth 2.0 authorization framework](/docs/identity-protocols/oauth-2.md): Understand OAuth roles, grant types, scopes, client types, and tokens — and where the OAuth 2.1 consolidation fits.
+- [Hardening OAuth 2.0 deployments](/docs/identity-protocols/oauth-hardening.md): Apply discovery, pushed and rich authorization requests, sender-constrained tokens, and the FAPI 2.0 profile to secure OAuth 2.0 deployments.
+- [OpenID Connect: identity on top of OAuth 2.0](/docs/identity-protocols/openid-connect.md): Validate ID tokens correctly, use UserInfo and discovery without confusing identity tokens with access tokens, and handle sessions, assurance, and logout.
+- [Identity delegation and federation in web systems](/docs/identity-protocols/overview.md): Map the four jobs — authentication, delegated API access, provisioning, and credential presentation — to OAuth 2.0, OpenID Connect, SAML 2.0, SCIM, and related protocols.
+- [Provisioning identities with SCIM](/docs/identity-protocols/provisioning-scim.md): Keep application accounts, groups, and attributes converged with a directory using SCIM, and design deprovisioning that actually removes access.
+- [SAML 2.0: assertions, bindings, and federation](/docs/identity-protocols/saml-2.md): Trace Web Browser SSO through assertions, bindings, and metadata, validate responses safely, and relate SAML to OpenID Connect without false equivalences.
+- [Verifiable credentials and wallet protocols](/docs/identity-protocols/verifiable-credentials.md): Understand issuer–holder–verifier models, selective disclosure, OpenID4VCI and OpenID4VP, and how wallet presentation differs from federation sign-in.
 
 ### networking
 
@@ -72,7 +87,7 @@ Understand how forward and reverse proxies, load balancers, API gateways, ingres
 
 A browser application does not need to become an identity provider. It needs a safe way to ask **who the user is**, keep that answer for a bounded amount of time, and prove it to an API on later requests.
 
-*Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth terms are defined as they appear below, and [authentication flow patterns](/docs/authentication/flow-patterns.md) goes deeper.*
+*Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth messages are defined as they appear below, the protocol mechanics live in [identity and federation protocols](/docs/identity-protocols/overview.md), and [authentication flow patterns](/docs/authentication/flow-patterns.md) goes deeper on custody.*
 
 Test yourself: [take a quiz on this guide](/quiz?guide=authentication/browser-backend).
 
@@ -226,7 +241,7 @@ The [logout model in authentication flow patterns](/docs/authentication/flow-pat
 
 ## Next: compare the flows[​](#next-compare-the-flows "Direct link to Next: compare the flows")
 
-Continue to [authentication flow patterns](/docs/authentication/flow-patterns.md) for sequence diagrams, credential ownership, browser storage choices, and authorization checkpoints across the common architectures.
+Continue to [authentication flow patterns](/docs/authentication/flow-patterns.md) for sequence diagrams, credential ownership, browser storage choices, and authorization checkpoints across the common architectures. For the wire protocols underneath these patterns — OAuth grants, ID-token validation, SAML, and beyond — start with [identity delegation and federation in web systems](/docs/identity-protocols/overview.md).
 
 
 ---
@@ -565,6 +580,7 @@ Whichever pattern you choose, document the owner, storage, audience, expiry, rot
 
 * Continue in [Cryptography in web systems](/docs/cryptography/overview.md) for the credential and token cryptography these flows rely on.
 * Revisit [Browser ↔ backend authentication](/docs/authentication/browser-backend.md) for the two-design comparison this page expands.
+* For the protocol mechanics behind these patterns (OAuth grants, ID-token validation, sender constraint at the AS), see [identity delegation and federation in web systems](/docs/identity-protocols/overview.md).
 
 ## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
 
@@ -2602,6 +2618,1140 @@ Continue to [choosing cryptographic algorithms](/docs/cryptography/algorithms.md
 Then continue to [application cryptography patterns](/docs/cryptography/application-patterns.md) for transport security, password storage, field encryption, envelope encryption, signed tokens, hybrid encryption, and key rotation.
 
 For public-key identities and certificate operations, continue to [Certificates & PKI](/docs/cryptography/certificates-and-pki/foundations.md), which covers X.509 structures, CSRs, trust chains, deployment, lifecycle management, post-quantum migration, and browser enrollment.
+
+
+---
+
+## [📄️Identity protocols overview](/docs/identity-protocols/overview.md)
+
+[Map the four jobs — authentication, delegated API access, provisioning, and credential presentation — to OAuth 2.0, OpenID Connect, SAML 2.0, SCIM, and related protocols.](/docs/identity-protocols/overview.md)
+
+
+---
+
+# Delegated and decoupled authorization flows
+
+The authorization code flow assumes the user, the client, and the consent moment meet in one browser. Real systems routinely break that assumption: a television has no keyboard, a support agent initiates a login the customer approves on their phone, a middle service must call a downstream application programming interface (API) for a user whose token it merely holds, or a sensitive operation needs fresher authentication than the session start. This guide covers the standardized patterns for those shapes. All of them remain OAuth 2.0 (Open Authorization) or OpenID Connect (OIDC) underneath — what changes is where interaction happens and what is presented to obtain a token.
+
+*Audience: designers of device, agent, and multi-service authorization. Assumes: grants, clients, and tokens from [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md) and assurance concepts from [OpenID Connect](/docs/identity-protocols/openid-connect.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/delegated-flows).
+
+## Choose by where the human is[​](#choose-by-where-the-human-is "Direct link to Choose by where the human is")
+
+| Shape of the problem                                                                        | Pattern                                            | Human interaction                                                                                         |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Client device cannot browse or type (TV, command-line tool, kiosk)                          | Device authorization grant                         | User enters a code in a browser on another device                                                         |
+| Initiating device and approving device differ, and the client already knows who the user is | CIBA (Client-Initiated Backchannel Authentication) | User approves on their authentication device (e.g., phone)                                                |
+| Service must act for a user across internal hops                                            | Token exchange                                     | None at exchange time; original grant carries authority                                                   |
+| Operation needs stronger or fresher authentication than the session has                     | Step-up challenge                                  | Re-authentication at the authorization server (AS)                                                        |
+| No human at all; the workload acts for itself                                               | Client credentials grant                           | None — see [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md#grants-choose-by-who-is-present) |
+
+## Device authorization: the code that travels by human[​](#device-authorization-the-code-that-travels-by-human "Direct link to Device authorization: the code that travels by human")
+
+The Device Authorization Grant (RFC 8628) splits the client in two: an input-constrained **device** that cannot redirect a browser, and the user’s browser elsewhere.
+
+1. The device requests authorization from the device authorization endpoint and receives a `device_code` (for polling), a short `user_code`, a `verification_uri`, and polling intervals.
+2. The user reads the verification URI and `user_code` displayed by the device (screen, printed code, or QR code), opens the URI in any browser, authenticates, enters the code, and consents.
+3. The device polls the token endpoint with the `device_code` until the AS reports approval (tokens issued). While waiting, `authorization_pending` means keep polling at the given interval, `slow_down` means poll less often, and `access_denied`/`expired_token` terminate the flow.
+
+Security hinges on the human link: the user must be shown the client identity and requested access *at the verification page*, because the code itself proves nothing about who typed it where. Device-code phishing — an attacker obtains a code and lures the victim into approving it — is defeated only by that page’s clarity (origin, client name, scope in human terms) plus short code lifetimes and AS-side rate limits. PKCE (Proof Key for Code Exchange) can be added where the device can generate a verifier, binding the polling client to the requester (the verifier is created with the device request and presented at polling). The pattern suits televisions, command-line tools, and printers; it is a poor fit where a browser is available, because the code-entry step is the weakest human-computer link in the design.
+
+## CIBA: approval on a second device, initiated by the client[​](#ciba-approval-on-a-second-device-initiated-by-the-client "Direct link to CIBA: approval on a second device, initiated by the client")
+
+Client-Initiated Backchannel Authentication (CIBA Core 1.0, OpenID Foundation Final Specification) removes the browser redirect entirely. The **consumption device** initiates; the **authentication device** (typically the user’s phone, with an app the OpenID Provider (OP) can reach) completes authentication and consent. The client must already hold a user hint — `login_hint` (an identifier the OP recognizes, such as an email address or phone number) or `id_token_hint` (a prior ID token for the same user) — treat the hints as alternatives and send one; precedence when several are present is OP-defined. The constraint exists because there is no redirect during which the user could introduce themselves.
+
+1. The client POSTs to the OP’s backchannel authentication endpoint (`/bc-authorize`), authenticated as a client, with the hint and requested scope/claims. The OP immediately returns an `auth_req_id` and begins contacting the user out-of-band.
+2. The user authenticates and approves on the authentication device, where the OP presents the request context — including any `binding_message` the client supplied (optional in the protocol, operationally essential for transaction approvals; for example, transaction details) so the user can tell *what* they are approving.
+3. Tokens are delivered by the mode established at registration: **poll** (client polls the token endpoint with `auth_req_id`), **ping** (OP notifies the client, which then polls), or **push** (OP posts tokens to the client’s notification endpoint).
+
+CIBA’s value is decoupling with context: a call-center agent’s screen (consumption) and the caller’s phone approval (authentication) are different devices with different trust, and the approval screen can show the actual transaction. Its constraints are symmetric: the hint must identify the user, the client must be authenticated (this is a confidential-client pattern), and push-notification fatigue — users approving prompts they did not initiate — must be designed against with clear context, rate limiting, and number-matching or equivalent UX (user experience) in the authenticating app, which is the OP’s application concern. The Financial-grade API (FAPI) CIBA profile tightens client authentication and sender constraint for high-value decoupled flows.
+
+## Token exchange: delegation without impersonation[​](#token-exchange-delegation-without-impersonation "Direct link to Token exchange: delegation without impersonation")
+
+Inside a trust domain, services constantly need to call other services “as” the original user. Token Exchange (RFC 8693) standardizes that hop: a client presents a **subject token** to the authorization server — acting as a Security Token Service (STS) — and requests a new token for a target resource/audience (the `resource` or `audience` parameter), optionally presenting an **actor token** identifying the requesting service (the actor that delegation will record in the issued token’s `act` claim). `resource` (URI form) and `audience` (logical-name form) both narrow the target — use the form the AS advertises, consistently. Whether delegation or impersonation results is authorization-server policy for the client/resource pair, never a client assertion it can simply declare.
+
+Each hop exchanges for a token scoped to the next service; delegation preserves the actor chain, impersonation hides it.
+
+The security-critical distinction is what the issued token says about the chain:
+
+* **Delegation** — the new token records that service B acted on behalf of the original subject (the `act` actor claim nests the chain: B acted for the user; C will see B in its `act`). Downstream services can audit and authorize the whole chain, and policy can limit depth or allowed actors.
+* **Impersonation** — the new token presents B *as* the subject, with no actor record. Downstream authorization cannot distinguish B from the user, and audit trails attribute B’s actions to the user.
+
+Both are legitimate in narrow cases (impersonation is occasionally required for legacy backends that only understand user tokens), but the exchange must be explicit, AS-mediated policy — never a client simply forwarding the user’s original token downstream (**token passthrough**), which defeats audience checks and audit alike. Enforcement points:
+
+* The AS shrinks, never widens: exchanged tokens carry at most the subject token’s authority, normally narrowed to fewer scopes and a single downstream audience.
+* The requesting client authenticates; the AS authorizes *this* client to exchange for *that* resource.
+* The downstream resource server (RS) validates the new token’s audience, expiry, and actor chain (including any sender constraint), and authorization policy decides whether the chain is acceptable — a valid token from an unexpected actor is a denial, not a success.
+
+Multi-hop service chains extend the same mechanism hop by hop. Work on transaction-scoped context propagation (carrying the original user and each hop’s intent through microservice calls) continues in the OAuth Working Group as Transaction Tokens; treat it as emerging and check its status before designing around it.
+
+## Assertion grants as exchange inputs[​](#assertion-grants-as-exchange-inputs "Direct link to Assertion grants as exchange inputs")
+
+Token exchange generalizes: the subject token need not be an OAuth token. Two assertion grants are token-endpoint grants precisely in that sense — the signed assertion itself is presented as the grant evidence (not forwarded to resource servers):
+
+* **JWT (JSON Web Token) authorization grant (RFC 7523)** — the client presents a signed JWT assertion about the subject (typically a workload assertion, or a SAML-originated identity translated into a JWT by an identity provider (IdP)) as `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`. The AS validates it as it would a SAML assertion (issuer, signature, audience, expiry, replay) before minting tokens whose claims reflect the validated subject. The same RFC defines `private_key_jwt` client authentication ([hardening OAuth](/docs/identity-protocols/oauth-hardening.md#authenticate-clients-with-keys-not-shared-secrets-alone)).
+* **SAML (Security Assertion Markup Language) assertion grant (RFC 7522)** — the client presents a SAML assertion (for example, one obtained through a SAML IdP) as `grant_type=urn:ietf:params:oauth:grant-type:saml2-assertion`; the AS validates issuer, signature, audience, and expiry before minting OAuth tokens.
+
+These are the standardized SAML↔OAuth bridges referenced in [SAML 2.0](/docs/identity-protocols/saml-2.md#bridging-and-migration): trust crosses deliberately at the AS, which validates the foreign assertion under its own policy and issues tokens in its own idiom. The validation obligations are the assertion family’s own (signature, audience, conditions, replay) — the bridge does not waive them.
+
+## Step-up: when the first authentication is not enough[​](#step-up-when-the-first-authentication-is-not-enough "Direct link to Step-up: when the first authentication is not enough")
+
+Sessions start at one assurance level; operations demand others. Rather than treating “logged in” as binary, the Step-Up Authentication Challenge Protocol (RFC 9470) lets a resource server (RS) say, in protocol terms, “this token’s authentication event is insufficient for this operation.”
+
+1. The client calls the API with a token whose authentication is too weak (its `acr` — authentication context class reference, the assurance class recorded for that authentication — is below the requirement) or too old (`auth_time` beyond `max_age`).
+2. The resource server (RS) responds `401` with `WWW-Authenticate: Bearer error="insufficient_user_authentication", acr_values="urn:example:strong-auth", max_age="300"` — `acr_values` is a space-separated, preference-ordered list of acceptable authentication-context identifiers (ecosystem-defined, e.g. a phishing-resistant or multi-factor class), and `max_age` is the maximum authentication age in seconds (300 here: authenticated within five minutes).
+3. The client starts a new authorization request carrying those `acr_values`/`max_age`; the OP re-authenticates the user at the required strength (the OIDC assurance mechanics are in [OpenID Connect](/docs/identity-protocols/openid-connect.md#authentication-context-prompt-max_age-and-assurance-values)).
+4. The client retries with the new token; the RS checks the achieved `acr`/`auth_time` (from JWT claims or introspection) before proceeding.
+
+Design obligations: the RS must actually *know* the token’s authentication context (JWT `acr`/`auth_time` claims or introspection responses — an opaque token with no context forces introspection); step-up must terminate (a `max_age` the OP can never satisfy loops the user forever — when the OP cannot meet the challenge it errors (in OIDC, `unmet_authentication_requirements`) and the client must surface that failure rather than looping; test the failure path); and step-up is not authorization — after re-authenticating, the RS still authorizes the operation for this user and resource.
+
+## Programmatic and agent clients[​](#programmatic-and-agent-clients "Direct link to Programmatic and agent clients")
+
+Software agents are clients with unusually shaped trust: they may act for a user under a prior grant, act as a workload in their own right, or need a human to approve a specific action. The patterns compose rather than compete:
+
+* **Workload identity for the agent itself** — client credentials (or signed workload assertions exchanged via JWT assertion grants) authenticate the machine; the agent’s own authorization is scoped like any service account.
+* **User-delegated authority** — an authorization code grant (human present at consent) or token exchange (service hops after consent) bounds the agent to the user’s granted scopes and audience. The agent must never receive the user’s password or raw IdP tokens beyond that grant — the custody rules of [authentication flow patterns](/docs/authentication/flow-patterns.md) apply unchanged.
+* **Human approval per action** — when an action exceeds standing authority, decoupled patterns (CIBA) route approval to the user’s authentication device with transaction context in the `binding_message`-equivalent, instead of the agent silently widening its own grant.
+
+A current worked example of the composition is the Model Context Protocol (MCP) authorization specification (version 2025-11-25): the MCP server acts as an OAuth resource server, clients discover its authorization servers through Protected Resource Metadata (RFC 9728), then Authorization Server Metadata (RFC 8414) or OIDC Discovery, register (pre-registered, dynamically, or via client ID metadata documents), and obtain tokens with the `resource` parameter binding them to that MCP server’s audience. The protocol changes; the invariants do not — audience-bound tokens, no token passthrough (an MCP server must not forward a client’s token to other services), authorization still enforced per request by the resource server.
+
+## Decision summary[​](#decision-summary "Direct link to Decision summary")
+
+* Browseless or input-poor device, human nearby with another browser → device authorization grant.
+* Known user, separate approval device, transaction context to show → CIBA.
+* Service-to-service, on behalf of a user, multiple hops → token exchange with delegation (actor chain) unless impersonation is explicitly required and audited.
+* Valid session, insufficient assurance for one operation → step-up challenge (RFC 9470).
+* Foreign assertion must become OAuth tokens at a boundary → assertion grants (RFC 7522/7523) validated by the AS.
+* No human involved, ever → client credentials with a workload identity.
+
+## Failure modes[​](#failure-modes "Direct link to Failure modes")
+
+* **Device-code phishing** — victims approve attacker-initiated codes. Counter: verification page shows client identity, scopes, and origin clearly; short code lifetimes; no approval from links the user did not initiate on the device.
+* **Approval fatigue and context-free consent** — push approvals rubber-stamped without transaction details. Counter: meaningful `binding_message` context, rate limits, number matching in the authenticator app.
+* **Privilege-widening exchanges** — an exchange that grants more than the subject token held, or to a broader audience. Counter: AS-side down-scoping as a hard rule.
+* **Passthrough masquerading as delegation** — forwarding the user’s token downstream. Counter: audience-bound exchange per hop; RS rejects foreign-audience tokens.
+* **Unauditable impersonation** — actions attributed to users that services performed. Counter: delegation with `act` chains by default; impersonation only where required, logged at the AS.
+* **Assertion replay at bridges** — reusing a SAML/JWT assertion to mint repeated tokens. Counter: audience + expiry + one-time-use/`jti` (JWT ID) tracking at the validating AS.
+* **Step-up loops** — `max_age`/`acr` requirements the OP cannot satisfy. Counter: tested failure paths; the RS challenge must be satisfiable by the configured OP.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue to [negotiated access](/docs/identity-protocols/negotiated-authorization.md) for protocols that negotiate the grant itself instead of fixing its shape in advance.
+* For the underlying grants and client postures these flows extend, revisit [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md).
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [Device Authorization Grant — RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)
+* [CIBA Core 1.0 (Final)](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0-final.html)
+* [Token Exchange — RFC 8693](https://datatracker.ietf.org/doc/html/rfc8693)
+* [JWT Profile for OAuth 2.0 Client Authentication and Authorization Grants — RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) · [SAML 2.0 Profile for OAuth 2.0 — RFC 7522](https://datatracker.ietf.org/doc/html/rfc7522)
+* [Step-Up Authentication Challenge Protocol — RFC 9470](https://datatracker.ietf.org/doc/html/rfc9470)
+* [MCP Authorization specification (2025-11-25)](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
+
+
+---
+
+# Negotiated access: GNAP, UMA, and authorization APIs
+
+OAuth 2.0 (Open Authorization) fixes the shape of a grant in advance: enumerated grant types, a pre-registered client, scope strings, and consent collected synchronously in the browser. Three later designs relax a different part of that shape. GNAP (Grant Negotiation and Authorization Protocol) negotiates the grant itself between a key-bound client instance and the authorization server (AS); UMA (User-Managed Access) 2.0 lets a resource owner manage party-to-party sharing asynchronously through an AS; and the AuthZEN Authorization API standardizes the per-request decision call between an enforcement point and a decision engine. They solve neighboring problems and are routinely confused with one another.
+
+*Audience: architects evaluating delegation designs beyond standard OAuth grants. Assumes: [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md), [hardening OAuth](/docs/identity-protocols/oauth-hardening.md), and the decoupled patterns in [delegated flows](/docs/identity-protocols/delegated-flows.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/negotiated-authorization).
+
+## GNAP: negotiate the grant, bind everything to a key[​](#gnap-negotiate-the-grant-bind-everything-to-a-key "Direct link to GNAP: negotiate the grant, bind everything to a key")
+
+GNAP (RFC (Request for Comments) 9635, October 2024; resource-server connections in RFC 9767, April 2025) is a clean-room delegation protocol by the same standards community that produced OAuth 2.0 — and it is explicit that it is **not an extension of OAuth 2.0, not wire-compatible with it, and not “OAuth 3.0”** except as an informal nickname the RFC does not use. The GNAP Working Group concluded after publishing; the protocol expects to coexist with OAuth 2.0 rather than replace it in place.
+
+The roles shift subtly. The **resource owner** is whoever holds rights to the resources and approves delegation — which may not be the **end user** operating the client instance. The **client instance** is a running piece of software identified by a public key it proves possession of (key-bound requests throughout), rather than by a pre-registered `client_id` string the AS must already know. When resource owner and end user differ, AS policy decides whose approval satisfies the grant (for example, the end user operates the client while the resource owner approves in their AS account); the grant request’s interaction section states who must be reached.
+
+A GNAP exchange has one entry point and a continuation, instead of OAuth’s endpoint-and-grant sprawl:
+
+1. The client instance POSTs a grant request describing, in structured form, what it wants: access rights as objects (type, resource identifier, actions, locations — plain strings remain as shorthand), any subject information or identity assertions it is requesting alongside API access, how the user can be reached for interaction, and its key proof.
+2. The AS evaluates policy and responds with a continuation handle (`continue` URI, a Uniform Resource Identifier (URI), plus short-lived continuation access credentials that authorize only continuing this grant request — distinct from the final resource access tokens) and the interaction methods it will accept — for example, a browser redirect or a user-code entry, chosen in negotiation rather than fixed by grant type.
+3. Interaction completes through the negotiated method (the user approves at the AS; no browser is required for some methods), and the client continues the grant by presenting the continuation credentials at the continuation endpoint, still key-signed, supplying any interaction results or assertions the AS requested.
+4. The AS issues key-bound access tokens for the resource server (RS), and subject information where requested — identity is in the core protocol, not an extension’s afterthought.
+
+RFC 9767 completes the RS side: AS metadata discovery, RS registration with the AS, and key-bound token introspection by RSs. GNAP’s own contrast with OAuth 2.0 (RFC 9635, Appendix A) names the assumptions being dropped: user interaction need not happen in a browser or on the same device; client instances need not be pre-registered; access is requested as structured rights, not only scope strings; every request starts the same way and the steps are negotiated; cryptographic binding is the default rather than an optional sender-constraint add-on; and subject information travels with the grant.
+
+Operational verdict, stated plainly so the design advice is honest: GNAP is a published Proposed Standard with a deliberate incompatibility to OAuth 2.0, and mainstream authorization-server support is not established. Adopt it where both ends are yours to implement and negotiation genuinely buys something (unknown client instances, asynchronous approval, transaction-narrow access, subject information in the same exchange). For interoperating with the existing application programming interface (API) ecosystem, build on hardened OAuth 2.0 ([hardening OAuth](/docs/identity-protocols/oauth-hardening.md)) and borrow GNAP’s ideas — structured access requests echo in OAuth Rich Authorization Requests, key binding via Demonstrating Proof-of-Possession (DPoP) or mutual TLS (mTLS) — rather than its wire format.
+
+## UMA 2.0: the owner manages sharing with other parties[​](#uma-20-the-owner-manages-sharing-with-other-parties "Direct link to UMA 2.0: the owner manages sharing with other parties")
+
+UMA 2.0 (Kantara Initiative Recommendation) keeps OAuth 2.0 plumbing and changes *who grants whom*. Classic OAuth authorizes an application’s access to the owner’s resources. UMA adds a **requesting party**: a person or organization (Bob) who wants access to a resource owner’s (Alice’s) resources, possibly using software neither of them operates. Alice configures access policy at an AS — independently of any access attempt, in advance — and the AS enforces her rules when Bob’s client asks.
+
+The mechanics use three OAuth extensions:
+
+* **Protection API.** Each resource server registers its resources with the AS (resource-set registration) using a protection API access token (PAT, obtained by the RS as a client with the `uma_protection` scope). Registration is what lets Alice see and govern her resources at the AS.
+* **Permission tickets.** When Bob’s client attempts access without (sufficient) authorization, the RS asks the AS for a permission ticket correlating Bob’s exact attempted request (resource and scopes), and answers `401` with a `WWW-Authenticate: UMA` challenge carrying the AS URI and ticket. The ticket is single-use correlation state, not authority.
+* **Requesting party tokens and claims gathering.** Bob’s client presents the ticket at the token endpoint under the UMA grant. The AS evaluates Alice’s policies, collecting claims as needed: claims pushed directly by the client, claims gathered interactively from Bob, or previously persisted claims (persisted claims token, PCT). If policy is satisfied, the AS issues a requesting party token (RPT) scoped to the granted permissions; the RS introspects it to learn what was actually granted.
+
+UMA’s distinctive property is asynchrony: Alice’s management of sharing (who may see what, under which conditions) is decoupled from Bob’s access attempts in time and in parties. That is the design center classic OAuth consent screens cannot reach, because OAuth consent happens at grant time, for the owner’s own client, in one sitting. The cost is symmetric: RSs must operate protection-API registration lifecycles, guard PAT custody, and correlate tickets correctly, and the ecosystem remains a niche — health-data sharing and personal-data stores are its home ground. Reach for UMA when party-to-party, owner-managed sharing is the product; reach for plain OAuth consent when it is not.
+
+## AuthZEN: standardize the decision call, not the grant[​](#authzen-standardize-the-decision-call-not-the-grant "Direct link to AuthZEN: standardize the decision call, not the grant")
+
+Neither GNAP nor UMA answers the application’s per-request question — “may *this* subject do *this* action on *this* resource, now?” — which belongs to a policy decision point (PDP). The Authorization API 1.0 (OpenID Foundation Final Specification, January 2026) standardizes the wire between the **policy enforcement point (PEP)** (your app, gateway, or mesh component) and the PDP:
+
+* **Access evaluation** — the PEP POSTs subject, action, resource, and context (each with type, identifier, and properties) and receives a boolean decision.
+* **Batch evaluations** — many subject/action/resource triples in one call, for rendering user interfaces or filtering lists without one round-trip per question.
+* **Search APIs** — the inverse questions: which resources may this subject use, who may use this resource, which actions are available. Search callers must themselves be authorized; enumeration of policy is information disclosure.
+* **Discovery** — PDP metadata at `/.well-known/authzen-configuration` advertises endpoints and capabilities.
+
+AuthZEN deliberately does not standardize the policy language, the engine, or how token claims become subject properties — that mapping is the integrator’s security-critical work. OAuth/OIDC tokens feed the call (claims become subject properties); AuthZEN returns the decision; the PEP enforces it. Agent-oriented bindings (mapping tool-call protocols into AuthZEN requests) are working-group drafts, not final specifications — design on the final evaluation/search core.
+
+## Choosing among the four shapes[​](#choosing-among-the-four-shapes "Direct link to Choosing among the four shapes")
+
+| Need                                                                                                                                                 | Shape that fits                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Known clients, fixed flows, user consent at grant time                                                                                               | OAuth 2.0 grants ([framework](/docs/identity-protocols/oauth-2.md)), hardened per [hardening OAuth](/docs/identity-protocols/oauth-hardening.md) |
+| Client instances not pre-registered, negotiation/async approval, structured transaction access, subject info with the grant                          | GNAP — only where both ends implement it                                                                                                         |
+| Resource owner pre-configures sharing rules for other parties’ clients                                                                               | UMA 2.0                                                                                                                                          |
+| Per-request fine-grained decisions by an external engine, portable across decision engines (interface only; policy language remains engine-specific) | AuthZEN at the PEP, fed by OAuth/OIDC token claims                                                                                               |
+
+The shapes compose: an API gateway can be an OAuth resource server *and* an AuthZEN PEP; a UMA deployment’s RS still validates RPTs over OAuth plumbing. What does not compose is pretending one substitutes for another — a PDP decision is not a delegated token, a permission ticket is not consent, and a GNAP grant request is not an OAuth authorization request.
+
+## Failure modes[​](#failure-modes "Direct link to Failure modes")
+
+* **Expecting GNAP↔OAuth interop.** Incompatible wire formats and trust models; a “GNAP-ready” OAuth AS does not exist by configuration. Counter: capability discovery per protocol, no silent translation layer inventing grants.
+* **UMA complexity for simple consent.** Protection-API registration, PAT custody, and ticket correlation deployed where a consent screen suffices. Counter: apply the party-to-party test — if the requester is always the owner’s own client, OAuth already fits.
+* **Untrusted inputs to the PDP.** AuthZEN decisions computed from subject properties the PEP did not validate (raw token claims without signature/audience checks). Counter: token validation first ([hardening OAuth](/docs/identity-protocols/oauth-hardening.md#bind-tokens-to-their-resource)); the PDP trusts the PEP’s inputs because the PEP authenticated them.
+* **Stale cached decisions.** Batch/search results and evaluation responses cached as if they were tokens. Counter: decisions are point-in-time; cache only with explicit time-to-live (TTL) and revocation semantics, like introspection.
+* **Search-endpoint leakage.** Unauthenticated or over-privileged search calls enumerating who can access what. Counter: authenticate and authorize PDP search callers as strictly as the PEP channel.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue to [verifiable credentials](/docs/identity-protocols/verifiable-credentials.md) for the holder-presented credential model that complements server-mediated delegation.
+* Revisit [hardening OAuth](/docs/identity-protocols/oauth-hardening.md) if your conclusion is that fixed OAuth grants, properly profiled, meet the need.
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [GNAP — RFC 9635](https://datatracker.ietf.org/doc/html/rfc9635) · [GNAP Resource Server Connections — RFC 9767](https://datatracker.ietf.org/doc/html/rfc9767)
+* [UMA 2.0 Core — Kantara Initiative](https://docs.kantarainitiative.org/uma/rec-uma-core.html) · [UMA 2.0 Grant for OAuth 2.0](https://docs.kantarainitiative.org/uma/wg/rec-oauth-uma-grant-2.0.html)
+* [Authorization API 1.0 (Final, January 2026)](https://openid.net/specs/authorization-api-1_0.html)
+
+
+---
+
+# The OAuth 2.0 authorization framework
+
+OAuth 2.0 (Open Authorization 2.0) is a delegation framework: it lets software obtain limited access to an application programming interface (API) on behalf of a resource owner, or on its own behalf, without receiving the owner’s credentials. It standardizes the roles, endpoints, and token messages for that delegation. It does not, by itself, authenticate a user to the client application — that identity layer is [OpenID Connect](/docs/identity-protocols/openid-connect.md).
+
+*Audience: developers integrating APIs that use OAuth 2.0, or deciding which grant and client type a design needs. Assumes: bearer tokens and HTTPS from [browser ↔ backend authentication](/docs/authentication/browser-backend.md); token cryptography is covered in [cryptography in web systems](/docs/cryptography/overview.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/oauth-2).
+
+## Roles and endpoints[​](#roles-and-endpoints "Direct link to Roles and endpoints")
+
+OAuth 2.0 names four roles. Keeping them distinct matters because each protocol message is addressed to exactly one of them:
+
+| Role                          | Responsibility                                                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Resource owner**            | The user (or workload) whose data or authority is being delegated. Approves access, usually by consenting at the authorization server.       |
+| **Client**                    | Software requesting access — a web app, native app, backend service, or device. Receives tokens and calls APIs.                              |
+| **Authorization server (AS)** | Authenticates the resource owner as needed, runs consent and policy, and issues tokens. Hosts the authorization endpoint and token endpoint. |
+| **Resource server (RS)**      | The API holding protected resources. Validates access tokens and enforces authorization per request.                                         |
+
+Security depends on the boundaries between these roles, which is why browser custody differs so much by architecture: a confidential backend client can hold a secret and receive tokens server-to-server, while a public browser client holds only short-lived tokens. Sender constraint means binding a token to a key the legitimate client holds, so a stolen token cannot be replayed without that key. That custody decision is developed in [authentication flow patterns](/docs/authentication/flow-patterns.md) and assumed here.
+
+Two endpoint families recur everywhere:
+
+* **Authorization endpoint** — reached through the user agent (browser redirect or system-browser hand-off). Authenticates the owner, collects consent, and returns an authorization code or error. Anything sent here transits the browser and must be treated as observable.
+* **Token endpoint** — reached directly by the client, never through the browser. Exchanges codes and refresh tokens for access tokens, authenticates confidential clients, and is where secrets legitimately live.
+
+## The authorization code grant with PKCE[​](#the-authorization-code-grant-with-pkce "Direct link to The authorization code grant with PKCE")
+
+The authorization code grant is the default flow for user-delegated access, including browser applications. Its shape:
+
+The code travels through the browser redirect; in a backend-mediated design the code exchange and provider tokens stay off the browser channel.
+
+1. The client creates a PKCE (Proof Key for Code Exchange) verifier and sends only its hash (`code_challenge`, using method `S256`) in the authorization request, together with `client_id`, exact pre-registered `redirect_uri` values, `scope`, and `state`.
+2. The AS authenticates the resource owner and obtains consent.
+3. The AS redirects to the registered redirect URI with a short-lived, single-use authorization code and the echoed `state`.
+4. The client calls the token endpoint directly, presenting the code and the PKCE verifier. A confidential client also authenticates itself.
+5. The AS validates the verifier against the challenge, then issues an access token — and, where granted, a refresh token and (in OpenID Connect) an ID token.
+
+PKCE binds the token exchange to the party that started the request: an intercepted code is useless without the verifier, which never travels through the browser. This is why PKCE is meaningful even for confidential web clients — it also defeats authorization-code injection, where an attacker’s code is swapped into a victim client’s callback. The browser-backend meanings of `state`, `nonce`, and PKCE values are canonical in [browser ↔ backend authentication](/docs/authentication/browser-backend.md#start-with-oidc-not-a-password-form); this guide is the protocol-level home for the grant itself.
+
+## Grants: choose by who is present[​](#grants-choose-by-who-is-present "Direct link to Grants: choose by who is present")
+
+A grant type describes how the client proves it may receive a token. Choosing one is a security decision, not a convenience flag:
+
+| Grant                                   | When a user is present                | Client authentication                                          | Status for new designs                                                                                                          |
+| --------------------------------------- | ------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Authorization code (+ PKCE)**         | Yes, at the AS                        | Confidential clients authenticate; public clients rely on PKCE | Default for user-delegated access                                                                                               |
+| **Client credentials**                  | No — the client acts for itself       | Required; the token names the client/workload                  | Correct for service-to-service calls with no user                                                                               |
+| **Refresh token**                       | No interaction; renews a prior grant  | Bound to the original grant and client                         | Use rotation/replay detection for public clients (see below)                                                                    |
+| **Device authorization**                | Yes, on a second device               | Varies; the device polls the token endpoint                    | For input-constrained devices — see [delegated flows](/docs/identity-protocols/delegated-flows.md)                              |
+| **Token exchange**                      | The subject token carries the context | The requesting client authenticates                            | For cross-service delegation — see [delegated flows](/docs/identity-protocols/delegated-flows.md)                               |
+| **Implicit**                            | Yes                                   | None possible                                                  | **Deprecated.** Issued access tokens in the browser-visible authorization response; do not use                                  |
+| **Resource owner password credentials** | Password is given to the client       | Weakens the AS boundary                                        | **Deprecated.** The client receives the user’s password; do not use                                                             |
+| **Signed-assertion grants**             | Assertion carries the context         | The client presents a signed assertion                         | For federation bridges — see [delegated flows](/docs/identity-protocols/delegated-flows.md#assertion-grants-as-exchange-inputs) |
+
+The two deprecated grants deserve explicit burial because legacy integrations still surface them:
+
+* The **implicit grant** returned access tokens directly in the authorization response (visible in browser history, logs, and referrers, and impossible to sender-constrain). The OAuth 2.0 Security Best Current Practice (RFC 9700) deprecates it; authorization code with PKCE replaces it for every client type, public clients included.
+* The **resource owner password credentials grant** required the client to collect the user’s password and submit it to the token endpoint. That collapses the trust boundary the authorization server exists to provide — the password should only ever be presented to the AS (or IdP) itself. First-party status does not repair this.
+
+Extension grants are registered by URI (`grant_type` values such as `urn:ietf:params:oauth:grant-type:device_code`); an AS that does not advertise a grant does not support it. Discovery of support is covered in [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#discovery-advertise-before-you-require).
+
+## Scopes: coarse vocabulary, not a permission model[​](#scopes-coarse-vocabulary-not-a-permission-model "Direct link to Scopes: coarse vocabulary, not a permission model")
+
+`scope` is a space-delimited list of strings the client requests and the AS grants. Scopes have three properties that are routinely misread:
+
+* **They are AS- and ecosystem-defined.** `documents:read` means whatever the AS and RS agreed it means; there is no universal registry of scope semantics. The same string at two authorization servers can mean different things.
+* **They are requested, then granted.** The token carries the granted subset. Clients must read the token response rather than assuming the request was honored verbatim.
+* **They are coarse.** A scope says “this API class,” not “this object.” `documents:read` never answers whether *this* user may read *this* document in *this* tenant. Object-level authorization remains the RS’s job with authoritative data, as [authentication flow patterns](/docs/authentication/flow-patterns.md#authorization-belongs-after-authentication) argues.
+
+When scope strings cannot express the request — specific accounts, amounts, or transaction parameters — Rich Authorization Requests carry structured `authorization_details` instead. See [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#rich-authorization-requests-when-scopes-are-too-coarse).
+
+## Clients: confidential is a capability, not a label[​](#clients-confidential-is-a-capability-not-a-label "Direct link to Clients: confidential is a capability, not a label")
+
+A **confidential client** can keep a secret: it runs where the operator controls the code and the credential store (a backend service). A **public client** cannot: its code and storage are effectively public (browser JavaScript, a shipped native app). This single distinction drives most OAuth security outcomes:
+
+* Confidential clients authenticate to the token endpoint (shared secret, private-key JWT (JSON Web Token) assertion, or mutual TLS (Transport Layer Security)) and can receive non-rotating refresh tokens, because the AS can tell *which* client is calling.
+* Public clients identify with a `client_id` only. That identifier is not a credential. Their protection comes from PKCE, exact redirect URI matching, short token lifetimes, and — for refresh tokens — sender constraint or one-time-use rotation with replay detection, per RFC 9700.
+
+Treating a public client as confidential (embedding a “secret” in shipped code or browser bundles) provides no authentication and creates a false sense of assurance; [direct single-page application (SPA) authorization](/docs/authentication/flow-patterns.md) works through the consequences. Conversely, forcing a backend service through a public-client posture discards protections it could have had.
+
+## Tokens: access, refresh, and codes are different credentials[​](#tokens-access-refresh-and-codes-are-different-credentials "Direct link to Tokens: access, refresh, and codes are different credentials")
+
+| Artifact               | Presented by    | Presented to    | Purpose                                                                                                                                            |
+| ---------------------- | --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Authorization code** | Client          | Token endpoint  | One-time, short-lived handle proving the AS already ran consent; exchanged with PKCE verifier                                                      |
+| **Access token**       | Client          | Resource server | Authorizes API calls. Usually short-lived. Opaque or JWT-formed; either way the RS validates issuer, audience, expiry, and scope                   |
+| **Refresh token**      | Client          | Token endpoint  | Long-lived authority to obtain new access tokens under the original grant. The most sensitive client credential — protect accordingly              |
+| **ID token**           | AS (via client) | Client only     | OpenID Connect authentication statement for the client. Never an API credential — see [OpenID Connect](/docs/identity-protocols/openid-connect.md) |
+
+Three token rules prevent the common failures:
+
+* **Audience is mandatory thinking.** An access token minted for API A must be rejected by API B even if both trust the same AS. Request tokens for a specific resource (Resource Indicators, RFC 8707) and validate `aud` at the RS; see [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#bind-tokens-to-their-resource).
+* **Refresh tokens are credentials, not configuration.** For public clients they must rotate on each use (with replay detection) or be sender-constrained; a leaked reusable refresh token is a durable account takeover. Browser-issued refresh tokens additionally have lifetime constraints in current best practice.
+* **Codes are single-use and short-lived.** Reuse of a code must invalidate tokens issued from it — that behavior is the tripwire that detects interception.
+
+Token signing and validation policy (pinning issuer, audience, algorithm, and keys rather than trusting token-controlled policy) is canonical in [application cryptography patterns](/docs/cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy).
+
+## OAuth 2.1: consolidation in progress, not a new protocol[​](#oauth-21-consolidation-in-progress-not-a-new-protocol "Direct link to OAuth 2.1: consolidation in progress, not a new protocol")
+
+Be precise about status, because “OAuth 2.1” is used loosely in tooling and marketing. As of December 2026, **OAuth 2.1 is an active Internet Engineering Task Force (IETF) Internet-Draft** (`draft-ietf-oauth-v2-1`, revision 17, October 2026), intended to become a Standards Track RFC obsoleting RFC 6749 and RFC 6750. It is not yet an RFC, and RFC 6749 remains the published framework to cite for production OAuth 2.0 deployments.
+
+The draft defines **no new behavior**. It consolidates OAuth 2.0 with the extensions and restrictions that current best practice already requires:
+
+* PKCE with `S256` is mandatory for the authorization code grant (the `plain` method, which sends the verifier itself in the request and so protects nothing, is removed); the narrow exception permits a confidential client to omit PKCE only where the AS has reasonable assurance the client correctly implements the OpenID Connect `nonce` check (the OP echoes the request’s nonce value inside the ID token, binding it to this request) — and even then PKCE remains recommended.
+* Implicit grant and resource owner password credentials grant are omitted.
+* Redirect URIs are compared by exact string matching.
+* Bearer tokens must not be sent in URI query strings.
+* Refresh tokens for public clients must be sender-constrained or one-time-use (rotating).
+* The `iss` authorization-response parameter (RFC 9207) is required from ASs, addressing mix-up attacks between authorization servers.
+
+The practical reading is: **implement OAuth 2.0 as if OAuth 2.1 were already the floor** — authorization code + PKCE `S256`, exact redirect URIs, header-only token presentation, rotating public-client refresh tokens — and interoperate with both eras. An authorization server may apply OAuth 2.1 rules per client during migration, because the draft defines no version signal in the protocol. When the draft becomes an RFC, the citation changes; the design guidance here does not.
+
+## Errors are part of the protocol surface[​](#errors-are-part-of-the-protocol-surface "Direct link to Errors are part of the protocol surface")
+
+Authorization endpoints return errors through the redirect (`error`, `error_description`, `state`); token endpoints return JSON errors (`invalid_grant`, `invalid_client`, `insufficient_scope`, …). Two design obligations follow:
+
+* **Never redirect errors to unvalidated URIs.** Error redirects go only to pre-registered redirect URIs, or the AS must not redirect at all — otherwise the error path becomes an open redirector.
+* **Distinguish terminal from transient.** `invalid_grant` on a refresh attempt usually means the grant is gone (revoked, expired, reused) and the user must re-authenticate; a network timeout proves nothing. Clients that treat every failure as “log the user out” destroy sessions spuriously, and clients that retry terminal errors forever mask attacks. The same terminal/transient discipline appears in [browser ↔ backend authentication](/docs/authentication/browser-backend.md#security-invariants-for-either-design).
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* Authorization code flow with PKCE `S256` for every user-delegated integration; no implicit, no password grant, no exceptions by nostalgia.
+* Exact-match redirect URIs, one per client purpose, never patterns or user-supplied values.
+* Client type chosen by capability: secrets only where a secret can actually be kept; public-client protections (rotation, sender constraint) where it cannot.
+* Access tokens requested for a specific audience/resource and short-lived; refresh tokens treated as top-tier credentials, with rotation and replay detection for public clients.
+* Granted scopes/audience read from the response, never assumed from the request.
+* Consent shown to the user names the client and the requested access in terms a person can evaluate; a scope string alone rarely does.
+* Errors handled as designed protocol signals, with no open-redirector error paths.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue to [hardening OAuth deployments](/docs/identity-protocols/oauth-hardening.md) for discovery, pushed authorization requests, sender-constrained tokens, and the Financial-grade API (FAPI) 2.0 profile.
+* For sign-in semantics layered on these grants, continue to [OpenID Connect](/docs/identity-protocols/openid-connect.md).
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [OAuth 2.0 Authorization Framework — RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749)
+* [OAuth 2.0 Bearer Token Usage — RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750)
+* [PKCE — RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636)
+* [OAuth 2.0 Security Best Current Practice — RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700)
+* [OAuth 2.0 for Browser-Based Applications — RFC 10017](https://datatracker.ietf.org/doc/html/rfc10017)
+* [OAuth 2.1 Authorization Framework — draft-ietf-oauth-v2-1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/)
+* [OAuth threat model — RFC 6819](https://datatracker.ietf.org/doc/html/rfc6819)
+
+
+---
+
+# Hardening OAuth 2.0 deployments
+
+The OAuth 2.0 core ([the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md)) intentionally leaves security-critical choices open: how clients find endpoints, how requests are protected in transit through the browser, how clients authenticate, and whether tokens can be replayed by anyone who obtains them. Production hardening consists of closing those choices deliberately. This guide collects the extensions and profile that do so — each one removes a named attack from the OAuth 2.0 Security Best Current Practice (RFC 9700).
+
+*Audience: engineers operating or integrating authorization servers (ASs), clients, and resource servers (RSs). Assumes: grant types, client types, and the PKCE (Proof Key for Code Exchange) flow from [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/oauth-hardening).
+
+## Discovery: advertise before you require[​](#discovery-advertise-before-you-require "Direct link to Discovery: advertise before you require")
+
+Hard-coding endpoints, grant support, and key locations guarantees integration drift. Three metadata documents now cover the three roles:
+
+* **Authorization Server Metadata (RFC 8414)** — the AS publishes its issuer identifier, authorization/token endpoints, supported grants, response types, scopes, signing algorithms, and JSON Web Key Set (JWKS) location (`jwks_uri`) at `/.well-known/oauth-authorization-server`.
+* **OpenID Connect Discovery** — the same document shape for OpenID Providers (OPs), at `/.well-known/openid-configuration`, adding identity-specific fields: the UserInfo endpoint, supported claims, subject types, ID-token signing algorithms, and session/logout endpoints. An OP is an authorization server that also issues ID tokens, so the two documents are usually one configuration served at both well-known paths. In either document, `issuer` must exactly match the issuer identifier used to fetch it.
+* **Protected Resource Metadata (RFC 9728, April 2025)** — an RS publishes its resource identifier, the authorization servers whose tokens it accepts (`authorization_servers`), supported scopes, and token presentation methods at `/.well-known/oauth-protected-resource`. A `401` response can point to it with the `resource_metadata` challenge parameter, so a client that knows only an API URL can discover where to obtain a token for it. This closes the loop that RFC 8414 left open: previously the resource’s trusted issuers were out-of-band knowledge.
+
+Discovery is a lookup mechanism, not a trust decision. The issuer identifier must be obtained from an authoritative source (your own configuration, a federation document) over TLS (Transport Layer Security), and only then fetched. A client that accepts an issuer URL from an untrusted message — a redirect, an email, a `resource_metadata` pointer from an impostor API — has let an attacker choose its trust anchor. Validate that the discovered `issuer` string equals the expected identifier exactly, fetch JWKS over TLS, and cache with bounded lifetimes, refetching on unknown key identifiers (`kid`).
+
+Client registration follows the same pattern. Static registration is normal for first-party confidential clients. Dynamic Client Registration (RFC 7591) lets a client register itself programmatically — essential for open ecosystems where clients cannot be pre-registered, and dangerous where registration is unauthenticated, because anyone can mint a client. Work in the OAuth Working Group on Client ID Metadata Documents (a client publishing its metadata at an HTTPS URL and identifying by that URL) aims to give dynamically encountered clients an verifiable identity without a registration round-trip; treat it as an emerging mechanism and check its status before designing around it.
+
+## Protect the front channel: exact redirects and the `iss` parameter[​](#protect-the-front-channel-exact-redirects-and-the-iss-parameter "Direct link to protect-the-front-channel-exact-redirects-and-the-iss-parameter")
+
+Two front-channel (browser-carried) attacks persist in otherwise-correct deployments:
+
+* **Redirect abuse.** Redirect URIs must be matched by exact string comparison against pre-registered values — no prefix, pattern, or wildcard matching, and no user-supplied redirect targets. Subdomain or path-pattern matching has repeatedly turned into open redirectors that leak codes to attacker pages.
+* **Authorization server mix-up.** A client trusting multiple ASs can be tricked into sending a code (and PKCE verifier) to the wrong AS, or accepting tokens from an attacker’s AS that poses as the legitimate one. RFC 9207 adds an `iss` parameter to the authorization response naming the AS that issued the code; the client checks it against the expected issuer before proceeding. The OAuth 2.1 draft requires ASs to send it. Clients configured for a single AS still benefit, because the check turns silent misconfiguration into an explicit failure.
+
+`state`, `nonce`, and PKCE remain necessary alongside these: `state` binds the response to the browser transaction, `nonce` binds an ID token to the request, and PKCE binds the exchange to the requester. Their canonical meanings live in [browser ↔ backend authentication](/docs/authentication/browser-backend.md#start-with-oidc-not-a-password-form).
+
+## Pushed authorization requests: move parameters off the browser[​](#pushed-authorization-requests-move-parameters-off-the-browser "Direct link to Pushed authorization requests: move parameters off the browser")
+
+Pushed Authorization Requests (PAR, RFC 9126) let the client send the full authorization request directly to the AS’s pushed-authorization-request endpoint — authenticated, over TLS, off the browser — and receive a short-lived `request_uri` reference. The browser then carries only `client_id` and `request_uri`.
+
+That small change removes several exposures at once: request parameters (including rich authorization details and claims requests) no longer leak into browser history, logs, and referrers; the AS can authenticate the client *before* the user sees any consent screen, so a spoofed client cannot borrow another client’s identity in the browser; and request integrity is established without signing every parameter, because the AS stores the pushed parameters server-side bound to the `request_uri` reference and authenticated the client at push time. PAR is the front-channel hygiene baseline in high-security profiles (see [Financial-grade API (FAPI) 2.0](#fapi-20-the-high-security-profile)).
+
+Where PAR is unavailable, JWT (JSON Web Token)-Secured Authorization Requests (JAR, RFC 9101) sign the request parameters as a JSON Web Signature (JWS) request object; a client can also *require* signed requests by setting `require_signed_request_object`. JAR protects integrity and origin of parameters that still transit the browser. PAR and JAR compose: PAR endpoints accept a signed request object as their payload.
+
+## Rich authorization requests: when scopes are too coarse[​](#rich-authorization-requests-when-scopes-are-too-coarse "Direct link to Rich authorization requests: when scopes are too coarse")
+
+Scopes cannot express “read account ending 4412, initiate a payment of €200 to this creditor, for this one transaction.” Rich Authorization Requests (RAR, RFC 9396) add an `authorization_details` parameter: structured JSON objects with a `type`, plus type-defined fields such as `actions`, `locations`, `identifiers`, or `datatypes` (the payment-initiation shape is the canonical example).
+
+Design rules that keep RAR honest:
+
+* **The AS remains the authority.** `authorization_details` is a *request*; the AS grants, reduces, or rejects it against policy and consent, and the issued token is bound to the granted details. A client cannot expand its authority by sending richer JSON.
+* **Consent must render the details.** Showing a user opaque JSON is not informed consent. If the AS cannot present the requested transaction in human terms, it should reduce or reject the request.
+* **Types are ecosystem-defined.** The RFC defines the container, not a universal vocabulary of authorization types. Interoperability requires a shared type registry per ecosystem, exactly as scopes require shared meaning.
+* **RAR combines with PAR.** Structured details are precisely the parameters that should not travel through the browser in a redirect URL.
+
+RAR is also usable outside the authorization endpoint — device authorization and backchannel authentication requests accept `authorization_details` — which matters for the decoupled flows in [delegated and decoupled flows](/docs/identity-protocols/delegated-flows.md).
+
+## Bind tokens to their resource[​](#bind-tokens-to-their-resource "Direct link to Bind tokens to their resource")
+
+A token accepted by every API that shares an AS is a token that will eventually be replayed at the wrong API. Resource Indicators (RFC 8707) let the client say, in authorization and token requests, which protected resource the token is *for* (the `resource` parameter: an absolute URI naming the RS). The AS then mints tokens whose audience (`aud`) is that resource, and RSs reject tokens that do not name them.
+
+Failure mode this closes: **token passthrough**, where a front-end or intermediary forwards the token it received to a different downstream API, converting “authorized for A” into “accepted at B.” The defense is boring and complete: request the resource explicitly, and validate `aud` (and `iss`) at every RS. Token-validation policy in depth is canonical in [application cryptography patterns](/docs/cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy).
+
+## Authenticate clients with keys, not shared secrets alone[​](#authenticate-clients-with-keys-not-shared-secrets-alone "Direct link to Authenticate clients with keys, not shared secrets alone")
+
+Confidential clients must authenticate at the token endpoint (and at the PAR endpoint, where PAR inherits token-endpoint authentication rules). The methods, from weakest to strongest assurance:
+
+| Method                                       | Mechanism                                                                                                            | Notes                                                                                                                                                                                                           |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `client_secret_basic` / `client_secret_post` | Shared secret in the HTTP `Authorization` header or request body                                                     | Universal and simple; the secret is a symmetric credential both sides hold, so AS compromise exposes client secrets, and post-body transmission leaks into more logs. Prefer `basic` when a secret must be used |
+| `private_key_jwt`                            | Client signs a JWT (JSON Web Token) assertion with its private key; AS verifies against the client’s registered JWKS | No shared secret to leak from the AS; adds key management and clock-skew handling. Audience must be the AS issuer identifier                                                                                    |
+| Mutual TLS (mTLS) authentication (RFC 8705)  | TLS (Transport Layer Security) client certificate on the connection                                                  | Strongest channel binding; requires PKI (public key infrastructure) operations for client certificates                                                                                                          |
+
+Two rules apply to all of them. First, **advertise supported methods, but honor exactly one configured method per client** (an AS may support several methods across different clients): discovery metadata lists the supported set, and accepting a downgrade for a given client (for example, falling back to an unauthenticated request when assertion validation fails) silently strips the protection. Second, **a public client has no method** — `token_endpoint_auth_method=none` is an explicit statement that the client cannot authenticate, and the AS must compensate with PKCE enforcement and refresh-token rotation rather than pretending a `client_id` authenticates anything.
+
+## Sender-constrain access tokens[​](#sender-constrain-access-tokens "Direct link to Sender-constrain access tokens")
+
+A bearer access token is valid for whoever presents it. Sender constraint binds the token to a key the legitimate client holds, so a stolen token is useless without the key:
+
+* **mTLS sender constraint (RFC 8705)** — the AS binds the token to the client certificate presented during the TLS handshake (the `cnf.x5t#S256` confirmation value); the RS validates that the same certificate is presented on the API connection. Client authentication with a certificate and token binding to it are separate steps: the AS binds issued tokens only when configured to do so.
+* **Demonstrating Proof of Possession (DPoP, RFC 9449)** — the client signs a fresh, request-specific proof with its private key on every call and presents it in the `DPoP` header alongside an `Authorization: DPoP <token>` value; the token carries the key thumbprint (`cnf.jkt`) the RS checks the proof against. DPoP works from browser-held keys where a client certificate is impractical — the operational lifecycle (key continuity, server-provided nonces, replay caches) is developed in [authentication flow patterns](/docs/authentication/flow-patterns.md#bearer-or-dpop-for-the-local-access-token).
+
+Hardening rules that matter more than the choice between them:
+
+* **Never accept a sender-constrained token through the plain Bearer scheme.** A deployment that accepts both `Bearer` and `DPoP` presentations of the same token has no sender constraint; the attacker simply omits the proof.
+* **The RS must verify the binding itself** (certificate thumbprint or `cnf` thumbprint), not trust an intermediary’s claim that it did — unless the intermediary is inside the same trust boundary and that is an explicit design decision.
+* **Sender constraint limits replay, not theft-at-the-client.** Malware running as the client can still ask the key to sign. It raises the cost from “copy a string” to “operate the victim’s key,” which is the correct goal.
+
+## Introspection and revocation: buying immediacy with a round-trip[​](#introspection-and-revocation-buying-immediacy-with-a-round-trip "Direct link to Introspection and revocation: buying immediacy with a round-trip")
+
+Stateless JWT validation is fast and indestructible: a token is valid until expiry regardless of what happens afterward. Two AS endpoints trade a network call for currency:
+
+* **Token introspection (RFC 7662)** — an authenticated RS (or client the AS authorizes for introspection) asks the AS whether a token is currently active, receiving standard claims including scope, audience, expiry, and sender-constraint confirmation. Introspection is the RS-side answer to “revoked five seconds ago” and to opaque tokens, which have no self-describing content at all.
+* **Revocation (RFC 7009)** — a client or AS invalidates a refresh token (and, where supported, associated access tokens) at logout or compromise.
+
+Choose per API by consequence: short-lived JWTs with local validation for ordinary APIs; introspection (with its own authentication, caching discipline measured in seconds, and fail-closed behavior on AS outage) where immediate revocation or opaque-token semantics are required; sender constraint where token theft is the dominant risk. “Logout revokes everything instantly” is only true under introspection (sender constraint limits replay of a stolen token, but a valid token held by its legitimate client still works until expiry; neither reaches tokens outside their scope) — see the logout layers in [authentication flow patterns](/docs/authentication/flow-patterns.md#logout-is-more-than-clearing-browser-state).
+
+## FAPI 2.0: the high-security profile[​](#fapi-20-the-high-security-profile "Direct link to FAPI 2.0: the high-security profile")
+
+The Financial-grade API (FAPI) 2.0 Security Profile (OpenID Foundation Final Specification, February 2025) is the hardening baseline this guide assembles, proven against a formal attacker model. It is “financial” by origin and general-purpose by design — suitable for any high-value API. Its non-negotiable core:
+
+* **Confidential clients only**, authenticated by mTLS or `private_key_jwt`; public clients are out of scope because they cannot be secured to the same degree.
+* **Sender-constrained access tokens only** — mTLS or DPoP; bearer tokens are not issued.
+* **Authorization code flow only** at the authorization endpoint (`response_type=code`), with **PAR required** (unauthenticated or non-PAR authorization requests are rejected), PKCE with `S256`, exact redirect handling, and the `iss` response parameter checked.
+* **Short authorization-code lifetimes** (at most 60 seconds), single-use enforcement with token invalidation on reuse, and no resource-owner password grant.
+* **Algorithm discipline** for JWTs: `PS256`, `ES256`, or `EdDSA` with Ed25519; `none` is never accepted; RSA keys at least 2048 bits.
+* **TLS 1.2 or later everywhere**, with server-certificate validation per RFC 9525 (Service Identity Verification).
+
+FAPI 2.0’s value as a reference is that it removes discretion: where this guide presents choices (PAR *or* JAR, mTLS *or* DPoP, introspect *or* expire), the profile picks a combination that has been analyzed as a whole. Adopt it wholesale for high-value APIs, or adopt its individual requirements knowingly — partial adoption buys those protections individually without making the deployment FAPI 2.0 conformant; the dangerous outcome is an unexamined mix whose combination no one has reasoned about.
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* Endpoints, grants, and keys discovered from metadata fetched from an authoritative issuer identifier — never from untrusted pointers; `issuer` string equality enforced.
+* Front channel minimized: PAR (or signed requests) for anything sensitive; exact redirect URIs; `iss` checked; `state`/`nonce`/PKCE enforced per transaction.
+* Tokens requested for a named resource and validated for audience at every RS; no token passthrough between services.
+* Clients authenticated with keys (`private_key_jwt` or mTLS) wherever the client can hold a key; no downgrade path to weaker methods.
+* Access tokens sender-constrained where theft consequence justifies it — and then never accepted as plain Bearer.
+* Revocation semantics chosen explicitly: lifetimes, introspection, or both, with failure behavior defined for the day the AS is unreachable.
+* High-value APIs measured against the FAPI 2.0 profile requirement by requirement.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue to [OpenID Connect](/docs/identity-protocols/openid-connect.md) for the identity layer that consumes these grants.
+* For flows where the interaction leaves the browser entirely, see [delegated and decoupled flows](/docs/identity-protocols/delegated-flows.md).
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [OAuth 2.0 Security Best Current Practice — RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700)
+* [Authorization Server Metadata — RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414) · [Protected Resource Metadata — RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)
+* [PAR — RFC 9126](https://datatracker.ietf.org/doc/html/rfc9126) · [JAR — RFC 9101](https://datatracker.ietf.org/doc/html/rfc9101) · [RAR — RFC 9396](https://datatracker.ietf.org/doc/html/rfc9396)
+* [Resource Indicators — RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707) · [Issuer Identification — RFC 9207](https://datatracker.ietf.org/doc/html/rfc9207)
+* [mTLS client authentication and certificate-bound tokens — RFC 8705](https://datatracker.ietf.org/doc/html/rfc8705) · [DPoP — RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449)
+* [Introspection — RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662) · [Revocation — RFC 7009](https://datatracker.ietf.org/doc/html/rfc7009)
+* [FAPI 2.0 Security Profile (Final, February 2025)](https://openid.net/specs/fapi-security-profile-2_0-final.html)
+
+
+---
+
+# OpenID Connect: identity on top of OAuth 2.0
+
+OpenID Connect (OIDC) is an identity layer on OAuth 2.0: it answers “who authenticated, and how” in a signed, standard format, using OAuth’s grants, endpoints, and discovery. The authorization server becomes an OpenID Provider (OP); the client becomes a Relying Party (RP). Everything OAuth guarantees about delegation still holds — OIDC adds an authentication statement (the ID token) and, optionally, a way to fetch current claims about the user (UserInfo).
+
+*Audience: developers building sign-in with an OP, or reviewing an RP integration. Assumes: OAuth grants, PKCE (Proof Key for Code Exchange), and client types from [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md); browser custody patterns from [authentication flow patterns](/docs/authentication/flow-patterns.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/openid-connect).
+
+## The one rule: ID tokens and access tokens are not interchangeable[​](#the-one-rule-id-tokens-and-access-tokens-are-not-interchangeable "Direct link to The one rule: ID tokens and access tokens are not interchangeable")
+
+| Token            | Issued for                                | Presented to     | Proves                                                         |
+| ---------------- | ----------------------------------------- | ---------------- | -------------------------------------------------------------- |
+| **ID token**     | The RP (audience is the `client_id`)      | The RP only      | “This user authenticated to this OP at this time, for this RP” |
+| **Access token** | The resource server (audience is the API) | Resource servers | “This client may call this API within the granted scope”       |
+
+Sending an ID token to an API as if it were an access token inverts the audience check: the API is not its intended audience and must reject it, however valid the signature. Sending an access token to an RP as proof of login is equally wrong: most access tokens do not even name the user. When a component needs both the user’s identity and API access, it obtains both artifacts and validates each for its own purpose.
+
+## Flow shape: authorization code, with OIDC messages[​](#flow-shape-authorization-code-with-oidc-messages "Direct link to Flow shape: authorization code, with OIDC messages")
+
+Modern OIDC sign-in is the OAuth authorization code flow plus three messages:
+
+1. The RP sends an authorization request with `scope=openid` (plus `profile`, `email`, or other scope values for claims beyond the minimum), `state`, `nonce`, PKCE parameters, and any assurance requests (`acr_values`, `max_age`, `claims`).
+2. The OP authenticates the user, applies the requested authentication context, and redirects back with a code (and careful handling of `iss` and `state` per [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#protect-the-front-channel-exact-redirects-and-the-iss-parameter)).
+3. The RP exchanges the code directly at the token endpoint and receives an access token, a refresh token where granted, and the ID token.
+
+Older response types — implicit (`id_token`, `id_token token`) and hybrid (`code id_token`, `code token`, combinations) — returned tokens through the browser-visible authorization response. They predate PKCE best practice, leak through front-channel exposure, and cannot sender-constrain tokens the same way. RFC 9700 deprecates issuing access tokens from the authorization response, and the OAuth 2.1 draft omits the implicit grant. New integrations use the code flow; hybrid is a legacy-compatibility topic, not a design starting point.
+
+## Validate the ID token; do not just decode it[​](#validate-the-id-token-do-not-just-decode-it "Direct link to Validate the ID token; do not just decode it")
+
+An ID token is a signed JSON Web Token (JWT) whose payload is Base64url-encoded JSON. Decoding it proves nothing — anyone can forge the payload. Validation, per OpenID Connect Core §3.1.3.7, is the RP’s job (usually a library’s, configured correctly):
+
+1. **Issuer.** `iss` must exactly equal the OP’s issuer identifier from discovery — string equality, no normalization surprises.
+2. **Audience.** `aud` must contain the RP’s `client_id`, and must not contain audiences the RP does not trust (the RP knows its own client identifiers and trusted presenters from registration/configuration). If `azp` (authorized party) is present, it must name the RP or another client the RP trusts as presenter.
+3. **Signature and algorithm.** Verify with the OP’s keys from its JWKS (JSON Web Key Set) endpoint, using an algorithm the RP registered (RS256 by default). Never accept `none`, and never let the token choose an unexpected algorithm or a symmetric key derived from public material. Refetch JWKS on unknown `kid` (key identifier) values, with caching bounds — key rotation is normal, key-fetch-on-demand without limits is a denial-of-service surface.
+4. **Times.** `exp` must be in the future; `iat` must not be implausibly old or future-dated beyond clock-skew tolerance. Exact bounds are deployment policy — pick one (seconds-to-minutes of skew; an age bound tied to your session policy) and reject outside it rather than disabling the check. These bounds also limit how long a `nonce` value must be remembered.
+5. **Nonce.** If the request sent `nonce`, the ID token must contain the same value. This binds the token to this RP’s request and defeats replay of tokens captured from other flows (the meaning of `nonce` in the browser transaction is canonical in [browser ↔ backend authentication](/docs/authentication/browser-backend.md#start-with-oidc-not-a-password-form)).
+6. **Assurance, when requested.** If `acr_values` or `max_age` were sent, `acr` (Authentication Context Class Reference) must be one of the requested values and `auth_time` (when authentication actually occurred) must satisfy the maximum age. `amr` (Authentication Methods References) records which methods were used; values are informative unless your policy pins them.
+7. **Binding hashes, when tokens traveled together.** Where an access token or code was returned alongside the ID token, `at_hash` (binding that access token) and `c_hash` (binding that code, in hybrid flows) appear as claims in the ID token; validate them when present.
+
+The permanent account key is the pair (`iss`, `sub`) — issuer plus subject identifier. `sub` is unique at that issuer and is never reassigned. Email addresses change, are reassigned, and arrive unverified; `email_verified` exists precisely because presence of an `email` claim says nothing about control of the mailbox. Even a verified email identifies a mailbox, not the OP account — use it, with explicit user confirmation, for linking decisions, never as the primary key. Keying local accounts on email is account takeover by inbox recycling.
+
+## Subject identifiers: public and pairwise[​](#subject-identifiers-public-and-pairwise "Direct link to Subject identifiers: public and pairwise")
+
+An OP advertises `subject_types_supported`. A **public** `sub` is the same opaque value at every RP. A **pairwise** `sub` is computed per RP (per “sector” — a group of related `client_id` values the OP operator declares as one relying-party family sharing a derivation — using a salt the OP holds), so two RPs cannot correlate the same user by comparing `sub` values — a privacy property with a cost: pairwise identifiers complicate account linking across your own clients, because each client sees a different `sub` for the same person. Choose pairwise where cross-RP correlation is a genuine privacy risk (the common consumer case); choose public where your own RP suite must join accounts on `sub` without an identity-mapping service. Either way, `sub` alone is not a global key — the pair (`iss`, `sub`) is.
+
+## UserInfo: current claims, fetched as a resource[​](#userinfo-current-claims-fetched-as-a-resource "Direct link to UserInfo: current claims, fetched as a resource")
+
+The UserInfo endpoint returns claims about the authenticated user when called with an access token. Standard claims include `name`, `given_name`, `family_name`, `email`, `email_verified`, `picture`, `locale`, `updated_at`, and groups or roles where the OP releases them (scope values `profile` — name, picture, locale, and similar display claims — and `email` — `email` and `email_verified` — gate the standard sets; custom claims are OP-defined).
+
+Rules that prevent the usual errors:
+
+* **UserInfo `sub` must match the ID token’s `sub`** for the same sign-in; a mismatch means the responses do not describe the same authentication — reject, do not merge.
+* **ID token claims are a snapshot** frozen at issuance. UserInfo reflects the OP’s current attributes. Authorization decisions that need fresh group or role data should not silently reuse hours-old token claims; fetch, introspect, or keep access-token lifetimes short (the revocation tradeoffs are in [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#introspection-and-revocation-buying-immediacy-with-a-round-trip)).
+* **Absence is not an error.** OPs may withhold requested claims for privacy or policy. Missing `profile` data degrades display, never identity: identity comes from the validated ID token’s (`iss`, `sub`).
+* **UserInfo is an API call.** It needs the access token’s audience and sender-constraint rules honored like any resource server.
+
+## Authentication context: prompt, max_age, and assurance values[​](#authentication-context-prompt-max_age-and-assurance-values "Direct link to Authentication context: prompt, max_age, and assurance values")
+
+OIDC requests can express *how* authentication must happen, not just *that* it happens:
+
+* `prompt=login` forces re-authentication even with an existing OP session; `prompt=consent` forces a consent screen; `prompt=select_account` forces account choice; `prompt=none` errors if interaction would be required (used for silent token renewal, with the browser-custody caveats of [direct SPA authorization](/docs/authentication/flow-patterns.md)).
+* `max_age` bounds how long ago the user may have authenticated; the OP must then include `auth_time` and re-authenticate if the session is older.
+* `acr_values` lists acceptable Authentication Context Class References in preference order. Values are OP- or ecosystem-defined URIs (for example, a phishing-resistant or multi-factor class). The RP must *check the returned `acr`* — requesting a value the OP ignores is not enforcement.
+* The `claims` request parameter can mark `acr` or `auth_time` as essential claims with acceptable `values`, which — unlike a bare `acr_values` hint — makes non-satisfaction an error rather than a preference.
+
+When an API decides mid-session that the original authentication is too weak or too old for an operation, that is **step-up**: the resource server challenges with `insufficient_user_authentication` plus required `acr_values`/`max_age` (RFC 9470), and the client re-runs authorization requesting that context. See [delegated and decoupled flows](/docs/identity-protocols/delegated-flows.md#step-up-when-the-first-authentication-is-not-enough).
+
+## Discovery and keys: the OP’s public contract[​](#discovery-and-keys-the-ops-public-contract "Direct link to Discovery and keys: the OP’s public contract")
+
+OIDC Discovery (`.well-known/openid-configuration`) extends Authorization Server Metadata with UserInfo and session endpoints, supported claims, subject types, signing algorithms, and logout endpoints. RPs should treat discovery as the OP’s contract and handle rotation gracefully: cache with a TTL, refetch on unknown `kid`, and never pin a single key. Dynamic registration (RFC 7591) can provision the RP automatically in open ecosystems — with the same unauthenticated-registration caution as in [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#discovery-advertise-before-you-require).
+
+A special case is the **self-issued ID token**: the “OP” is the user’s own credential, identified by `https://self-issued.me`, with its public key carried in a `sub_jwk` claim instead of a JWKS document. It removes the intermediary for pseudonymous sign-in — and removes the OP’s account recovery, assurance, and revocation along with it. It belongs to the verifiable-credentials family in practice; see [verifiable credentials](/docs/identity-protocols/verifiable-credentials.md).
+
+## Sessions and logout: four specifications, one hard truth[​](#sessions-and-logout-four-specifications-one-hard-truth "Direct link to Sessions and logout: four specifications, one hard truth")
+
+Ending an OP session, an RP session, and a grant are separate operations (the layer model is canonical in [authentication flow patterns](/docs/authentication/flow-patterns.md#logout-is-more-than-clearing-browser-state)). OIDC defines how the OP side propagates:
+
+| Mechanism                | Direction | Channel                                                                                                     | Reliability note                                                                                                             |
+| ------------------------ | --------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **RP-Initiated Logout**  | RP → OP   | Browser redirect to `end_session_endpoint` with `id_token_hint`                                             | Starts OP logout; post-logout redirects must be pre-registered exactly                                                       |
+| **Session Management**   | OP → RP   | Hidden iframe polling `check_session_iframe`; the RP ends its local session when the check reports a change | Browser-mediated; breaks silently under third-party-cookie blocking                                                          |
+| **Front-Channel Logout** | OP → RP   | OP logout page loads each RP’s logout URI in an iframe                                                      | Same browser fragility; best-effort                                                                                          |
+| **Back-Channel Logout**  | OP → RP   | Server-to-server POST of a signed logout token                                                              | Most reliable, but the RP endpoint must be reachable from the OP (not behind NAT (network address translation) or firewalls) |
+
+Taxonomy: Session Management and Front-Channel Logout are the front-channel (browser-mediated, OP→RP) mechanisms; RP-Initiated Logout is browser-redirect initiation (the user agent travels to the OP, so initiation itself is reliable, but any subsequent OP→RP propagation still depends on the mechanisms above). Design consequence: treat front-channel propagation as courtesy notification, and back-channel logout (plus short token lifetimes and, where needed, introspection) as the enforcement path. Receiving a back-channel logout token revokes RP sessions; it cannot retract stateless tokens already issued, which expire or are checked as described in [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#introspection-and-revocation-buying-immediacy-with-a-round-trip).
+
+## Federating providers: OpenID Federation[​](#federating-providers-openid-federation "Direct link to Federating providers: OpenID Federation")
+
+Bilateral registration does not scale to “any RP with any OP.” OpenID Federation 1.0 (OpenID Foundation Final Specification, February 2026) standardizes trust establishment itself: entities publish signed entity statements (self-assertions called entity configurations, and superior-issued subordinate statements), chains of statements validate back to a trust anchor, and federation metadata policy constrains what a leaf may claim (for example, which redirect URIs or claim sets are acceptable). An RP that trusts the anchor can accept an OP it has never dealt with directly, applying policy rather than manual registration.
+
+This is the OIDC counterpart to SAML metadata aggregates — same problem, signed-JWT instead of signed-XML machinery. Adoption is ecosystem-led; where a deployment has no federation operator, bilateral discovery ([hardening OAuth](/docs/identity-protocols/oauth-hardening.md#discovery-advertise-before-you-require)) remains the mechanism. Do not hand-roll trust-chain resolution: chain validation, loop handling, and policy application are exactly where implementations go wrong.
+
+## Failure modes[​](#failure-modes "Direct link to Failure modes")
+
+* **Decoding instead of validating** — Base64url payloads are trivially forgeable; signature, issuer, audience, times, and nonce are the authentication. Encoding is not a security operation ([cryptography in web systems](/docs/cryptography/overview.md#encoding-is-not-a-security-operation)).
+* **Email-keyed accounts** — unverified or reassigned email addresses become other people’s identities.
+* **ID token as API credential** — wrong audience by construction; APIs reject ID tokens, browsers/RPs must not present access tokens as login proof.
+* **Silent assurance downgrade** — requesting `acr_values`/`max_age` without checking `acr`/`auth_time` in the response, or accepting tokens where the OP ignored the request.
+* **Front-channel logout reliance** — assuming browser-mediated logout propagation ends sessions it never reaches.
+* **Stale-claims authorization** — making access decisions from identity-token claims long after issuance when group or role membership has changed.
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* Code flow with PKCE `S256`; no implicit/hybrid response types in new integrations.
+* Full ID-token validation on every sign-in (issuer, audience/`azp`, signature/alg from JWKS, times, nonce, assurance when requested, binding hashes when present); permanent key is (`iss`, `sub`).
+* UserInfo used for current attributes; `sub` cross-checked; absence tolerated; never the identity source.
+* Subject type (public vs pairwise) chosen deliberately per ecosystem privacy and linking needs.
+* Assurance enforced by checking returned `acr`/`auth_time`, with step-up when APIs require more.
+* Logout designed per layer, with back-channel propagation and token lifetimes doing the enforcement work.
+* Discovery/JWKS caching tolerates rotation; issuer identity always from an authoritative source.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue to [SAML 2.0](/docs/identity-protocols/saml-2.md) for the incumbent enterprise federation protocol and how its concepts map — and fail to map — to this one.
+* For decoupled authentication where no browser redirect exists, see [delegated and decoupled flows](/docs/identity-protocols/delegated-flows.md).
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [OpenID Connect Core 1.0 incorporating errata set 2](https://openid.net/specs/openid-connect-core-1_0.html)
+* [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html)
+* [Session Management 1.0](https://openid.net/specs/openid-connect-session-1_0.html) · [Front-Channel Logout 1.0](https://openid.net/specs/openid-connect-frontchannel-1_0.html) · [Back-Channel Logout 1.0](https://openid.net/specs/openid-connect-backchannel-1_0.html) · [RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0.html)
+* [CIBA Core 1.0](https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0-final.html)
+* [OpenID Federation 1.0 (Final, February 2026)](https://openid.net/specs/openid-federation-1_0-final.html)
+* [Step-Up Authentication Challenge Protocol — RFC 9470](https://datatracker.ietf.org/doc/html/rfc9470)
+
+
+---
+
+# Identity delegation and federation in web systems
+
+Every sign-in button, application programming interface (API) token, and enterprise single sign-on (SSO) flow answers four different questions, and the protocols in this topic each answer only some of them well. Confusing the jobs is the root cause of most integration failures: an access token treated as proof of identity, an assertion treated as permission for every object, or an SSO login treated as account lifecycle management.
+
+*Audience: architects and developers choosing or integrating identity protocols. Assumes: the browser/backend credential-custody patterns in [Browser ↔ backend authentication](/docs/authentication/browser-backend.md) and basic bearer-token use; cryptographic primitives are defined in [Cryptography in web systems](/docs/cryptography/overview.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/overview).
+
+## Four jobs, four protocol families[​](#four-jobs-four-protocol-families "Direct link to Four jobs, four protocol families")
+
+| Job                     | Question it answers                                                          | Primary protocol family in this topic                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Authenticate**        | Who is present, and how strongly were they authenticated?                    | OpenID Connect (OIDC) over OAuth 2.0; Security Assertion Markup Language (SAML) 2.0 identity-provider flows |
+| **Delegate API access** | May this software call this API, on whose behalf, for how long?              | OAuth 2.0, GNAP (Grant Negotiation and Authorization Protocol), UMA (User-Managed Access)                   |
+| **Provision**           | Should this account exist here, with these attributes and groups, right now? | System for Cross-domain Identity Management (SCIM) 2.0                                                      |
+| **Present credentials** | Can the holder prove a signed statement without the issuer online?           | Verifiable credentials with wallet protocols (OpenID4VCI issuance; OpenID4VP presentation)                  |
+
+Authentication is a property of a **moment**: a user proved themselves to an identity provider (IdP), and that provider asserts the outcome. Delegation is a property of a **grant**: a resource owner approved a client to act within limits. Provisioning is a property of **state**: accounts and memberships that exist before, between, and after logins. Presentation is a property of a **credential**: a signed statement a holder carries and shows later, often without contacting the issuer.
+
+A complete enterprise deployment routinely composes all four: SCIM creates the account (provision), OIDC or SAML authenticates the sign-in (authenticate), OAuth 2.0 issues tokens for API calls (delegate), and a fine-grained authorization decision still happens per request in the application. None of these substitutes for the backend authorization described in [authentication flow patterns](/docs/authentication/flow-patterns.md#authorization-belongs-after-authentication).
+
+## The same actors, four vocabularies[​](#the-same-actors-four-vocabularies "Direct link to The same actors, four vocabularies")
+
+The protocols reuse a small set of roles under different names. Mapping them incorrectly is a common specification-reading error — for example, assuming a SAML service provider is an OAuth client in every respect, or that an OpenID Provider issues access tokens for arbitrary APIs.
+
+| Role in plain language         | OAuth 2.0                 | OpenID Connect       | SAML 2.0                | Verifiable credentials   |
+| ------------------------------ | ------------------------- | -------------------- | ----------------------- | ------------------------ |
+| User / approving party         | Resource owner            | End-User             | Principal               | Holder                   |
+| Authenticating / issuing party | Authorization server (AS) | OpenID Provider (OP) | Identity provider (IdP) | Credential issuer        |
+| Application requesting access  | Client                    | Relying Party (RP)   | Service provider (SP)   | Verifier (relying party) |
+| API or data being protected    | Resource server (RS)      | Resource server      | SP application          | Verifier application     |
+
+Three consequences follow from the vocabulary differences:
+
+* **OAuth 2.0 alone does not authenticate users to clients.** The authorization server authenticates the resource owner and issues an access token for an API. It does not, by itself, tell the client who signed in — that is precisely the gap OpenID Connect fills with the ID token. Treating an OAuth access token as a login proof is a category error.
+* **SAML has no separate resource-server role in its browser SSO profile.** The service provider is both the relying party and the application being accessed: it consumes the assertion itself to create the application session, rather than holding a token for calling a separate API as an OAuth client does. API delegation needs either an OAuth/OIDC layer, a SAML profile for the use case, or a bridge between the two (see [SAML 2.0](/docs/identity-protocols/saml-2.md)).
+* **Verifiable credentials invert the sign-in direction.** The issuer signs once; the holder later presents to any verifier. There is no redirect to the issuer at presentation time and often no issuer–verifier relationship at all, which is why wallet protocols are a distinct family rather than “OIDC with different tokens.”
+
+## Trust is established before the first login[​](#trust-is-established-before-the-first-login "Direct link to Trust is established before the first login")
+
+Protocols describe messages; **federation** describes how parties decide to trust each other’s messages. Every family solves this differently, and the mechanism is part of the security design, not setup trivia:
+
+* **OAuth 2.0 / OIDC** — the client is registered with the authorization server (statically or via Dynamic Client Registration, RFC (Request for Comments) 7591), and discovers endpoints and keys through Authorization Server Metadata (RFC 8414) or OpenID Connect Discovery. The issuer identifier string is the trust anchor: tokens are accepted only when `iss` matches the discovered issuer exactly. An OpenID Provider (OP) in this vocabulary is an authorization server that also issues ID tokens; a Relying Party (RP) is the client application consuming them.
+* **SAML 2.0** — parties exchange signed **metadata** documents keyed by entity identifiers, listing endpoints and signing certificates. Federations (education and research federations are the classic example) aggregate metadata from many IdPs and SPs so bilateral setup does not scale combinatorially.
+* **OpenID Federation 1.0** (OpenID Foundation Final Specification, February 2026) — applies the same idea to OIDC/OAuth: signed entity statements form chains to a trust anchor, and metadata policy constrains what a leaf entity may claim. It federates the federators, so an RP and an OP that have never met can still establish trust through a shared anchor.
+* **Verifiable credentials** — trust rests on the issuer’s signing key and the rules for discovering and anchoring it (for example, trusted lists or certificate chains in a high-assurance profile), not on a bilateral registration between holder and verifier.
+
+In all four, the failure mode is identical: accepting assertions from a party whose keys were obtained from an untrusted source. Discovery tells you *where* keys live; it does not tell you whether to believe them. The issuer or entity identifier must come from an authoritative source over a protected channel, and keys must be matched to it. This mirrors the certificate-validation discipline in [certificate validation and deployment](/docs/cryptography/certificates-and-pki/validation-and-deployment.md): signature validity, path trust, identity, and key possession are separable checks.
+
+## Choosing a family[​](#choosing-a-family "Direct link to Choosing a family")
+
+Start from the job, then from the counterparty you cannot change:
+
+1. **API access by software, with or without a user present** → OAuth 2.0. This is the default delegation framework for APIs; [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md) and [hardening OAuth](/docs/identity-protocols/oauth-hardening.md) cover grant choice and the security profile to apply.
+2. **“Sign in with …” for users, especially in browsers and mobile apps** → OpenID Connect, usually with the authorization code flow and PKCE (Proof Key for Code Exchange). Choose the custody pattern (backend session, token vault, or direct browser client) from [authentication flow patterns](/docs/authentication/flow-patterns.md) — OIDC defines the sign-in messages, not where tokens live afterward.
+3. **Enterprise or institutional SSO to browser applications behind an existing SAML IdP** → SAML 2.0 Web Browser SSO. SAML remains the right answer where the federation, attribute release, and IdP-initiated flows are already contractual realities; see [SAML 2.0](/docs/identity-protocols/saml-2.md) for when to keep, bridge, or migrate.
+4. **Joiner/mover/leaver account lifecycle across many applications** → SCIM provisioning from the directory, composed with (not replaced by) SSO. See [provisioning with SCIM](/docs/identity-protocols/provisioning-scim.md).
+5. **Interaction when user, client, and resource are on different devices, or a service must act for a user across hops** → the [delegated and decoupled flows](/docs/identity-protocols/delegated-flows.md): device authorization, CIBA (Client-Initiated Backchannel Authentication), token exchange, and step-up challenges.
+6. **Authorization that must be negotiated, party-to-party, or decided per-request by an external engine** → [negotiated access](/docs/identity-protocols/negotiated-authorization.md): GNAP for key-bound negotiation, UMA 2.0 for user-managed party-to-party grants, and the AuthZEN Authorization API when the missing piece is a standard call from an enforcement point to a decision engine.
+7. **Proof that must work offline, selectively disclosed, or without a live issuer relationship** → [verifiable credentials](/docs/identity-protocols/verifiable-credentials.md) issued to a wallet and presented with OpenID4VP.
+
+New deployments rarely need a choice between “SAML or OIDC” as ideologies; they need an inventory: which IdPs must be supported, where users authenticate (browser, native app, headless device, agent), what the client software may hold, and which attributes the application actually consumes. The protocol that survives those constraints is usually determined.
+
+## Adjacent technologies: where the boundary lies[​](#adjacent-technologies-where-the-boundary-lies "Direct link to Adjacent technologies: where the boundary lies")
+
+Several widely used technologies touch identity without being delegation or federation protocols. Placing them correctly prevents both omission and scope creep:
+
+* **Web Authentication (WebAuthn) and passkeys** — a *authentication ceremony*, not a federation protocol. WebAuthn (World Wide Web Consortium (W3C) Recommendation, Level 3, August 2026) proves to a relying party that the user controls a credential private key scoped to that party’s identifier. When an IdP uses passkeys, OIDC or SAML then asserts the outcome to other parties. The passkey does not itself federate. See the contrast in [verifiable credentials](/docs/identity-protocols/verifiable-credentials.md#passkeys-authenticate-they-do-not-federate).
+* **AuthZEN Authorization API 1.0** — standardizes the call between a policy enforcement point (PEP) and a policy decision point (PDP) (OpenID Foundation Final Specification, January 2026). It decides access; it does not authenticate users or issue delegated tokens. Token claims typically become inputs to the decision.
+* **FAPI (Financial-grade API) 2.0** — not a separate protocol but a formally analyzed high-security *profile* of OAuth 2.0 and OIDC. Treat it as the hardening target for high-value APIs; see [hardening OAuth](/docs/identity-protocols/oauth-hardening.md#fapi-20-the-high-security-profile).
+* **Directories and legacy enterprise protocols** — Lightweight Directory Access Protocol (LDAP) is a directory access protocol and a common *source* of provisioned identities, not a web federation protocol. Kerberos, RADIUS (Remote Authentication Dial-In User Service), and Diameter authenticate users or devices to network infrastructure and appear inside enterprises as the mechanism an IdP itself uses. WS-Federation/WS-Trust and CAS (Central Authentication Service) are earlier SSO technologies now mainly encountered as migration sources. This topic links to them at the IdP boundary but does not develop them, because the web-delegation problems they do not solve are the ones OAuth 2.0 and OIDC exist to solve.
+* **Password authentication itself** — deliberately upstream. Every protocol here assumes some party authenticates the user (password, passkey, multi-factor authentication (MFA), smart card) and then asserts that outcome. Password storage and verification belong to [application cryptography patterns](/docs/cryptography/application-patterns.md#pattern-2-store-passwords-with-a-password-hashing-function), not to federation.
+
+## Failure modes shared across families[​](#failure-modes-shared-across-families "Direct link to Failure modes shared across families")
+
+The syntax differs; the mistakes rhyme:
+
+* **Audience confusion** — accepting a token or assertion issued for a different party. OAuth access tokens name their resource server audience; ID tokens name the client; SAML assertions name the SP entity. A correctly signed token issued for a different audience is still a rejection (see [OpenID Connect](/docs/identity-protocols/openid-connect.md#validate-the-id-token-do-not-just-decode-it)).
+* **Bearer replay** — any credential that is merely *presented* can be replayed by whoever obtains it. Sender-constrained tokens (mutual TLS (Transport Layer Security) or Demonstrating Proof-of-Possession (DPoP)) and short lifetimes mitigate; they do not make token theft from a compromised client harmless.
+* **Confusing authentication with authorization** — none of these protocols grants object-level permission by itself. Scopes, attributes, and claims are inputs to your authorization decision, which still needs current, authoritative data ([application cryptography patterns](/docs/cryptography/application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy) covers token validation policy).
+* **Stale account state** — SSO proves who signed in *now*; it does not remove accounts for people who left last month. Provisioning (SCIM) and session/token revocation are separate operations with separate failure clocks.
+* **Trust-anchor mistakes** — downloading keys or metadata from wherever a message points, without pinning the expected issuer/entity first. Discovery is a lookup, not a trust decision.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue with [the OAuth 2.0 authorization framework](/docs/identity-protocols/oauth-2.md) for the delegation model everything else builds on.
+* If your problem is browser sign-in architecture rather than wire protocols, return to [browser ↔ backend authentication](/docs/authentication/browser-backend.md) and [authentication flow patterns](/docs/authentication/flow-patterns.md) for credential custody.
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [OAuth 2.0 Authorization Framework — RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749) and [OAuth 2.0 Security Best Current Practice — RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700)
+* [OpenID Connect Core 1.0 incorporating errata set 2](https://openid.net/specs/openid-connect-core-1_0.html)
+* [SAML v2.0 — OASIS Standard](https://www.oasis-open.org/standard/saml)
+* [SCIM 2.0 — RFC 7643 (schema) and RFC 7644 (protocol)](https://datatracker.ietf.org/doc/html/rfc7644)
+* [GNAP — RFC 9635](https://datatracker.ietf.org/doc/html/rfc9635)
+* [OpenID Federation 1.0 (Final, February 2026)](https://openid.net/specs/openid-federation-1_0-final.html)
+* [WebAuthn Level 3 — W3C Recommendation](https://www.w3.org/TR/webauthn-3/)
+
+
+---
+
+# Provisioning identities with SCIM
+
+System for Cross-domain Identity Management (SCIM) 2.0 answers the question SSO cannot: should this account exist in this application, with these attributes and group memberships, right now? SCIM is an HTTP provisioning protocol between a directory-side client and an application-side server. It creates the account before the first login, updates it while the person changes roles, and disables it when the person leaves — none of which a SAML assertion or an ID token, however valid, can do.
+
+*Audience: engineers implementing SCIM endpoints in applications, or connecting an identity provider (IdP) to one. Assumes: SSO via [OpenID Connect](/docs/identity-protocols/openid-connect.md) or [SAML 2.0](/docs/identity-protocols/saml-2.md) handles sign-in; SCIM handles the lifecycle around it.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/provisioning-scim).
+
+## The lifecycle SSO leaves undone[​](#the-lifecycle-sso-leaves-undone "Direct link to The lifecycle SSO leaves undone")
+
+Provisioning converges account state continuously — before the first login and after the last one.
+
+The three lifecycle verbs map to business events that happen whether or not anyone logs in:
+
+* **Joiner** — a person is hired, assigned to the application, and must have an account (often with group memberships) *before* their first sign-in, or first sign-in fails or forks into a duplicate.
+* **Mover** — department, manager, title, or group changes must propagate without waiting for the person to sign in again; stale attributes silently become stale authorization inputs everywhere.
+* **Leaver** — disablement must happen on the leaver event, not the next login attempt that may never come. Disabling a directory account blocks new SSO authentication; it does not, by itself, remove application accounts, groups, or live sessions.
+
+Just-in-time (JIT) provisioning — creating or updating the local account from the SSO assertion at first sign-in — covers joiner and some mover cases with tests. Its structural blind spot is the leaver: JIT never removes anyone, because removal is defined by *absence* of events, and SSO delivers no events. SCIM exists to close exactly that gap.
+
+| Concern                                | SSO only (OIDC/SAML) | JIT provisioning      | SCIM                   |
+| -------------------------------------- | -------------------- | --------------------- | ---------------------- |
+| Account exists before first login      | No                   | No (created at login) | Yes                    |
+| Attributes/groups update without login | No                   | No                    | Yes                    |
+| Leaver disabled without logging in     | No                   | No                    | Yes                    |
+| Login authentication                   | Yes                  | Yes                   | No — separate protocol |
+
+## Roles, and a terminology trap[​](#roles-and-a-terminology-trap "Direct link to Roles, and a terminology trap")
+
+SCIM’s role names collide with SAML’s. In SCIM:
+
+* the **SCIM client** is the provisioning engine — usually the IdP or an identity-governance service pushing changes;
+* the **SCIM service provider** is the *application* exposing the SCIM server endpoints.
+
+The application is the “service provider” in SCIM and the “service provider” in SAML too, but for opposite reasons: SAML’s SP consumes assertions at login; SCIM’s service provider receives lifecycle writes between logins. Keep the direction straight in every design document: **SCIM flows server-to-server from the directory’s client to the application, continuously; SSO assertions flow at sign-in time.**
+
+The identity source chain is typically human resources (HR) system → IdP/directory → each application. SCIM standardizes the last hop. It does not reconcile HR against the directory, and it assumes the client has already decided who is in scope.
+
+## Schema: Users, Groups, and extensions (RFC 7643)[​](#schema-users-groups-and-extensions-rfc-7643 "Direct link to Schema: Users, Groups, and extensions (RFC 7643)")
+
+SCIM defines a common JSON schema so any compliant client can drive any compliant server:
+
+* **User** — core attributes such as `userName` (required, unique per service provider; the usual correlation key), `name`, `emails`, `active` (administrative state: `false` means suspended/disabled, with the exact effect defined by the application), `groups` (read-back membership; treat it as outcome state — write membership through `PATCH` on the Group resource, not by writing `User.groups`, unless the advertised schema marks it writable), and `externalId` (the client’s own identifier for correlation).
+* **Group** — `displayName`, `members` (references to Users), `externalId`. Group membership is where most provisioning value — and most synchronization bugs — live.
+* **Extensions** — namespaced schema URIs add attributes (the enterprise User extension adds `organization`, `manager`, `employeeNumber`). Custom extensions are normal; undocumented per-deployment attribute meanings are the interop hazard, so publish the mapping.
+
+Three schema rules prevent the classic failures:
+
+* **Correlate on `userName` + `externalId`, deliberately.** `userName` must be unique at the service provider; `externalId` is the client’s key and is invaluable for reconciliation, but the server-assigned `id` is the resource identity. Apply a deterministic precedence — exact `externalId` match first (the client’s stable key), then case-normalized `userName` (normalize the way your directory does; case variants are a classic duplicate source) — and enforce uniqueness of both server-side. Query by the chosen key before create; if keys point to different accounts, fail with a loud 409 conflict for manual reconciliation rather than merging or duplicating silently.
+* **`active: false` is the leaver verb; `DELETE` is the exception.** Soft-disable preserves audit history and permits rehire reactivation; hard delete is reserved for erasure requirements. Whichever you choose, define its effect on sessions and tokens (below) — SCIM does not.
+* **Passwords do not provision.** SCIM’s schema historically includes a `password` attribute for initial password setting; modern enterprise practice is to authenticate at the IdP (SSO) and never synchronize password material into applications. An application that accepts SCIM passwords has recreated credential sprawl.
+
+## Protocol: CRUD, discovery, and queries (RFC 7644)[​](#protocol-crud-discovery-and-queries-rfc-7644 "Direct link to Protocol: CRUD, discovery, and queries (RFC 7644)")
+
+SCIM is a REST-style HTTP protocol over JSON (`application/scim+json`) with two resource collections:
+
+| Operation | Request                                                                    | Typical trigger                                                    |
+| --------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Create    | `POST /Users` / `POST /Groups`                                             | Assignment, joiner event                                           |
+| Look up   | `GET /Users?filter=userName eq "ada@example.com"`                          | Match-before-create, reconciliation                                |
+| Replace   | `PUT /Users/{id}`                                                          | Full attribute replacement (client asserts complete desired state) |
+| Patch     | `PATCH /Users/{id}` with `PatchOp` operations (`add`, `replace`, `remove`) | Partial updates, group membership changes, `active` flips          |
+| Delete    | `DELETE /Users/{id}`                                                       | Hard removal where supported                                       |
+| Discover  | `GET /ServiceProviderConfig`, `/Schemas`, `/ResourceTypes`                 | Capability negotiation at connection setup                         |
+
+Design obligations the protocol puts on the server:
+
+* **Advertise, then honor, capabilities.** `ServiceProviderConfig` declares PATCH support, bulk support, filtering support, sorting, authentication schemes, and pagination bounds; `/Schemas` lists the resource schemas and extensions the server supports, and `/ResourceTypes` lists its resource types with their endpoints and schema references. Clients that assume PATCH, or servers that advertise it incompletely, produce the majority of integration failures. Read the config; do not assume. If filtering is not advertised, fall back to bounded listing with client-side matching — never assume an unimplemented filter silently worked.
+* **Filtering is part of the contract.** The filter grammar (`eq`, `co`, `pr`, `and`/`or`, attribute paths) is how clients find resources before creating them and how reconciliation sweeps run. Implement the subset you advertise, correctly — a filter that silently returns empty is a duplicate-account generator.
+* **Pagination must be stable.** Index-based paging (`startIndex`/`count`) shifts under concurrent writes; cursor-based pagination (RFC 9865, October 2025) adds opaque `cursor`/`nextCursor` traversal for backends that page by keyset. At directory scale, prefer cursors and treat re-authorization per page as mandatory (permissions change mid-sweep). Either way, never silently truncate a reconciliation sweep.
+* **Errors are machine-readable.** SCIM error responses (`409` duplicates, `400` with `scimType` such as `invalidFilter`, `404`) drive client retry logic. Returning HTML error pages or 200-with-apology bodies breaks every compliant client.
+
+Group membership deserves explicit design: `PATCH` operations on `/Groups/{id}` (`add`/`remove` members) are how entitlements converge. Decide whether group sync is authoritative (server state is replaced to match the client) or additive, who may write membership, and how membership removal propagates to roles — additive-only sync accumulates access forever.
+
+## Authenticating the SCIM channel[​](#authenticating-the-scim-channel "Direct link to Authenticating the SCIM channel")
+
+A SCIM client credential is a directory-write credential: compromise means arbitrary account creation, group manipulation, and deprovisioning sabotage across every connected application. Rules:
+
+* TLS is mandatory in practice and in the specification’s security considerations; there is no plaintext mode worth designing for.
+* Authenticate with a scoped credential per connection: an OAuth 2.0 client-credentials access token (short-lived, audience = this SCIM server) where the IdP supports it, or a per-connection bearer token treated as a password (stored in a vault, rotatable, revocable independently per application).
+* Scope the credential to provisioning operations on this application only — never reuse the SSO client registration, and never grant user-delegated tokens for a machine channel.
+* Log SCIM writes as security events (who/what changed which account or group) at both ends; provisioning traffic is the audit trail for joiner/mover/leaver decisions.
+
+## Deprovisioning that actually removes access[​](#deprovisioning-that-actually-removes-access "Direct link to Deprovisioning that actually removes access")
+
+Setting `active: false` (or deleting) is the provisioning half of a leaver. The access half has separate clocks, and conflating them is how “disabled” users retain working sessions:
+
+1. **Account state** — the application account is disabled/deleted and group memberships removed (SCIM’s job, above).
+2. **Live sessions and tokens** — existing application sessions, refresh tokens, and stateless access tokens remain valid until expired, revoked, or introspected. Termination requires session revocation at the application and, for federated sessions, logout propagation — the layers are enumerated in [authentication flow patterns](/docs/authentication/flow-patterns.md#logout-is-more-than-clearing-browser-state).
+3. **Downstream copies** — attributes and memberships copied into other systems (caches, replicas, warehouses) converge on their own schedules. SCIM guarantees the application’s account state, not the universe.
+
+Define the leaver SLA in those terms (“account disabled within the sync interval; sessions revoked on the deprovisioning event; tokens expire within their bounded lifetime”) and test it end-to-end. An integration test that only asserts `active: false` was stored proves the easiest third.
+
+## Events and asynchronous exchange (RFC 9967)[​](#events-and-asynchronous-exchange-rfc-9967 "Direct link to Events and asynchronous exchange (RFC 9967)")
+
+Base SCIM is request/response polling and pushing. RFC 9967 (May 2026) adds SCIM **events**: lifecycle changes emitted as Security Event Tokens (SETs, RFC 8417) — signed JWTs (JSON Web Tokens) whose `events` claim carries URNs such as resource-added, provisioning-create (notice or full payload), and provisioning-patch. Subjects are identified with the `sub_id` claim (RFC 9493), deliberately not the JWT `sub` claim, to avoid confusion with authorization tokens. The same RFC optionally allows asynchronous SCIM requests (acknowledge now, complete later).
+
+Adopt events when receivers need change notification without polling sweeps; expect a transition period where webhooks (non-standard, per-vendor) coexist. Related newer work extends the model rather than replacing it: cursor pagination (RFC 9865, above) and a Device resource type for managed-device provisioning (RFC 9944). Check the SCIM Working Group’s document list for current status before building on extensions; the 2015 core (RFC 7642/7643/7644) remains the interop baseline.
+
+## Failure modes[​](#failure-modes "Direct link to Failure modes")
+
+* **Duplicate accounts** — create-before-query races, case-variant `userName` values, or filters returning empty incorrectly. Counter: query-before-create, server-side uniqueness, deterministic matching rule, conflict handling tested.
+* **PATCH assumptions** — clients issuing `PatchOp` requests to servers that advertise no PATCH (or implement `replace` on `members` incorrectly). Counter: capability discovery at setup, contract tests per operation.
+* **Additive-only group sync** — memberships only ever grow; leavers and role-changes keep access. Counter: authoritative removal semantics, periodic reconciliation sweeps comparing full desired state.
+* **Attribute-mapping loss** — custom extensions, multi-valued `emails`, or manager references dropped or mistranslated, breaking downstream rules silently. Counter: published mapping table, round-trip tests on every mapped attribute.
+* **Deprovisioning theater** — `active: false` stored, sessions and refresh tokens untouched. Counter: the three-clock design above, tested with live sessions.
+* **Over-scoped connections** — one SCIM credential for every application, or provisioning rights on groups the IdP should not write. Counter: per-application credentials, assignment-scoped client configuration, write auditing.
+
+Illustrative shape of the core operations (values are examples, not a prescribed deployment):
+
+```
+POST /Users                         create (joiner)
+
+GET  /Users?filter=userName eq "…"  look up before create / reconcile
+
+PATCH /Users/{id}  [{ "op": "replace", "path": "active", "value": false }]
+
+                                    disable (leaver)
+
+PATCH /Groups/{id} [{ "op": "remove", "path": "members[value eq \"{id}\"]" }]
+
+                                    remove membership
+```
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* Source-of-truth chain documented (HR → directory → application), with in-scope assignment rules.
+* Matching rule (`userName`/`externalId`), uniqueness, and conflict behavior implemented and tested server-side.
+* Capabilities discovered from `/ServiceProviderConfig`; only advertised operations used; filters and pagination implemented as advertised.
+* Group sync authoritative in both directions (add *and remove*), with reconciliation sweeps on a schedule.
+* Per-application SCIM credentials over TLS, vaulted and rotatable; writes audit-logged at both ends.
+* Deprovisioning defined across account state, live sessions/tokens, and downstream copies — each with an owner and a tested bound.
+* No password material provisioned; authentication remains at the IdP via SSO.
+* Contract tests against a real client for create, filter, PATCH, disable, group changes, and error shapes.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue to [delegated and decoupled flows](/docs/identity-protocols/delegated-flows.md) for the authorization patterns that consume provisioned identities on devices and across services.
+* Revisit [SAML 2.0](/docs/identity-protocols/saml-2.md#single-logout-slo) and [OpenID Connect](/docs/identity-protocols/openid-connect.md#sessions-and-logout-four-specifications-one-hard-truth) for the sign-in-side session behavior deprovisioning must complement.
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [SCIM Core Schema — RFC 7643](https://datatracker.ietf.org/doc/html/rfc7643) · [SCIM Protocol — RFC 7644](https://datatracker.ietf.org/doc/html/rfc7644) · [SCIM Definitions — RFC 7642](https://datatracker.ietf.org/doc/html/rfc7642)
+* [Cursor-Based Pagination — RFC 9865](https://datatracker.ietf.org/doc/html/rfc9865)
+* [SCIM Events (SET profile) — RFC 9967](https://datatracker.ietf.org/doc/html/rfc9967)
+* [Security Event Tokens — RFC 8417](https://datatracker.ietf.org/doc/html/rfc8417)
+
+
+---
+
+# SAML 2.0: assertions, bindings, and federation
+
+Security Assertion Markup Language (SAML) 2.0 is the incumbent enterprise federation protocol: an identity provider (IdP) authenticates a principal and issues a signed XML (Extensible Markup Language) assertion that a service provider (SP) consumes to establish a local session. SAML predates OAuth 2.0 (Open Authorization)’s web dominance, remains the required single sign-on (SSO) method in many enterprise and institutional federations, and fails in characteristically XML-shaped ways. Lesson from two decades of incidents: SAML security lives or dies in response validation, not in the happy-path flow.
+
+*Audience: engineers integrating an SP with an IdP, operating a federation, or assessing a SAML implementation. Assumes: OIDC concepts from [OpenID Connect](/docs/identity-protocols/openid-connect.md) for comparison; signature concepts from [cryptography in web systems](/docs/cryptography/overview.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/saml-2).
+
+## Model: principals, assertions, and parties[​](#model-principals-assertions-and-parties "Direct link to Model: principals, assertions, and parties")
+
+Three roles suffice for the browser case: the **principal** (the user, in a browser), the **IdP** (authenticates the principal, issues assertions), and the **SP** (the application granting the local session). Each party has an **entityID**, a Uniform Resource Identifier (URI) that names it in metadata and assertions; entityIDs are identifiers, not necessarily fetchable URLs.
+
+The assertion is the security object. A SAML assertion contains:
+
+* **Subject** — who the assertion is about, usually a `NameID` (name identifier; see formats below) plus subject-confirmation data binding the assertion to its delivery (a bearer confirmation — possession of the assertion within its conditions suffices — naming the recipient endpoint and validity window is the browser norm).
+
+* **Conditions** — validity constraints the SP must enforce: `NotBefore`/`NotOnOrAfter` time window, `AudienceRestriction` (the SP entityID), and optionally `OneTimeUse` or `ProxyRestriction` (limiting re-assertion to a bounded set of service providers).
+
+* **Statements** — what is asserted:
+
+  <!-- -->
+
+  * *Authentication statement* — that authentication occurred, when (`AuthnInstant`, `SessionIndex`, `SessionNotOnOrAfter`), and how (`AuthnContext`: a class reference such as a password, smart-card, or multi-factor class, plus the methods used). This is SAML’s counterpart to an ID token’s `auth_time`/`acr`/`amr` — comparable, not identical.
+  * *Attribute statement* — name/value attributes released by the IdP (mail, group memberships, entitlements), governed by the IdP’s release policy and the SP’s expectations. Attributes are the usual authorization inputs; they are not permissions until the SP authorizes with them.
+  * *Authorization decision statement* — a legacy assert-or-deny about a resource/action. Rarely used in web SSO; applications decide authorization themselves.
+
+Messages carrying assertions travel inside protocol messages (`Response`, `LogoutRequest`, and others). The SAML family is organized as **core schemas, protocols, bindings, profiles, and metadata** — the profile picks the message sequence, the binding picks the transport encoding. Read a peer’s support by profile and binding, never by “SAML supported” alone.
+
+## The Web Browser SSO profile[​](#the-web-browser-sso-profile "Direct link to The Web Browser SSO profile")
+
+The dominant profile is Web Browser SSO. Service-provider-initiated flow (the browser asks the SP for a protected page):
+
+The request rides the redirect binding; the signed response rides the POST binding to the Assertion Consumer Service.
+
+1. The SP, seeing no local session, redirects the browser to the IdP’s Single Sign-On service (HTTP Redirect binding) with an `AuthnRequest` (carrying the SP entityID, the requested NameID format policy, the assertion consumer service (ACS) endpoint index, and a unique request `ID`), plus an opaque `RelayState` remembering the target URL.
+2. The IdP authenticates the principal (existing IdP session or fresh login, possibly with requested authentication context), builds a `Response` containing one or more assertions, signed as the profile requires for the binding in use (see [signing and encryption](#signing-encryption-and-algorithm-discipline)), and returns it through the browser to the SP’s ACS endpoint, echoing `RelayState`.
+3. The SP validates the response (checklist below), maps `NameID`/attributes to a local account, creates the SP session, and redirects to the `RelayState` target.
+
+**IdP-initiated (unsolicited) SSO** skips step 1: the IdP posts a `Response` directly to an SP endpoint, so there is no request `ID` to match in `InResponseTo`. It exists for portal/bookmark deployments. It is valid SAML, but the SP loses caller-intent binding, so destination, audience, freshness, and signature validation carry the entire security load; `RelayState` in unsolicited responses is attacker-controllable and must never be treated as a trusted return address (validate it as an open-redirect surface).
+
+## Bindings: how messages ride HTTP[​](#bindings-how-messages-ride-http "Direct link to Bindings: how messages ride HTTP")
+
+Front channel means the message travels through the browser; back channel means direct server-to-server communication.
+
+| Binding                  | Typical use                                                        | Encoding                                                                                                                                                                       | Character                                                                                     |
+| ------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| **HTTP Redirect**        | Requests (`AuthnRequest`, logout requests)                         | XML DEFLATE-compressed, Base64-encoded, carried in the query string; optional detached signature over the query parameters (`SigAlg`, `Signature`)                             | URL-length limits apply; signed query parameters must be reconstructed byte-exactly to verify |
+| **HTTP POST**            | Responses (the usual `Response` delivery)                          | XML carried in an auto-submitted HTML form field (`SAMLResponse`); enveloped XML Signature inside the document                                                                 | No redirected-URL exposure; the document itself is the security object                        |
+| **HTTP-POST SimpleSign** | Responses where enveloped signing is impractical                   | Detached signature over the POST fields, in the style of the redirect binding’s signature                                                                                      | Simpler than enveloped XML Signature; signature covers fields, not a canonicalized node       |
+| **HTTP Artifact**        | Responses needing a back channel                                   | Browser carries only a short artifact handle; SP dereferences it at the IdP’s Artifact Resolution Service over SOAP (Simple Object Access Protocol) with mutual authentication | Keeps assertions off the browser path entirely; both parties must operate the SOAP endpoint   |
+| **SOAP**                 | Back-channel protocols (artifact resolution, attribute query, ECP) | XML envelope over HTTP                                                                                                                                                         | Server-to-server; TLS and message security apply                                              |
+
+Two consequences recur in real deployments. First, response binding choice changes the threat surface: POST and SimpleSign expose the full assertion to the browser channel (signature-protected, but readable — including attributes the user’s own browser can inspect), while Artifact keeps assertion content server-to-server, at the cost of endpoint complexity. Second, redirect-binding signature verification is over the *raw query string as received*; proxies that re-encode or reorder parameters break verification in ways that tempt operators to disable it. Preserve the raw query for verification, or do not sign on redirect.
+
+Non-browser clients use the **Enhanced Client/Proxy (ECP) profile**, where a trusted client agent speaks SOAP with PAOS headers (the Profile for Authentication: the SP Assertion Consumer Service binding). It is historically niche; most API clients use OAuth 2.0 through a bridge instead (see [bridging and migration](#bridging-and-migration)).
+
+## Metadata and federation trust[​](#metadata-and-federation-trust "Direct link to Metadata and federation trust")
+
+Parties do not configure each other by pasted snippets in a federation; they exchange **metadata**, an XML document per entity (`EntityDescriptor`) listing:
+
+* roles and their endpoints per binding (IdP Single Sign-On service, SP Assertion Consumer Service indexed by binding and URL);
+* signing and encryption certificates (`KeyDescriptor` elements);
+* supported NameID formats, organization and contact data, and (for SPs) the ACS endpoints assertions may be delivered to.
+
+Metadata may itself be signed. Bilateral exchange (upload this file, pin that certificate) works for a handful of partners and collapses at federation scale, which is why federations publish **signed metadata aggregates**: a federation operator signs one document containing every member’s `EntityDescriptor`. Trust then rests on the aggregate signature plus exact entityID matching. Operational rules learned the hard way:
+
+* **Pin entityIDs, not URLs.** Endpoints change; entityIDs are the identity. Validate `Issuer` in messages against the expected entityID from trusted metadata.
+* **Plan key rollover.** Metadata rotation with overlapping validity (old and new signing keys published together) is the only non-disruptive path. An SP that hard-codes a single IdP certificate will break — or worse, tempt an operator to disable validation — at the first rotation.
+* **Expire and refresh.** Aggregates carry validity windows. Serving stale metadata past signing-key expiry silently extends trust in keys the IdP may have retired after compromise.
+
+This is the same trust problem OpenID Federation solves for OIDC ([OpenID Connect](/docs/identity-protocols/openid-connect.md#federating-providers-openid-federation)) with chains of signed JWTs instead of signed aggregates. Neither mechanism is “more secure” in the abstract; both fail identically when the trust anchor is fetched from an attacker-chosen location.
+
+## Signing, encryption, and algorithm discipline[​](#signing-encryption-and-algorithm-discipline "Direct link to Signing, encryption, and algorithm discipline")
+
+SAML offers two independent protections, often confused:
+
+* **Signing** (XML Signature enveloped in the message) provides origin authentication and integrity. In the Web Browser SSO profile over HTTP POST, the `Response` or the `Assertion`(s) must be signed; many deployments sign both. Where `EncryptedAssertion` uses CBC (cipher block chaining) mode XML Encryption without integrity protection, the surrounding `Response` should be signed so the ciphertext is integrity-protected (approved SAML errata guidance).
+* **Encryption** (`EncryptedAssertion`, encrypted NameIDs/attributes) provides confidentiality toward the intended SP, using the SP key published in metadata. Encryption does not authenticate the sender — anyone can encrypt to a public key — so encrypted-but-unsigned content is forgeable. Sign *and*, where attribute confidentiality in the browser channel matters, encrypt.
+
+Algorithm floor for new integrations, regardless of peer tolerance: RSA/ECDSA with SHA-256 or stronger for signatures and digests (SHA-1 signatures are disallowed by current cryptographic policy such as NIST Special Publication 800-131A), and modern key-transport/content-encryption algorithms from maintained libraries. The XML stack’s flexibility is the risk: accept an explicit allowlist rather than whatever the document offers. Certificates validating these signatures go through the same trust discipline as TLS certificates — chain, identity, validity — developed for X.509 in [certificate validation and deployment](/docs/cryptography/certificates-and-pki/validation-and-deployment.md); SAML’s usual shortcut is “certificate came from metadata,” which is only as strong as the metadata channel.
+
+## Validate the response: the checklist that prevents bypasses[​](#validate-the-response-the-checklist-that-prevents-bypasses "Direct link to Validate the response: the checklist that prevents bypasses")
+
+Most SAML authentication bypasses in the wild are validation omissions in otherwise-signed flows. A conforming SP, in order:
+
+1. **Parse defensively, once.** Disable DTD (document type definition) processing and external entities (XXE), reject documents with unexpected structure, and schema-validate against *local, trusted* schemas before any security decision. Use one maintained library and one parse: signature verification and assertion consumption must operate on the *same* document tree.
+2. **Verify the signature over the consumed node.** Establish the signing key from trusted metadata — never trust a key merely because the document presents it in `KeyInfo`. Confirm the signature’s `Reference` actually resolves to the assertion (or response) the SP is about to consume, the digest matches, and the signature validates. Reject duplicate element IDs and multiple-assertion ambiguity: if the signed assertion and the read assertion can differ, wrapping attacks win (below).
+3. **Check the message envelope.** `Issuer` equals the expected IdP entityID; `Destination` (when present) equals the ACS URL actually receiving the POST; `InResponseTo`, for SP-initiated flow, equals the outstanding `AuthnRequest` ID, and unsolicited responses are accepted only if the deployment intentionally enables IdP-initiated SSO.
+4. **Check the assertion conditions.** `AudienceRestriction` contains the SP entityID; `NotBefore`/`NotOnOrAfter` hold (with small, bounded clock-skew allowance — minutes, not hours); subject confirmation `Recipient` equals the ACS URL and `NotOnOrAfter` holds; `OneTimeUse` assertions are consumed once, with assertion IDs tracked until expiry to defeat replay inside the validity window.
+5. **Map identity deliberately.** Interpret `NameID` per its format (below). Persistent NameIDs map stably to local accounts; transient NameIDs are per-session pseudonyms that must be paired with an account-linking rule, never treated as durable keys. Attributes are taken from the validated assertion only, released per IdP policy you have agreed — not every attribute the IdP *can* send.
+6. **Establish the session with SAML’s limits in mind.** Honor `SessionNotOnOrAfter`; remember that SAML has no token to introspect later — session lifetime, logout propagation (single logout, below), and re-authentication policy are SP-side decisions.
+
+XML Signature Wrapping (XSW)
+
+The signature-wrapping class exploits a gap between “the node that was signed” and “the node the application reads”: an attacker relocates the legitimately signed assertion and injects a forged one where the SP expects it. Signature verification passes over the moved original; business logic consumes the forgery. Parser disagreements — different components (or libraries) canonicalizing or selecting nodes differently — have produced critical bypasses as recently as 2025 in widely used SAML stacks. Defenses are the checklist above, structurally: schema-validate first, take keys from trusted metadata rather than the document, verify that the `Reference` resolves to the exact node consumed, reject duplicate IDs, and never select assertion nodes by loose tag search on an unvalidated tree. See the [OWASP SAML Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html) for the operational version.
+
+## NameID formats and attribute release[​](#nameid-formats-and-attribute-release "Direct link to NameID formats and attribute release")
+
+The `NameID`’s `Format` declares how to interpret the value; misreading formats is both an interop and a security bug:
+
+| Format                               | Meaning                                                           | Account-mapping implication                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `persistent`                         | Opaque, per SP–principal pair, stable over time, never reassigned | The durable mapping key — SAML’s equivalent of a pairwise `sub`                                                                                                       |
+| `transient`                          | Opaque, unique per authentication                                 | Pseudonymous per login; needs a separate linking assertion/attribute to find the account                                                                              |
+| `emailAddress`                       | The value purports to be an email address                         | Identifies only as strongly as the IdP’s guarantee; do not auto-link local accounts on it without verified-address policy (the OIDC `email` lesson applies unchanged) |
+| `unspecified` / `encrypted` variants | Peer-defined, or confidentiality-protected                        | Interoperability depends on the bilateral agreement; encrypted NameIDs must be decrypted with the SP key and still signature-validated in context                     |
+
+Attribute release is bilateral policy: the IdP decides what to send, the SP decides what to require. Production failure mode is the inverse pair — an SP demanding attributes the IdP will not release to it (login works, provisioning fails), or consuming `mail`/group attributes without checking they came from the validated assertion of the expected IdP.
+
+## Single logout (SLO)[​](#single-logout-slo "Direct link to Single logout (SLO)")
+
+The Single Logout profile propagates logout with `LogoutRequest`/`LogoutResponse` messages (`NameID` plus `SessionIndex` identifying sessions), over redirect or POST bindings (front channel, classically via the browser) or SOAP (back channel). Reality check shared with OIDC front-channel logout: browser-mediated SLO reaches only living browser sessions, IdP-initiated logout cannot enumerate every SP session an SP created outside SAML’s view, and already-established SP sessions survive SLO failures. Design SP session lifetimes and re-authentication (`ForceAuthn` — require fresh authentication — and `IsPassive` — fail rather than prompt when no session exists — in the SP’s request) as the enforcement mechanism; treat SLO as propagation, not proof.
+
+## Mapping SAML to OIDC — with the seams showing[​](#mapping-saml-to-oidc--with-the-seams-showing "Direct link to Mapping SAML to OIDC — with the seams showing")
+
+| SAML concept                         | Closest OIDC/OAuth concept                         | Where the equivalence breaks                                                                                                                             |
+| ------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IdP                                  | OP                                                 | SAML IdPs are often attribute authorities too; OIDC splits claims across ID token/UserInfo                                                               |
+| SP                                   | RP                                                 | An SP is also the protected application; an RP is usually the client of a separate API                                                                   |
+| Assertion (authentication statement) | ID token                                           | Assertion travels SP-directed inside a `Response`; no separate access-token artifact exists in the profile                                               |
+| `AuthnRequest`                       | Authorization request                              | No PKCE (Proof Key for Code Exchange), no scopes, no token endpoint; message transports differ (bindings vs redirects + direct calls)                    |
+| ACS endpoint                         | `redirect_uri` (approximately)                     | ACS is metadata-selected by index/binding; SAML `RelayState` is not OAuth `state` — it is a return target, not a CSRF (cross-site request forgery) token |
+| `NameID` persistent/transient        | Pairwise `sub` (closest analog)                    | Transient has no `sub` equivalent (per-session pseudonym); formats must be negotiated in metadata                                                        |
+| `AuthnContext` class/methods         | `acr`/`amr`                                        | Value vocabularies differ per ecosystem; no registry translation exists                                                                                  |
+| Attribute statement                  | Claims (ID token + UserInfo)                       | SAML attributes ship inside the assertion by default; OIDC minimizes ID-token claims and fetches the rest                                                |
+| Metadata aggregate                   | Discovery + JWKS (JSON Web Key Set) (+ federation) | Trust mechanics differ (signed XML aggregate vs discovery/JWKS pinning); neither substitutes for the other                                               |
+| SLO profile                          | OIDC logout specifications                         | SAML SLO is one profile with several bindings; OIDC splits initiation and four propagation mechanisms                                                    |
+
+The row that matters most operationally: **SAML has no access token for APIs in its core browser profile.** An SP session is not an OAuth grant; translating a SAML login into “therefore call APIs with this assertion” invents a delegation protocol SAML does not define.
+
+## Bridging and migration[​](#bridging-and-migration "Direct link to Bridging and migration")
+
+Deployments commonly need both worlds — a SAML IdP fronting browser apps, APIs expecting OAuth/OIDC. Honest patterns:
+
+* **Dual-stack IdP.** The same IdP speaks SAML to SPs and OIDC to RPs/APIs. Account identity must still be reconciled: a SAML `persistent` NameID and an OIDC (`iss`, `sub`) are different keys for the same person until the operator maps them. Migration that changes the stable identifier orphans every local account binding.
+* **SAML SP with local session, OAuth for APIs.** The browser app uses SAML SSO; its backend obtains API tokens through its own OAuth client credentials (the service acting for itself) or an on-behalf-of token exchange (the service acting for the signed-in user; see [token exchange](/docs/identity-protocols/delegated-flows.md#token-exchange-delegation-without-impersonation)). The SAML assertion itself is never presented to APIs.
+* **Assertion grants at the boundary.** OAuth assertion grants let a client present a SAML assertion (RFC 7522) or JWT (RFC 7523) to obtain OAuth tokens — a standardized bridge where the authorization server (AS) validates the assertion. It transfers trust deliberately instead of inventing a translation layer.
+* **Migration SAML → OIDC.** Preserve the stable subject mapping (persistent NameID value becomes the basis for (`iss`, `sub`) linking or a pairwise derivation), re-release attributes as claims with explicit consent/policy, re-implement logout propagation per OIDC mechanisms, and keep SAML SPs running during transition. Attribute-by-attribute cutover without identifier continuity is the classic failed migration.
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* SP and IdP entityIDs, endpoints, and certificates exchanged as signed metadata (or federation aggregate); rollover tested with overlapping keys.
+* Response validation implemented as the six-step checklist above, in a maintained library, with DTDs disabled and an explicit signature-algorithm allowlist (SHA-256 or stronger).
+* Signing keys taken from trusted metadata; signed node proven to be the consumed node; duplicate IDs and wrapping shapes rejected by construction and tested.
+* Conditions enforced: audience, destination/recipient, time window with bounded skew, `InResponseTo` for SP-initiated flow, one-time-use/replay tracking.
+* NameID format interpreted per metadata agreement; account linking never based on unverified email-shaped values.
+* Attribute requirements agreed with the IdP and tested (`mail`, group, entitlement) — absence handled as designed behavior, not a crash.
+* SLO implemented where required, with SP session lifetimes as the real enforcement bound.
+* If APIs are involved, a deliberate bridge (dual-stack IdP or assertion grant) — never SAML assertions presented as API tokens.
+
+## Next[​](#next "Direct link to Next")
+
+* Continue to [provisioning with SCIM](/docs/identity-protocols/provisioning-scim.md) for the account lifecycle SAML SSO assumes but does not provide.
+* For the OIDC mechanisms SAML is compared against above, revisit [OpenID Connect](/docs/identity-protocols/openid-connect.md).
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [SAML v2.0 Core, Bindings, Profiles, and Metadata — OASIS Standard](https://www.oasis-open.org/standard/saml) (including approved errata)
+* [SAML Technical Overview 2.0 — OASIS](https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html)
+* [OWASP SAML Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html)
+* [Secure SAML Validation to Prevent XML Signature Wrapping Attacks](https://arxiv.org/abs/1401.7483)
+* [SAML assertion grant — RFC 7522](https://datatracker.ietf.org/doc/html/rfc7522)
+
+
+---
+
+# Verifiable credentials and wallet protocols
+
+A verifiable credential (VC) is a tamper-evident, signed statement — a driving licence attribute, a degree, an age-over-18 claim — issued once by an authoritative issuer, carried by its holder (usually in a wallet), and presented later to any verifier who trusts that issuer. The issuer need not be online, or even known to the verifier beforehand, at presentation time. That inversion of the federation sign-in shape is the entire point, and the source of both its privacy properties and its new failure modes.
+
+*Audience: architects evaluating wallet-based identity, selective disclosure, or offline verification. Assumes: token and signature concepts from [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md) and [cryptography in web systems](/docs/cryptography/overview.md); federation sign-in from [OpenID Connect](/docs/identity-protocols/openid-connect.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=identity-protocols/verifiable-credentials).
+
+## The triangle: issuer, holder, verifier[​](#the-triangle-issuer-holder-verifier "Direct link to The triangle: issuer, holder, verifier")
+
+The issuer signs once; the holder presents selectively; the verifier checks signature, binding, and status.
+
+Three roles replace the identity provider (IdP)/service provider (SP) pair of federation sign-in. The **issuer** signs claims about a subject and delivers the credential. The **holder** keeps it in software (a wallet app holding the holder key) and decides what to present. The **verifier** checks — signature by a trusted issuer, credential type and validity, proof that the presenter is the holder, freshness for this verification session, and status (not revoked or suspended) — then makes its own authorization decision. No account exists at the verifier by default, and no sign-in redirect reaches the issuer.
+
+Technically, a VC is a signed data structure: claims about a subject, an issuer signature over them, validity data, optional credential-type metadata, and a binding to the holder’s key (so a copied credential is useless without the holder’s private key). Holder and subject are usually the same person; the model permits them to differ (for example, a guardian’s wallet presenting a dependent’s credential) only where the credential type and verifier policy allow it — binding proves holder-key possession, while the claims name the subject. The W3C (World Wide Web Consortium) Verifiable Credentials Data Model 2.0 (Recommendation, May 2025) defines the vocabulary — `credentialSubject`, issuance/expiry fields, proof mechanisms including Data Integrity and JOSE (JSON Object Signing and Encryption)/COSE (CBOR Object Signing and Encryption) secured forms (JSON Web Signature (JWS) and COSE_Sign1 under the JOSE/COSE securing recommendation; CBOR is Concise Binary Object Representation). Private keys never leave the wallet; what travels is signed claims plus a presentation proof.
+
+## Credential formats are not interchangeable[​](#credential-formats-are-not-interchangeable "Direct link to Credential formats are not interchangeable")
+
+The model is format-agnostic, which means deployments must pick concretely:
+
+* **SD-JWT VC** — credentials in the `dc+sd-jwt` form built on Selective Disclosure for JWTs (SD-JWT, RFC 9901, November 2025): an issuer-signed JWT (JSON Web Token) in which selected claims are replaced by salted digests, plus a credential-type claim (`vct`) and optional holder-key binding (`cnf`). The SD-JWT VC formatting specification (`draft-ietf-oauth-sd-jwt-vc`) was in the RFC Editor queue as of December 2026 — still a draft to cite with its revision, not an RFC. Selective disclosure is built in: the holder reveals chosen claims as separate disclosures the verifier recomputes against the signed digests.
+* **ISO mobile documents (ISO/IEC 18013-5, “mdoc”)** — the CBOR (Concise Binary Object Representation)-based mobile driving licence family: issuer-signed mobile security objects over namespaced data elements, retrieved from the holder’s device with device-signed session proofs. Optional, not mandatory, for SD-JWT deployments — and mandatory in profiles that start from the licence ecosystem.
+* **W3C VC JSON-LD forms** — the data-model-native serialization secured with Data Integrity proofs or JOSE/COSE envelopes. Legible to linked-data tooling; not the form high-assurance wallet profiles standardize on.
+
+Picking a format is picking a verifier ecosystem: a verifier accepts the formats its trust and tooling support, and a wallet interoperates by implementing the overlap. Profiles exist to collapse this choice (next section).
+
+## Issuance and presentation protocols: OpenID4VCI and OpenID4VP[​](#issuance-and-presentation-protocols-openid4vci-and-openid4vp "Direct link to Issuance and presentation protocols: OpenID4VCI and OpenID4VP")
+
+The OpenID Foundation’s wallet protocols move credentials over OAuth 2.0 plumbing, with two Final Specifications in 2025:
+
+* **OpenID for Verifiable Credential Issuance 1.0 (OpenID4VCI, Final September 2025)** — the wallet, acting as an OAuth client, obtains credentials from a credential issuer (which may also be the authorization server). Flow: credential offer (link or quick-response (QR) code carrying the offer), wallet authorization (authorization code flow in the high-assurance profile), proof of possession of the holder key, credential endpoint request, credential delivered bound to that key. Issuer metadata advertises credential configurations, formats, and proof requirements.
+* **OpenID for Verifiable Presentations 1.0 (OpenID4VP, Final July 2025)** — the verifier requests a presentation: a query (DCQL, Digital Credentials Query Language) naming the credential types and claims it needs. The wallet selects matching credentials, derives a presentation disclosing only requested claims, binds it with a key-binding proof over the verifier’s nonce (and audience), and returns it — direct POST to the verifier, encrypted response in the profile, or the wallet-mediated Digital Credentials API path now standardized at W3C.
+* **Self-Issued OpenID Provider v2 (SIOPv2)** — the wallet acting as its own OpenID Provider (OP) with a self-issued ID token (see [OpenID Connect](/docs/identity-protocols/openid-connect.md#discovery-and-keys-the-ops-public-contract)) for pseudonymous authentication without an issuer account. Unlike OpenID4VP presentation (issuer-signed credentials shown to a verifier), SIOPv2 authenticates the wallet itself — no third-party issuer claim is involved. Still at Implementer’s Draft status relative to the two finals above; do not design greenfield systems on it without checking current status.
+
+The **High Assurance Interoperability Profile (HAIP) 1.0 (Final, December 2025)** narrows all of the above to one interoperable choice set: SD-JWT VC or mdoc credentials, ES256 signatures, authorization code flow with PKCE (Proof Key for Code Exchange), pushed authorization requests, and Demonstrating Proof of Possession (DPoP) at issuance, DCQL queries, signed presentation requests identifying verifiers by certificate hash, encrypted responses, and Token Status List for revocation. If an ecosystem (notably the European Union Digital Identity Wallet programme) mandates a profile, it will look like HAIP: the value is that wallets and verifiers stop negotiating every option point bilaterally. HAIP conformance is now testable — the OpenID Foundation completed OpenID4VP/OpenID4VCI conformance suites with HAIP self-certification in 2026 — which is the practical meaning of “the interoperable profile” for procurement.
+
+## Selective disclosure: powerful within limits[​](#selective-disclosure-powerful-within-limits "Direct link to Selective disclosure: powerful within limits")
+
+Selective disclosure lets a holder prove “over 18” without presenting name, address, and document number — where the issuer attests the derived predicate itself, or the disclosed birth-date claim lets the verifier derive it. The mechanics are digest-based (SD-JWT) or element-based (mdoc): undisclosed values are replaced by salted hashes or left in unrevealed issuer-signed elements, so the verifier learns exactly the disclosed claims and nothing else from the credential content.
+
+The limits are equally structural:
+
+* **Presented values are learned permanently.** Disclosure minimizes, but every verifier sees the claims shown and can log or correlate them.
+* **Correlation survives minimization.** Reusing one credential across verifiers links those presentations through the issuer signature, disclosed identifiers, credential-type metadata, and status-check patterns — unless credentials are issued in batches or singly for unlinkability (fresh credential instances per presentation), at issuance cost. Salted digests stop *guessing* undisclosed values; they do not make presentations unlinkable by themselves.
+* **Holder binding fights sharing, deliberately.** The `cnf` holder key plus a presentation-time key-binding JWT (fresh nonce, audience = verifier) makes a copied credential non-presentable. The cost: key loss means credential loss until reissuance, and wallet custody becomes a consumer-security problem of the first order.
+
+## Status and revocation without calling the issuer[​](#status-and-revocation-without-calling-the-issuer "Direct link to Status and revocation without calling the issuer")
+
+A signed credential that cannot be revoked is a permanent liability; one whose every check phones home destroys the privacy model. The working compromise is a **status list**: the issuer publishes a signed bitstring (Token Status List, Internet Engineering Task Force (IETF) draft in the RFC Editor queue as of December 2026; HAIP pins an earlier draft revision, so implementers must match the profile’s pinned revision, not the newest draft) sufficiently large that individual credentials occupy bit positions. Revocation or suspension is effected by setting the credential’s bit and publishing a newly signed list; the credential’s status reference carries its list location and index, and the verifier downloads the whole list (within its freshness validity) and checks that index locally. Fetching the list avoids per-credential phone-home; each credential gets a unique, unpredictable status index so the list lookup itself does not become a correlation handle for the verifier; the list host can still observe fetch timing and volume, which is why fetches are whole-list and cacheable rather than per-presentation queries. Verifiers that skip status checks accept revoked credentials knowingly — policy, not cryptography, decides whether that is tolerable.
+
+## Trust anchoring: a valid signature is not a trusted issuer[​](#trust-anchoring-a-valid-signature-is-not-a-trusted-issuer "Direct link to Trust anchoring: a valid signature is not a trusted issuer")
+
+Establishing that trust is setup the verifier must do in advance; presentation-time non-contact with the issuer does not waive it. Presentation verification answers “did issuer key K sign this?” — deployment must also answer “should K be trusted for this claim type, here?” Mechanisms in use: X.509 chains in credential and request certificates (HAIP’s verifier identification and wallet attestation use certificate hashes), trusted lists published by governance frameworks, and decentralized identifiers (DIDs, W3C) whose resolution and governance vary by DID method. Treat DID resolution as a key-discovery mechanism with method-specific trust, never as trust itself: resolving an identifier tells you which key it claims now, not whether that identity was entitled to issue licences. Governance — who may issue what, under which certification — is the layer cryptography cannot supply, and skipping it produces perfectly signed nonsense accepted by perfectly correct verifiers.
+
+## Passkeys authenticate; they do not federate[​](#passkeys-authenticate-they-do-not-federate "Direct link to Passkeys authenticate; they do not federate")
+
+WebAuthn (the Web Authentication API; W3C Recommendation, Level 3, August 2026) is the other credential technology readers meet alongside VCs, and the boundary is worth stating exactly. A WebAuthn credential is created for one relying party identifier (RP ID — the registrable domain scope the browser enforces); authentication produces an assertion *for that RP*, with origin binding enforced by the browser and authenticator. That makes passkeys a superb phishing-resistant way to authenticate *to* an IdP or application — after which OIDC/SAML federation asserts the outcome elsewhere, exactly as with a password or smart card.
+
+A passkey is not a verifiable credential: it carries no third-party-issued claims (it is not “the government says Alice is over 18”), it cannot be selectively disclosed to arbitrary verifiers, and its RP-ID scoping forbids transplanting assertions across parties. Level 3’s additions (conditional mediation/autofill, backup-eligibility and backup-state flags distinguishing synced passkeys from device-bound credentials, related-origin requests across a party’s own domains, credential signals) improve the authentication ceremony at scale; they do not change the federation boundary. Design rule: passkeys *inside* the IdP login; VCs *across* organizational boundaries without live issuer involvement; OIDC/SAML when a live IdP relationship already exists.
+
+## Choosing wallet presentation over federation sign-in[​](#choosing-wallet-presentation-over-federation-sign-in "Direct link to Choosing wallet presentation over federation sign-in")
+
+Reach for VCs when at least two hold: verification must work without contacting the issuer (offline, cross-ecosystem, or at presentation scale); the holder must disclose fewer claims than an account profile contains; multiple independent issuers’ attributes must combine (licence + degree + employer) without accounts at each; or a governance framework (a national or sectoral wallet programme) already mandates the formats and trust lists. Reach for OIDC/SAML when a live IdP relationship exists, sessions and account recovery matter, attributes must stay current, and “the issuer is online anyway” — which is most first-party sign-in. Hybrid designs are normal: OIDC for the app session, VC presentation for the one regulated attribute.
+
+## Failure modes[​](#failure-modes "Direct link to Failure modes")
+
+* **Signature-only verification** — accepting any well-signed credential without type, trust-anchor, holder-binding, freshness, and status checks. Counter: the full verifier checklist, with trust anchoring as policy.
+* **Over-requesting claims** — verifiers demanding full identity documents to check one attribute. Counter: DCQL queries scoped to the actual decision; data-minimization is the verifier’s design duty, not the holder’s refusal burden.
+* **Correlation by reuse** — one long-lived credential presented everywhere. Counter: batch/single-presentation issuance where unlinkability is a requirement, pairwise subject identifiers, unique status indices.
+* **Wallet custody collapse** — lost device, lost key, unrecoverable credentials (and the phished reissuance path that replaces them). Counter: recovery designed as reissuance by issuers, with the same identity proofing as original issuance.
+* **Draft-revision drift** — implementing the newest SD-JWT VC/status-list drafts while the mandated profile pins older revisions. Counter: implement the profile’s pinned revisions; verify against conformance suites.
+* **Confusing passkeys with presentation** — expecting WebAuthn assertions to satisfy third-party verifiers. Counter: the boundary above; passkey ceremonies terminate at their RP.
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* Credential format and profile pinned (HAIP or ecosystem equivalent) with revisions recorded; conformance suites run for wallet, issuer, and verifier roles.
+* Issuer trust anchoring decided per claim type (chains, trusted lists, governance) — signature validity never accepted as trust.
+* Verifier checks complete: signature, type/`vct`, validity window, holder key binding with fresh nonce and audience, status list current within its freshness bound.
+* Queries minimized to the decision at hand; disclosed claims logged under the same retention rules as any personal data.
+* Wallet key custody, backup, and reissuance paths designed and proofed like account recovery.
+* Status-list fetching authenticated, cached within validity windows, and privacy-reviewed (fetches must not become per-presentation phone-home).
+* Passkeys used for RP authentication inside IdPs/apps; VCs reserved for cross-party, issuer-offline presentation.
+
+## Next[​](#next "Direct link to Next")
+
+* Return to [identity delegation and federation overview](/docs/identity-protocols/overview.md) for the four-jobs map this model completes.
+* For the live-IdP alternative presentation agents often combine with wallets, revisit [OpenID Connect](/docs/identity-protocols/openid-connect.md).
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [W3C Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model-2.0/) · [Securing VCs using JOSE and COSE](https://www.w3.org/TR/vc-jose-cose/)
+* [Selective Disclosure for JWTs — RFC 9901](https://datatracker.ietf.org/doc/html/rfc9901) · [SD-JWT VC — draft-ietf-oauth-sd-jwt-vc](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/)
+* [OpenID4VCI 1.0 (Final)](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0-final.html) · [OpenID4VP 1.0 (Final)](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) · [HAIP 1.0 (Final)](https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0-final.html)
+* [WebAuthn Level 3 — W3C Recommendation](https://www.w3.org/TR/webauthn-3/)
+* [ISO/IEC 18013-5 — mobile driving licence and mdoc](https://www.iso.org/standard/69084.html)
 
 
 ---

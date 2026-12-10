@@ -1,6 +1,6 @@
 # The Knowledge Atlas
 
-> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, cryptography and PKI, and networking/traffic management.
+> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, and networking/traffic management.
 
 
 ## docs
@@ -32,6 +32,21 @@ Understand cryptographic primitives and algorithm selection, certificates, publi
 - [Post-quantum certificates and migration](/docs/cryptography/certificates-and-pki/post-quantum.md): Distinguish ML-DSA from ML-KEM, assess end-to-end certificate compatibility, and plan a measured post-quantum PKI migration.
 - [Certificate validation and deployment](/docs/cryptography/certificates-and-pki/validation-and-deployment.md): Validate trust paths and service identity, deploy complete chains, understand revocation limits, and diagnose common TLS certificate failures.
 - [Cryptography in web systems](/docs/cryptography/overview.md): Build a mental model of encryption, hashes, MACs, signatures, key derivation, random values, and the security properties they provide.
+
+### identity-protocols
+
+Understand OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, negotiated access, and verifiable credentials — and how their trust models differ.
+
+- [Identity and federation protocols](/docs/identity-protocols.md): Understand OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, negotiated access, and verifiable credentials — and how their trust models differ.
+- [Delegated and decoupled authorization flows](/docs/identity-protocols/delegated-flows.md): Choose among device, backchannel, token-exchange, and step-up patterns when the user, client, and resource are not in one browser redirect chain.
+- [Negotiated access: GNAP, UMA, and authorization APIs](/docs/identity-protocols/negotiated-authorization.md): Compare GNAP negotiation, UMA user-managed party-to-party access, and the AuthZEN decision API with fixed OAuth grants.
+- [The OAuth 2.0 authorization framework](/docs/identity-protocols/oauth-2.md): Understand OAuth roles, grant types, scopes, client types, and tokens — and where the OAuth 2.1 consolidation fits.
+- [Hardening OAuth 2.0 deployments](/docs/identity-protocols/oauth-hardening.md): Apply discovery, pushed and rich authorization requests, sender-constrained tokens, and the FAPI 2.0 profile to secure OAuth 2.0 deployments.
+- [OpenID Connect: identity on top of OAuth 2.0](/docs/identity-protocols/openid-connect.md): Validate ID tokens correctly, use UserInfo and discovery without confusing identity tokens with access tokens, and handle sessions, assurance, and logout.
+- [Identity delegation and federation in web systems](/docs/identity-protocols/overview.md): Map the four jobs — authentication, delegated API access, provisioning, and credential presentation — to OAuth 2.0, OpenID Connect, SAML 2.0, SCIM, and related protocols.
+- [Provisioning identities with SCIM](/docs/identity-protocols/provisioning-scim.md): Keep application accounts, groups, and attributes converged with a directory using SCIM, and design deprovisioning that actually removes access.
+- [SAML 2.0: assertions, bindings, and federation](/docs/identity-protocols/saml-2.md): Trace Web Browser SSO through assertions, bindings, and metadata, validate responses safely, and relate SAML to OpenID Connect without false equivalences.
+- [Verifiable credentials and wallet protocols](/docs/identity-protocols/verifiable-credentials.md): Understand issuer–holder–verifier models, selective disclosure, OpenID4VCI and OpenID4VP, and how wallet presentation differs from federation sign-in.
 
 ### networking
 
