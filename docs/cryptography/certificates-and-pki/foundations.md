@@ -27,17 +27,17 @@ A self-signed certificate is signed with its own subject private key. That signa
 
 A typical X.509 v3 certificate contains:
 
-| Field                       | Meaning                                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------- |
-| **Version**                 | Certificate structure version, normally v3 when extensions are used                               |
-| **Serial number**           | Identifier assigned by the issuing CA                                                             |
-| **Issuer**                  | Name of the issuing CA                                                                            |
-| **Subject**                 | Name attributes associated with the subject; it is not the general-purpose service-hostname field |
-| **Validity**                | `notBefore` and `notAfter` interval                                                               |
-| **Subject Public Key Info** | The subject's public key, algorithm identifier, and parameters                                    |
-| **Extensions**              | Constraints and metadata such as SAN, Key Usage, and Extended Key Usage                           |
-| **Signature algorithm**     | Algorithm the issuer used to sign the certificate                                                 |
-| **Signature value**         | The issuer's signature over the DER (Distinguished Encoding Rules)-encoded certificate content    |
+| Field                       | Meaning                                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Version**                 | Certificate structure version, normally v3 when extensions are used                                                                                                                                           |
+| **Serial number**           | Identifier assigned by the issuing CA                                                                                                                                                                         |
+| **Issuer**                  | Name of the issuing CA                                                                                                                                                                                        |
+| **Subject**                 | Name attributes associated with the subject; it is not the general-purpose service-hostname field                                                                                                             |
+| **Validity**                | `notBefore` and `notAfter` interval                                                                                                                                                                           |
+| **Subject Public Key Info** | The subject's public key, algorithm identifier, and parameters                                                                                                                                                |
+| **Extensions**              | Constraints and metadata such as SAN, Key Usage, and Extended Key Usage                                                                                                                                       |
+| **Signature algorithm**     | Algorithm the issuer used to sign the certificate                                                                                                                                                             |
+| **Signature value**         | The issuer's signature over the DER (Distinguished Encoding Rules) encoding of the certificate's **TBSCertificate** portion — every field above except the signature algorithm and signature value themselves |
 
 The certificate contains a public key, not the corresponding private key. It can normally be distributed publicly, although its identity fields may still reveal information useful for inventory or privacy analysis.
 
