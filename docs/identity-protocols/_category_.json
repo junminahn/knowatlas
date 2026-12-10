@@ -1,0 +1,12 @@
+{
+  "label": "Identity & Federation Protocols",
+  "position": 4,
+  "collapsible": true,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "Identity and federation protocols",
+    "description": "Understand OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, negotiated access, and verifiable credentials — and how their trust models differ.",
+    "slug": "/identity-protocols"
+  }
+}

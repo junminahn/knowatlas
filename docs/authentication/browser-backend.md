@@ -11,7 +11,7 @@ import { TokenVaultDiagram } from '@site/src/components/diagrams/auth';
 
 A browser application does not need to become an identity provider. It needs a safe way to ask **who the user is**, keep that answer for a bounded amount of time, and prove it to an API on later requests.
 
-_Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth terms are defined as they appear below, and [authentication flow patterns](./flow-patterns.md) goes deeper._
+_Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth messages are defined as they appear below, the protocol mechanics live in [identity and federation protocols](../identity-protocols/overview.md), and [authentication flow patterns](./flow-patterns.md) goes deeper on custody._
 
 Test yourself: [take a quiz on this guide](/quiz?guide=authentication/browser-backend).
 
@@ -157,4 +157,4 @@ The [logout model in authentication flow patterns](./flow-patterns.md#logout-is-
 
 ## Next: compare the flows
 
-Continue to [authentication flow patterns](./flow-patterns.md) for sequence diagrams, credential ownership, browser storage choices, and authorization checkpoints across the common architectures.
+Continue to [authentication flow patterns](./flow-patterns.md) for sequence diagrams, credential ownership, browser storage choices, and authorization checkpoints across the common architectures. For the wire protocols underneath these patterns — OAuth grants, ID-token validation, SAML, and beyond — start with [identity delegation and federation in web systems](../identity-protocols/overview.md).

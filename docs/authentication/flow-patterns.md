@@ -291,6 +291,7 @@ Whichever pattern you choose, document the owner, storage, audience, expiry, rot
 
 - Continue in [Cryptography in web systems](../cryptography/overview.md) for the credential and token cryptography these flows rely on.
 - Revisit [Browser ↔ backend authentication](./browser-backend.md) for the two-design comparison this page expands.
+- For the protocol mechanics behind these patterns (OAuth grants, ID-token validation, sender constraint at the AS), see [identity delegation and federation in web systems](../identity-protocols/overview.md).
 
 ## Standards and further reading
 
