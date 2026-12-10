@@ -11,6 +11,8 @@ import { SignatureRolesDiagram, TrustChainDiagram } from '@site/src/components/d
 
 An X.509 certificate is a signed data structure that binds a **public key** to a subject and a set of constraints. A public key infrastructure (PKI) is the broader system that issues, distributes, validates, renews, and revokes those certificates.
 
+_Audience: engineers who deploy or validate certificates. Assumes: basic public-key signatures — see [Cryptography in web systems](../overview.md#digital-signatures); certificate structure is built from first principles._
+
 The infrastructure includes more than cryptography: certificate authorities, registration and approval processes, policies, trust stores, revocation services, key custody, auditing, and operational ownership all affect the result.
 
 ## Start with the actors
@@ -156,6 +158,11 @@ Certificate-based authentication and application authorization remain separate d
 - [Operate certificates through their lifecycle](./lifecycle.md)
 - [Evaluate post-quantum certificates](./post-quantum.md)
 - [Design browser-based enrollment](./browser-enrollment.md)
+
+## Next
+
+- Continue to [Create certificate requests with OpenSSL](./certificate-requests.md) to build the CSR structure described above.
+- Then see [certificate validation and deployment](./validation-and-deployment.md) for how relying parties check the issued certificate.
 
 ## Standards and further reading
 

@@ -11,6 +11,8 @@ import { GatewayPipelineDiagram } from '@site/src/components/diagrams/networking
 
 An **API gateway** is an architectural and product category for routing API traffic and applying shared policy. It often combines a reverse proxy, load balancing, credential checks, resource controls, and administration APIs, but implementations differ. The category does not guarantee any particular security property.
 
+_Audience: engineers placing API policy at an edge boundary. Assumes: HTTP APIs and token/session authentication basics from [Browser ↔ backend authentication](../authentication/browser-backend.md); gateway-versus-service ownership is developed here._
+
 The term needs two distinctions:
 
 - RFC 9110 uses **gateway** for an HTTP intermediary that presents itself as an origin server while forwarding requests to other servers. An API gateway commonly builds on that role but adds application-facing routing and policy.
@@ -185,6 +187,10 @@ A gateway adds latency and failure modes, privileged credentials, configuration 
 - Decide fail-open versus fail-closed behavior per policy and rehearse dependency and management-plane outages.
 - Reconcile gateway, ingress, mesh, and service retry, timeout, routing, and observability policies.
 - Test removal or bypass of the gateway as a failure exercise; mandatory controls should not silently disappear.
+
+## Next
+
+- Continue to [Kubernetes ingress and Gateway API](./kubernetes-ingress.md) for the cluster-entry specialization of gateway routing.
 
 ## Standards and further reading
 

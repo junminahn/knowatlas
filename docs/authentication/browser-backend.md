@@ -11,13 +11,15 @@ import { TokenVaultDiagram } from '@site/src/components/diagrams/auth';
 
 A browser application does not need to become an identity provider. It needs a safe way to ask **who the user is**, keep that answer for a bounded amount of time, and prove it to an API on later requests.
 
+_Audience: developers designing browser-to-backend sign-in. Assumes: basic HTTP cookies and bearer tokens; OIDC/OAuth terms are defined as they appear below, and [authentication flow patterns](./flow-patterns.md) goes deeper._
+
 That usually involves three actors with different jobs:
 
 | Actor                       | Responsibility                                                                                               |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **Browser**                 | Starts sign-in, shows signed-in state, and holds only the credentials its chosen architecture requires.      |
 | **Backend**                 | Owns client secrets, validates protocol messages and credentials, applies authorization, and revokes access. |
-| **Identity provider (IdP)** | Authenticates the user and issues standards-based OIDC/OAuth responses.                                      |
+| **Identity provider (IdP)** | Authenticates the user and issues standards-based OpenID Connect (OIDC)/OAuth responses.                     |
 
 The important design decision is not simply “JWT or sessions?” It is **where each credential lives and which requests rely on it**.
 
@@ -30,6 +32,12 @@ With OpenID Connect (OIDC), the application delegates sign-in to an identity pro
 3. The IdP authenticates the user and returns an authorization code to a pre-registered backend callback.
 4. The backend validates the response and exchanges the code with the IdP.
 5. The backend creates the application session and establishes whatever credential the browser will use next.
+
+Three values in step 2 do specific jobs, and the backend must validate all of them on return:
+
+- **`state`** — a random value the backend binds to the browser's sign-in transaction and checks on the callback. It prevents an attacker from injecting a sign-in response started in a different browser session (login CSRF).
+- **`nonce`** — a random value sent in the authorization request and echoed inside the ID token. Checking it binds that ID token to this request, so an ID token captured from another flow cannot be replayed here.
+- **PKCE** (Proof Key for Code Exchange) — the browser/backend creates a temporary `code_verifier`, sends only its hash as `code_challenge`, and presents the verifier when exchanging the code. An intercepted authorization code is useless without the verifier, which never travels through the browser redirect.
 
 The provider's authorization code is **not** the application's session. The provider's access token, an application access token, and an opaque session identifier also have different purposes and lifetimes.
 
@@ -122,6 +130,17 @@ Use these questions rather than a universal winner:
 - **What must logout revoke?** Define behavior for the local session, upstream IdP session, provider tokens, and already-issued access tokens separately.
 
 For the traffic-side implications of multiple replicas, see [load balancing and traffic distribution](../networking/load-balancing.md). Session affinity can influence which replica receives a request, but it does not replicate session or replay state.
+
+## Define logout as separate operations
+
+“Log out” is not one action, and ending the local session does none of the others automatically:
+
+1. **Browser state** — clear in-memory tokens, cached identity, and any JavaScript-visible handles.
+2. **Backend session or vault** — delete or revoke the server-side session, rotate or clear its cookie, and end the vault session so no further upstream refresh happens.
+3. **Provider grant** — where the provider supports it, revoke the upstream refresh/access grant at the IdP. This is distinct from ending the IdP browser session, which is an optional redirect (RP-initiated logout) that only affects the browser's IdP session.
+4. **Already-issued local access tokens** — a stateless token remains acceptable until it expires unless resource servers check a denylist, a session version, or token introspection. Receiving a provider backchannel-logout notification can revoke backend sessions, but it cannot retroactively withdraw a stateless token a client already holds.
+
+The [logout model in authentication flow patterns](./flow-patterns.md#logout-is-more-than-clearing-browser-state) tabulates these layers and the failure cases to test (in-flight requests, multiple tabs, unavailable providers).
 
 ## Security invariants for either design
 

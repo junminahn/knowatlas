@@ -11,6 +11,8 @@ import { ServiceMeshPlacementDiagram } from '@site/src/components/diagrams/netwo
 
 A **service mesh** is service-networking infrastructure that mediates communication and centrally manages concerns such as discovery, routing, workload identity, security policy, resilience, and telemetry. It moves some functions out of individual application libraries into a data plane controlled as a fleet.
 
+_Audience: engineers evaluating workload-to-workload infrastructure. Assumes: a reverse-proxy/load-balancer entry path exists; proxy placement and failure domains are developed here._
+
 A mesh primarily handles **east-west traffic** between services. Its ingress and egress gateways may also handle north-south traffic, but those gateways do not make every external request part of an internal service-to-service policy domain.
 
 A mesh is not just a sidecar container, and installing one does not automatically create zero trust. Security depends on the actual enforcement points, credential custody, policy defaults, application authorization, administrative access, and whether any traffic can bypass mediation.
@@ -192,6 +194,10 @@ If the only requirement is external HTTP routing and TLS, an ingress or gateway 
 - Budget proxy capacity, control-plane capacity, telemetry storage, upgrade effort, and on-call expertise.
 - Verify that network controls prevent security-sensitive bypass rather than assuming complete capture.
 - Reassess periodically whether the mesh's measured benefits justify its operational cost.
+
+## Next
+
+- Continue to [CDNs, WAFs, and edge delivery](./cdn-and-waf.md) for the north-south edge layers a mesh does not replace.
 
 ## Primary sources and further reading
 

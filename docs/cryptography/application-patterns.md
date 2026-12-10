@@ -11,6 +11,8 @@ import { EnvelopeEncryptionDiagram, KeyRotationTimelineDiagram } from '@site/src
 
 Most applications should compose established protocols and high-level library operations, not design new cryptography. This guide maps common application needs to practical patterns and the operational decisions that make them safe.
 
+_Audience: engineers applying cryptography in running systems. Assumes: the mechanism catalogue in [Choosing cryptographic algorithms](./algorithms.md); this guide composes those mechanisms into patterns._
+
 | Application need                                                 | Starting pattern                                                             |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Browser ↔ server or service ↔ service transport                  | TLS with correct certificate validation                                      |
@@ -226,6 +228,11 @@ ML-KEM key establishment and ML-DSA certificate authentication are separate migr
 - Measure password-hash and KMS costs under normal and abusive traffic.
 - Keep plaintext and secret-bearing inputs out of telemetry and support artifacts.
 - Exercise lost-key, leaked-key, unavailable-KMS, corrupted-ciphertext, and partial-migration scenarios.
+
+## Next
+
+- Continue to [X.509 certificates and PKI](./certificates-and-pki/foundations.md) for the certificate half of application cryptography.
+- Revisit [Choosing cryptographic algorithms](./algorithms.md) when a pattern leaves a mechanism choice open.
 
 ## Standards and further reading
 

@@ -9,6 +9,8 @@ description: Generate and inspect PKCS #10 CSRs with new or existing keys, expli
 
 OpenSSL can generate keys and PKCS #10 certificate signing requests (CSRs), inspect their contents, and verify their self-signatures. The commands below use OpenSSL 3 syntax, link to the OpenSSL 3.5 reference documentation, and use example names in the reserved `.example` domain. Check the documentation for the exact version and providers installed locally.
 
+_Audience: operators issuing certificates with OpenSSL. Assumes: a working OpenSSL installation and the CSR structure from [understand the certificate request](./foundations.md#understand-the-certificate-request); every command states its purpose and expected output._
+
 A successful CSR is only an enrollment input. The CA decides whether to issue, which extensions to include, its own signature algorithm, and the certificate's validity and chain.
 
 ## Define the request before running commands
@@ -217,6 +219,11 @@ Not everything in these lists is suitable for a CSR. Digest and symmetric-cipher
 - Uploading the private key to the CA or including it in ordinary CSR submissions.
 - Losing the only key after the CA issues the certificate.
 - Using a self-signed test certificate as a production substitute without an explicit trust design.
+
+## Next
+
+- Continue to [certificate validation and deployment](./validation-and-deployment.md) for checking the issued certificate at a relying party.
+- Revisit [understand the certificate request](./foundations.md#understand-the-certificate-request) if a field or signature role is unclear.
 
 ## References
 

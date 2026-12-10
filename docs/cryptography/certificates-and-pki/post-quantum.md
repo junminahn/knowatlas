@@ -11,6 +11,8 @@ import { PostQuantumPlanesDiagram } from '@site/src/components/diagrams/pki';
 
 Post-quantum cryptography (PQC) addresses cryptographic systems believed to resist relevant attacks by sufficiently capable quantum computers as well as classical computers. Migrating a PKI is not a matter of generating a different CSR: key generation, certificate profiles, CA issuance, TLS behavior, relying-party validation, and trust infrastructure must all interoperate.
 
+_Audience: engineers planning cryptographic migration. Assumes: the signature and key-establishment choices in [Choosing cryptographic algorithms](../algorithms.md); migration sequencing is developed here._
+
 :::note Ecosystem status
 Protocol support and browser/CA policy are evolving. This guide was last reviewed in **December 2026** and deliberately avoids a browser-version support matrix. Verify current primary documentation for every target client and CA before deployment.
 :::
@@ -152,6 +154,11 @@ Some ecosystems are exploring alternative certificate representations, including
 - Size, performance, and constrained-client behavior have been measured.
 - Classical alternatives and downgrade behavior are explicit and tested.
 - Deployment guidance cites current protocol standards and vendor/root-program documentation.
+
+## Next
+
+- Continue to [browser-based key generation and enrollment](./browser-enrollment.md) for a client-side enrollment pattern that must survive algorithm transitions.
+- Revisit [certificate lifecycle and PKI operations](./lifecycle.md) for the renewal and revocation machinery migration depends on.
 
 ## Standards and current primary sources
 

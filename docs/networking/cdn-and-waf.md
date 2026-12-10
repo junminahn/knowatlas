@@ -11,6 +11,8 @@ import { CdnTiersDiagram } from '@site/src/components/diagrams/networking';
 
 A **content delivery network (CDN)** distributes delivery through caches and network paths near users. It commonly acts as a reverse proxy for the public origin, but caching, proxying, security inspection, and request routing are separate capabilities. Enable only those whose behavior and failure modes the application can support.
 
+_Audience: engineers designing edge delivery and inspection. Assumes: basic HTTP caching concepts; cache tiers, WAF placement, and origin protection are developed here._
+
 ## Map the delivery path
 
 <CdnTiersDiagram />
@@ -135,6 +137,10 @@ CDN and WAF logs can contain IP addresses, device data, URLs, query strings, coo
 - Tune WAF virtual patches with an owner, expiry/review point, origin fix, and false-positive rollback plan.
 - Block unauthorized direct-origin paths and validate TLS between edge and origin.
 - Protect edge telemetry and test cache/WAF behavior during origin overload and partial outages.
+
+## Next
+
+- Continue to [NAT, firewalls, VPNs, and related boundaries](./nat-firewalls-and-vpns.md) for the network-layer controls beneath edge delivery.
 
 ## Standards and further reading
 

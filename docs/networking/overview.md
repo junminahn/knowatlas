@@ -11,6 +11,8 @@ import { RequestPathOverviewDiagram } from '@site/src/components/diagrams/networ
 
 Traffic-management names describe a mixture of **roles**, **deployment locations**, and **capabilities**. A reverse proxy is an HTTP role; load balancing is something that role can do; an application delivery controller is a broader product or system category. One component can therefore be a reverse proxy, load balancer, TLS endpoint, cache, and web application firewall at the same time.
 
+_Audience: engineers designing request paths through intermediaries. Assumes: basic HTTP client/server concepts; role vocabulary is defined here before the detailed guides use it._
+
 Start with the request path rather than a product label. Identify who selected an intermediary, which connections it terminates, what it can read or change, and which policy it enforces. Then draw the remaining hops to the program that can give an authoritative response.
 
 ## Compare the roles
@@ -115,6 +117,10 @@ The workload-to-proxy and proxy-to-workload connections depend on the mesh archi
 Layers compose, but their security properties do not automatically add. Two TLS hops still expose plaintext at the intermediary between them; two authorization layers can use different identities; two caches can apply different keys. Evaluate the complete path under normal operation, partial failure, and an actively malicious client.
 
 For scenario-based tradeoffs and operational ownership across these layers, continue to [choosing and operating a traffic architecture](./architecture-selection.md).
+
+## Next
+
+- Continue to [Forward proxies and outbound access](./forward-proxies.md) for the client-selected path, then [reverse proxies](./reverse-proxies.md) for the origin-side role.
 
 ## Standards and further reading
 

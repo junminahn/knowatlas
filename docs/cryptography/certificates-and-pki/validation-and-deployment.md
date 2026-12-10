@@ -11,6 +11,8 @@ import { ValidationGatesDiagram } from '@site/src/components/diagrams/pki';
 
 A certificate is useful only when a relying party can validate it for the **intended purpose and identity**. Installing a certificate without checking that path can produce intermittent failures across browsers, runtimes, proxies, and service clients.
 
+_Audience: engineers deploying certificates and debugging validation failures. Assumes: the trust-chain model in [foundations](./foundations.md); failure modes are mapped to the checks that catch them._
+
 This guide focuses on TLS because it is common in web systems. Other certificate uses—document signing, email, code signing, or device identity—have different profiles and validation rules.
 
 ## Separate path building, validation, identity, and key possession
@@ -183,6 +185,11 @@ Do not use “the browser accepts it” as the complete acceptance test. Backend
 - Reload certificates atomically across replicas and retain a tested rollback path.
 - Monitor the certificate that clients actually receive, not only a file on disk.
 - Keep revocation, replacement, and trust-anchor removal procedures operational.
+
+## Next
+
+- Continue to [certificate lifecycle and PKI operations](./lifecycle.md) for renewal, rekeying, and revocation after deployment.
+- Use [map common failures to checks](#map-common-failures-to-checks) above as the debugging entry point.
 
 ## References
 
