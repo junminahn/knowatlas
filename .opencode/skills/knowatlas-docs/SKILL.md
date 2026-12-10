@@ -157,4 +157,5 @@ anchor links are part of the contract.
   output to the `cf-pages` branch for any static host. If the shell has no
   `SSH_AUTH_SOCK`, a runtime ssh-agent socket is usually available as
   `/tmp/ssh-*/agent.*` — verify with `ssh-add -l` before pushing.
+- Agent-readable exports are generated at build: `llms.txt` index, `llms-full.txt`, and per-page `.md` files beside each page's HTML, via `@signalwire/docusaurus-plugin-llms-txt` (`depth: 2` sections by topic). Generated Markdown preserves diagram captions but not SVG structure; verify a generated file after plugin/config changes.
 - Never commit build output (`build/`), `.docusaurus/`, or temporary QA pages.

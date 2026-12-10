@@ -42,6 +42,8 @@ Set `DOCS_URL` to the public site origin and, when hosted below a subpath, set `
 
 Content lives in `docs/`; the landing page is `src/pages/index.tsx`.
 
+The build also publishes agent-readable exports at the site root — `llms.txt` (index), `llms-full.txt` (all guides in one file), and a per-page `.md` file beside each page's HTML — generated from rendered HTML by `@signalwire/docusaurus-plugin-llms-txt` (see `plugins` in `docusaurus.config.ts`).
+
 ## Add a topic
 
 Each top-level folder under `docs/` is a topic with its own `_category_.json` metadata and generated landing page. The sidebar and `/docs` topic index are generated automatically. Nested collections such as `docs/cryptography/certificates-and-pki/` use the same metadata pattern and are also discovered automatically.

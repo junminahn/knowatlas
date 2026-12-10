@@ -1,5 +1,6 @@
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import type { PluginOptions } from '@signalwire/docusaurus-plugin-llms-txt';
 
 const config: Config = {
   title: 'The Knowledge Atlas',
@@ -37,6 +38,24 @@ const config: Config = {
           },
         ],
       },
+    ],
+    // Agent-readable exports: llms.txt index + per-page Markdown + llms-full.txt,
+    // generated from rendered HTML at postBuild into the static build output.
+    [
+      '@signalwire/docusaurus-plugin-llms-txt',
+      {
+        siteTitle: 'The Knowledge Atlas',
+        siteDescription:
+          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, cryptography and PKI, and networking/traffic management.',
+        depth: 2,
+        content: {
+          enableMarkdownFiles: true,
+          enableLlmsFullTxt: true,
+          includeDocs: true,
+          includeBlog: false,
+          includePages: false,
+        },
+      } satisfies PluginOptions,
     ],
   ],
 
