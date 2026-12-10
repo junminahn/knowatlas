@@ -27,7 +27,7 @@ Older response types — implicit (`id_token`, `id_token token`) and hybrid (`co
 
 Try it in your browser
 
-The [browser login tool](/tools/browser-login) runs this exact public-client flow — discovery, PKCE redirect sign-in, direct token exchange, and the validation below — against an authorization server you configure, entirely from the browser tab.
+The [browser login tool](/docs/tools/browser-login.md) runs this exact public-client flow — discovery, PKCE redirect sign-in, direct token exchange, and the validation below — against an authorization server you configure, entirely from the browser tab.
 
 ## Validate the ID token; do not just decode it[​](#validate-the-id-token-do-not-just-decode-it "Direct link to Validate the ID token; do not just decode it")
 

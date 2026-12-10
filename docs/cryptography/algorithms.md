@@ -229,6 +229,8 @@ Leave this off to generate a non-extractable private key and show only the publi
 
 Generate keyClear output
 
+The same generator is also available as a standalone [key generator tool](/docs/tools/key-generator.md) from the Tools menu, for use outside this guide’s flow.
+
 ### What is feasible with browser JavaScript?[​](#what-is-feasible-with-browser-javascript "Direct link to What is feasible with browser JavaScript?")
 
 | Category                                       | Feasibility on a static Docusaurus site                                                                                                                                                                                                                                                                                                                                                               |

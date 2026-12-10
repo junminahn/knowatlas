@@ -230,7 +230,7 @@ Browser / SPA              Authorization server             Resource API
    |<--------------------------- protected response --------------|
 ```
 
-There may be no application backend in the sign-in path. The API is still a backend trust boundary and must validate every token and permission itself. You can run this exact public-client pattern in a browser tab with the [browser login tool](/tools/browser-login), against an authorization server configured for SPA clients.
+There may be no application backend in the sign-in path. The API is still a backend trust boundary and must validate every token and permission itself. You can run this exact public-client pattern in a browser tab with the [browser login tool](/docs/tools/browser-login.md), against an authorization server configured for SPA clients.
 
 A SPA cannot safely contain a reusable client secret: shipped JavaScript and browser developer tools are public to the user. A client ID and registered redirect URIs identify and constrain the client, while PKCE protects the authorization-code transaction; none of these authenticates a public client or proves its identity. A browser SPA cannot perform strong reusable-secret client authentication, so the authorization server must apply an explicit public-client policy.
 

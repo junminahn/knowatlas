@@ -64,6 +64,15 @@ Understand how forward and reverse proxies, load balancers, API gateways, ingres
 - [Reverse proxies](/docs/networking/reverse-proxies.md): Understand origin-side routing, TLS termination, trusted forwarding headers, protocol translation, streaming limits, caching, and origin-bypass risks.
 - [Service mesh architecture](/docs/networking/service-mesh.md): Evaluate service mesh data planes, control planes, proxy placement, workload identity, resilience, telemetry, egress, migration, and operational tradeoffs.
 
+### tools
+
+Interactive companions to the guides — browser-only sign-in, an encryption key generator, and quizzes — each running locally in your browser and also embedded where the guides teach the underlying concepts.
+
+- [Tools](/docs/tools.md): Interactive companions to the guides — browser-only sign-in, an encryption key generator, and quizzes — each running locally in your browser and also embedded where the guides teach the underlying concepts.
+- [Browser login tool](/docs/tools/browser-login.md): Run the OpenID Connect authorization-code + PKCE flow (or OAuth 2.0 only) in this browser against a provider you configure, with ID-token validation and UserInfo.
+- [Encryption key generator](/docs/tools/key-generator.md): Generate example cryptographic keys in this browser with the Web Crypto API — demonstration only; nothing is sent to a server or stored by the site.
+- [Interactive tools](/docs/tools/overview.md): Run the site's interactive tools — browser-only sign-in, an encryption key generator, and guide quizzes — each encapsulated as a reusable component also embedded where the guides teach the underlying concepts.
+
 
 ---
 
@@ -478,7 +487,7 @@ Browser / SPA              Authorization server             Resource API
    |<--------------------------- protected response --------------|
 ```
 
-There may be no application backend in the sign-in path. The API is still a backend trust boundary and must validate every token and permission itself. You can run this exact public-client pattern in a browser tab with the [browser login tool](/tools/browser-login), against an authorization server configured for SPA clients.
+There may be no application backend in the sign-in path. The API is still a backend trust boundary and must validate every token and permission itself. You can run this exact public-client pattern in a browser tab with the [browser login tool](/docs/tools/browser-login.md), against an authorization server configured for SPA clients.
 
 A SPA cannot safely contain a reusable client secret: shipped JavaScript and browser developer tools are public to the user. A client ID and registered redirect URIs identify and constrain the client, while PKCE protects the authorization-code transaction; none of these authenticates a public client or proves its identity. A browser SPA cannot perform strong reusable-secret client authentication, so the authorization server must apply an explicit public-client policy.
 
@@ -830,6 +839,8 @@ Private-key export
 Leave this off to generate a non-extractable private key and show only the public key.
 
 Generate keyClear output
+
+The same generator is also available as a standalone [key generator tool](/docs/tools/key-generator.md) from the Tools menu, for use outside this guide’s flow.
 
 ### What is feasible with browser JavaScript?[​](#what-is-feasible-with-browser-javascript "Direct link to What is feasible with browser JavaScript?")
 
@@ -3141,7 +3152,7 @@ Older response types — implicit (`id_token`, `id_token token`) and hybrid (`co
 
 Try it in your browser
 
-The [browser login tool](/tools/browser-login) runs this exact public-client flow — discovery, PKCE redirect sign-in, direct token exchange, and the validation below — against an authorization server you configure, entirely from the browser tab.
+The [browser login tool](/docs/tools/browser-login.md) runs this exact public-client flow — discovery, PKCE redirect sign-in, direct token exchange, and the validation below — against an authorization server you configure, entirely from the browser tab.
 
 ## Validate the ID token; do not just decode it[​](#validate-the-id-token-do-not-just-decode-it "Direct link to Validate the ID token; do not just decode it")
 
@@ -5543,6 +5554,163 @@ If the only requirement is external HTTP routing and TLS, an ingress or gateway 
 * [NIST SP 800-233: Service Mesh Proxy Models for Cloud-Native Applications (final)](https://csrc.nist.gov/pubs/sp/800/233/final)
 * [NIST SP 800-204: Security Strategies for Microservices-based Application Systems](https://csrc.nist.gov/pubs/sp/800/204/final)
 * [NIST SP 800-204C: Implementation of DevSecOps for a Microservices-based Application with Service Mesh](https://csrc.nist.gov/pubs/sp/800/204/c/final)
+
+
+---
+
+## [📄️All tools](/docs/tools/overview.md)
+
+[Run the site's interactive tools — browser-only sign-in, an encryption key generator, and guide quizzes — each encapsulated as a reusable component also embedded where the guides teach the underlying concepts.](/docs/tools/overview.md)
+
+
+---
+
+# Browser login tool
+
+Some protocols let a browser application sign a user in with no application backend at all: the page redirects to an authorization server (OpenID Provider), receives an authorization code, exchanges it directly with PKCE (Proof Key for Code Exchange), and validates the resulting ID token locally. This tool runs that exact flow against an authorization server you configure — discovery, redirect sign-in, token exchange, ID-token signature and claims validation, UserInfo, and RP-initiated sign-out — entirely from this tab.
+
+*Audience: developers trying browser-only sign-in against their own authorization server. Assumes: the authorization code grant from [the OAuth 2.0 framework](/docs/identity-protocols/oauth-2.md) and ID-token validation from [OpenID Connect](/docs/identity-protocols/openid-connect.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=tools/browser-login).
+
+**Demonstration tool.** You authenticate only at the provider you configure — never type a password or a client secret into this page. Tokens are kept in this tab’s memory only (never stored or sent anywhere except the endpoints you configure) and vanish on reload. Use only with an OP and public SPA client you control or trust, and never share screenshots containing tokens.
+
+## 1 · Configure the provider and client
+
+Point the tool at an authorization server that supports browser public clients, and register a client at that server with the redirect URI below. The provider must allow this origin to call discovery, token, JWKS, and UserInfo endpoints (CORS) — configuration meant for single-page applications does this.
+
+\[x]OpenID Connect (login + ID token)\[ ]OAuth 2.0 only (access token, no login identity)
+
+Issuer identifier<https://login.example.com>
+
+Exact issuer string from discovery — no deviations, no trailing-path guessing.
+
+Client ID (public SPA client)The client_id registered at the provider for browser apps
+
+Redirect URI (register this exact value at the provider)
+
+Scopesopenid profile email
+
+OIDC needs openid; profile/email add standard claims at UserInfo. The provider grants a subset — the token response shows what was actually granted.
+
+Fetch discoverySign in — redirect to provider
+
+## What you need first[​](#what-you-need-first "Direct link to What you need first")
+
+* An authorization server (OP) that supports **public browser clients** and lets browser code call its discovery, token, JWKS, and UserInfo endpoints (CORS — cross-origin resource sharing). Backend / confidential-client configurations will fail the token exchange by design.
+* A registered **single-page application client** at that server with authorization-code grant enabled and **this page’s exact URL** as an allowed redirect URI (and, for sign-out redirects, as an allowed post-logout redirect URI). The tool’s Redirect URI field shows the value to register; register it character-for-character.
+* HTTPS (or <http://localhost>) — PKCE and signature verification need Web Crypto, which browsers only expose in secure contexts.
+
+Issuer examples in the form are starting points for discovery only; every example still requires your own registered client for the exact redirect URI above. A local development OP (for example a self-hosted identity server you run for testing) works the same way.
+
+## What just happened, step by step[​](#what-just-happened-step-by-step "Direct link to What just happened, step by step")
+
+1. **Discovery.** The tool fetched the authorization server’s metadata document and checked the issuer string, endpoints, code-flow support, and PKCE `S256` advertisement. Discovery is a lookup, not trust: the issuer value you typed is the trust anchor everything else is checked against.
+2. **Redirect.** At sign-in the tool generated a PKCE verifier, `state`, and `nonce`, stored them only in this tab’s session storage, and sent your browser to the provider. You authenticated *there* — this page never sees a password.
+3. **Code exchange.** Back on this page, the tool checked `state`, then exchanged the code directly with the token endpoint, presenting the PKCE verifier the redirect never carried.
+4. **ID-token validation.** The tool fetched the provider’s JWKS, verified the ID token’s signature, and checked issuer, audience, times, and nonce. Only then did it display the claims as trusted — decoding without verifying would prove nothing. In OAuth-only mode there is no ID token, and correctly so: another party’s access token never proves who signed in to this page.
+5. **UserInfo and sign-out.** UserInfo returned current claims for the same subject, and RP-initiated logout used the provider’s end-session endpoint. Tokens lived in page memory throughout; clearing local state erases them here without revoking them at the provider.
+
+## Where browser-only login stops[​](#where-browser-only-login-stops "Direct link to Where browser-only login stops")
+
+**SAML 2.0** deliberately has no equivalent here: its service provider is a server-side component that validates assertions and creates sessions, so a static page cannot safely play that role (see [SAML 2.0](/docs/identity-protocols/saml-2.md)). **WebAuthn passkeys** run their ceremony in the browser, but a relying-party server must issue challenges and verify assertions — with an IdP doing that work, the passkey is the IdP’s login method and the federation result still arrives here as an OIDC or SAML assertion. **Verifiable-credential wallets** can present proof to browser-side verifiers, but that presentation targets verifiers designed for wallet protocols ([verifiable credentials](/docs/identity-protocols/verifiable-credentials.md)), not a general sign-in button.
+
+And the enduring caveat: “no backend” covers the *login*, not protected data. Any API this page calls must validate the access token and authorize every request server-side, and browser-held tokens are exposed to script running in the page — the custody tradeoffs (in-memory storage, rotating refresh tokens, XSS impact) are developed in [authentication flow patterns](/docs/authentication/flow-patterns.md), Pattern 3.
+
+## Next[​](#next "Direct link to Next")
+
+* [OpenID Connect: identity on top of OAuth 2.0](/docs/identity-protocols/openid-connect.md) — ID-token validation, UserInfo rules, assurance, logout mechanisms.
+* [Hardening OAuth 2.0 deployments](/docs/identity-protocols/oauth-hardening.md) — discovery, pushed authorization requests, sender-constrained tokens, FAPI 2.0.
+* [Authentication flow patterns](/docs/authentication/flow-patterns.md) — how this public-client pattern compares with backend sessions and token-vault designs.
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [OpenID Connect Core 1.0 incorporating errata set 2](https://openid.net/specs/openid-connect-core-1_0.html)
+* [OAuth 2.0 Security Best Current Practice — RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700)
+* [PKCE — RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636)
+
+
+---
+
+# Encryption key generator
+
+Generate example keys with the Web Crypto API in this tab — signature key pairs (RSA-PSS and RSASSA-PKCS1-v1_5 in 2048/3072/4096-bit, ECDSA P-256/P-384/P-521, Ed25519 where supported), key-agreement pairs (ECDH P-256/P-384/P-521, X25519 where supported), public-key encryption pairs (RSA-OAEP), and symmetric keys (AES-GCM, HMAC). The visitor’s browser generates the keys after hydration; nothing is generated at build time, sent to a server, or persisted in site storage. RSA-4096 generation can take a noticeable amount of time.
+
+*Audience: developers learning key generation and algorithm tradeoffs. Assumes: algorithm selection from [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md), where this same component is embedded next to the selection criteria.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=tools/key-generator).
+
+### Browser-local key generator
+
+Checking Web Crypto…
+
+Keys are generated with `crypto.subtle.generateKey()` in this browser tab. Nothing is sent to a server, stored in site storage, or retained after the generated output is cleared.
+
+**Demonstration only.** Do not use exported private or secret keys from a documentation page for production identities, production data, or long-lived credentials. Use a reviewed key-management system or platform key store for real keys.
+
+Algorithm / key typeECDSA · P-256 (ecdsa-p256)
+
+NIST P-256 signing key pair for protocols that profile ECDSA.
+
+Private-key export
+
+\[ ]Allow private-key export for testing
+
+Leave this off to generate a non-extractable private key and show only the public key.
+
+Generate keyClear output
+
+## Boundaries[​](#boundaries "Direct link to Boundaries")
+
+* **Demonstration only.** Private-key export is off by default (the form generates a non-extractable private key and shows only the public key). Enabling export is for inspection and interoperability testing — never production use. Even a non-extractable key is not a production key-custody design if page scripts can use it while it exists.
+* **Support varies by browser.** Ed25519 and X25519 availability depends on the browser and secure-context rules (HTTPS or localhost); the form feature-detects by attempting generation and reporting the failure instead of presenting a support matrix.
+* **Real keys belong elsewhere** — a reviewed platform key store, HSM/KMS (hardware security module / key management service), hardware module, or similarly controlled system, separated by operation and purpose.
+
+The embedded copy in [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md#generate-example-keys-in-the-browser) sits next to the feasibility analysis for browser JavaScript — including which algorithms Web Crypto covers natively, which need audited JS/WASM, and which must not be hand-rolled for a demo.
+
+## Next[​](#next "Direct link to Next")
+
+* [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md) — selection criteria before generation.
+* [Application cryptography patterns](/docs/cryptography/application-patterns.md) — TLS (Transport Layer Security), password hashing, AEAD, envelope encryption, and key rotation in real systems.
+
+## References[​](#references "Direct link to References")
+
+* [Web Crypto API — W3C Recommendation](https://www.w3.org/TR/WebCrypto/)
+* [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md)
+
+
+---
+
+# Interactive tools
+
+Several guides teach concepts you can also run: an authorization flow you can sign in with, keys you can generate, questions you can answer. Those experiences are encapsulated as reusable React components that live both here in the Tools topic — discovered through the same sidebar as every guide — and embedded in the guide sections where they are contextually useful. One implementation serves both surfaces; there is no separate demo fork.
+
+*Audience: readers who learn by running the flow. Assumes: nothing — each tool article links the guide that explains its protocol or algorithm choices.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=tools/overview).
+
+## Browser login[​](#browser-login "Direct link to Browser login")
+
+Run the browser-only public-client sign-in flow — OpenID Connect (OIDC) authorization code with PKCE (Proof Key for Code Exchange), or OAuth 2.0 only — against an authorization server you configure: discovery, redirect sign-in at the provider, direct token exchange, ID-token validation, UserInfo, and sign-out, entirely from this tab. Start with [Browser login](/docs/tools/browser-login.md); the same pattern is taught in [OpenID Connect](/docs/identity-protocols/openid-connect.md) and [authentication flow patterns](/docs/authentication/flow-patterns.md).
+
+## Encryption key generator[​](#encryption-key-generator "Direct link to Encryption key generator")
+
+Generate example signature, key-agreement, public-key encryption, and symmetric keys with the Web Crypto API in this tab. Nothing is sent to a server or stored by the site, and private-key export is off unless you explicitly enable it. Start with [Encryption key generator](/docs/tools/key-generator.md); the same component is embedded in [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md), next to the selection criteria.
+
+## Quiz[​](#quiz "Direct link to Quiz")
+
+Generate self-test questions from the guides by topic, guide, count, and difficulty — Study mode with immediate feedback, or optionally timed Exam mode — with progress stored only in your browser. The quiz runs as a standalone page at [/quiz](/quiz) and is linked from the top navigation and from every guide’s “Test yourself” line; it is catalogued here because it is the third interactive tool built from the same guides.
+
+## Custody rules shared by all tools[​](#custody-rules-shared-by-all-tools "Direct link to Custody rules shared by all tools")
+
+* **Local execution.** Tools run in your browser tab. Generated keys and tokens are never sent anywhere except endpoints you explicitly configure (the browser login tool talks only to your chosen authorization server).
+* **Memory over storage.** Anything secret exists in page memory only, or in tab-scoped `sessionStorage` for the duration of one redirect round-trip. Closing the tab destroys it; nothing is written to permanent site storage.
+* **Demonstration boundaries are stated per tool.** A generated key is not production key custody, and a token this site’s page obtained is not a session this site issued. Each tool article states its limits next to the tool, not in fine print elsewhere.
+
+## Next[​](#next "Direct link to Next")
+
+* [Browser login](/docs/tools/browser-login.md) — try the sign-in flow.
+* [Encryption key generator](/docs/tools/key-generator.md) — generate example keys.
 
 
 ---

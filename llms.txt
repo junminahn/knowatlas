@@ -63,3 +63,12 @@ Understand how forward and reverse proxies, load balancers, API gateways, ingres
 - [Traffic management in web systems](/docs/networking/overview.md): Distinguish proxies, load balancers, gateways, meshes, edge delivery, and network controls by request path, role, and trust boundary.
 - [Reverse proxies](/docs/networking/reverse-proxies.md): Understand origin-side routing, TLS termination, trusted forwarding headers, protocol translation, streaming limits, caching, and origin-bypass risks.
 - [Service mesh architecture](/docs/networking/service-mesh.md): Evaluate service mesh data planes, control planes, proxy placement, workload identity, resilience, telemetry, egress, migration, and operational tradeoffs.
+
+### tools
+
+Interactive companions to the guides — browser-only sign-in, an encryption key generator, and quizzes — each running locally in your browser and also embedded where the guides teach the underlying concepts.
+
+- [Tools](/docs/tools.md): Interactive companions to the guides — browser-only sign-in, an encryption key generator, and quizzes — each running locally in your browser and also embedded where the guides teach the underlying concepts.
+- [Browser login tool](/docs/tools/browser-login.md): Run the OpenID Connect authorization-code + PKCE flow (or OAuth 2.0 only) in this browser against a provider you configure, with ID-token validation and UserInfo.
+- [Encryption key generator](/docs/tools/key-generator.md): Generate example cryptographic keys in this browser with the Web Crypto API — demonstration only; nothing is sent to a server or stored by the site.
+- [Interactive tools](/docs/tools/overview.md): Run the site's interactive tools — browser-only sign-in, an encryption key generator, and guide quizzes — each encapsulated as a reusable component also embedded where the guides teach the underlying concepts.
