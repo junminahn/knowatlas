@@ -11,6 +11,8 @@ import { ForwardProxyTlsDiagram } from '@site/src/components/diagrams/networking
 
 A forward proxy handles outbound traffic on behalf of clients. It can centralize destination policy, authentication, caching, and inspection, but it also becomes a highly privileged observer and a route into every network it can reach.
 
+_Audience: engineers controlling outbound client traffic. Assumes: the role vocabulary in [Traffic management in web systems](./overview.md); client-selected versus intercepted placement is distinguished here._
+
 The defining question is not whether a box sits “in front of” something. It is whether the client side selects or encounters an intermediary for requests to other origins. For the contrasting origin-side role, see [reverse proxies](./reverse-proxies.md); for shared terminology, see the [networking overview](./overview.md).
 
 ## Explicit and interception proxies
@@ -189,6 +191,10 @@ These controls are often composed at the same egress boundary. See [NAT, firewal
 - Set connection, tunnel, header, body, concurrency, and idle limits; propagate cancellation and apply backpressure.
 - Exercise open-proxy, SSRF, DNS-rebinding, bypass, credential-leak, and direct-egress tests.
 - Define proxy and resolver failure behavior, capacity headroom, log retention, and abuse response.
+
+## Next
+
+- Continue to [Reverse proxies](./reverse-proxies.md) for the origin-side counterpart and its TLS termination choices.
 
 ## Standards and further reading
 

@@ -11,6 +11,8 @@ import { LogoutPropagationDiagram } from '@site/src/components/diagrams/auth';
 
 The same OIDC sign-in can lead to very different browser ↔ backend architectures. The difference is what happens **after** identity has been established: who owns the provider tokens, what the browser retains, and what the API accepts as proof on each request.
 
+_Audience: developers choosing among browser/backend sign-in architectures. Assumes: the models introduced in [Browser ↔ backend authentication](./browser-backend.md); sequences here add ownership and storage detail._
+
 This guide compares three common patterns. Their HTTP paths are illustrative, not a prescribed API.
 
 | Pattern                      | What the browser uses on API requests                                               | Where provider tokens live             |
@@ -282,6 +284,11 @@ Test logout with in-flight requests, multiple tabs, expired sessions, unavailabl
 5. **Simplify when possible.** If one backend can securely own the session and API, extra token exchanges may add risk without adding capability.
 
 Whichever pattern you choose, document the owner, storage, audience, expiry, rotation, revocation, and failure behavior of every credential. Most authentication design errors happen at those boundaries.
+
+## Next
+
+- Continue in [Cryptography in web systems](../cryptography/overview.md) for the credential and token cryptography these flows rely on.
+- Revisit [Browser ↔ backend authentication](./browser-backend.md) for the two-design comparison this page expands.
 
 ## Standards and further reading
 

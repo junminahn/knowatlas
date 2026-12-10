@@ -11,6 +11,8 @@ import { KubernetesIngressDiagram } from '@site/src/components/diagrams/networki
 
 Ingress is the pattern of accepting traffic from outside a system and directing it to an internal service. It usually combines DNS, an externally reachable address, one or more proxies or load balancers, routing rules, TLS configuration, and backend discovery. This is commonly called **north-south traffic**, in contrast to east-west communication between internal services.
 
+_Audience: engineers exposing cluster services. Assumes: basic Kubernetes Service and pod concepts; ingress controllers and the Gateway API model are developed here._
+
 The generic pattern does not prescribe a particular product or even a separate ingress tier. A small system might use one reverse proxy; a larger one might chain an edge network, cloud load balancer, and application proxy. Each additional intermediary can change the source address, TLS boundary, observable latency, and failure behavior.
 
 :::note Status — reviewed December 2026
@@ -129,6 +131,11 @@ An accepted API object is only the start of verification. Exercise real requests
 - Restrict private-key and route-management permissions, especially cross-namespace references.
 - Test upgrades and rollback against real traffic, including long-lived connections.
 - Preserve a recovery path for invalid configuration and unreachable controller or load-balancer infrastructure.
+
+## Next
+
+- Continue to [Service mesh architecture](./service-mesh.md) for east-west policy once traffic is inside the cluster.
+- Revisit [API gateways and API policy](./api-gateways.md) for the policy layers ingress routing does not replace.
 
 ## Primary sources and further reading
 

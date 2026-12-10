@@ -11,6 +11,8 @@ import { NatRouterProxyDiagram } from '@site/src/components/diagrams/networking'
 
 Networking products often bundle several boundary functions under names such as gateway, firewall, or secure access. Compare them by what they terminate, rewrite, inspect, authorize, and log—not by the appliance label or an assumed protocol layer.
 
+_Audience: engineers drawing network boundaries below HTTP. Assumes: basic IP addressing and routing; translation, filtering, and tunnelling are distinguished here._
+
 ## Separate routing, translation, and proxying
 
 An **IP router** forwards packets between networks using routing state. “Default gateway” commonly means the next-hop router for a host. An **HTTP gateway**, by contrast, is an application intermediary that accepts requests on one side and translates or forwards them to another server; in many deployments it is a reverse proxy. The same English word does not imply the same connection semantics.
@@ -147,6 +149,10 @@ Combining mechanisms can be appropriate, but each added intermediary receives me
 - Scope private trust for inspection and preserve end-to-end certificate validation where required.
 - Control egress and administrative recovery paths without creating an open proxy or unmonitored backdoor.
 - Minimize logs, retain necessary attribution data deliberately, and test incident correlation across boundaries.
+
+## Next
+
+- Continue to [Choosing and operating a traffic architecture](./architecture-selection.md) to compose these boundaries into a complete design.
 
 ## Standards and further reading
 

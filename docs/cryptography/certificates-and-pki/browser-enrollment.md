@@ -9,7 +9,9 @@ import { BrowserEnrollmentDiagram } from '@site/src/components/diagrams/pki';
 
 # Browser-based key generation and enrollment
 
-A browser application can generate a key pair, construct a CSR, submit it to an enrollment service, and receive an issued certificate. It does not need to run OpenSSL locally. It does need a carefully designed boundary between browser code, private-key storage, the enrollment backend, and the CA.
+A browser application can generate a key pair, construct a CSR (certificate signing request), submit it to an enrollment service, and receive an issued certificate. It does not need to run OpenSSL locally. It does need a carefully designed boundary between browser code, private-key storage, the enrollment backend, and the CA.
+
+_Audience: engineers evaluating browser-side enrollment for managed user or device certificates. Assumes: CSR and X.509 basics — see [X.509 certificates and PKI foundations](./foundations.md) and [understand the certificate request](./foundations.md#understand-the-certificate-request) for the request structure this page builds on._
 
 This pattern is most relevant to managed user or device enrollment. It is usually not the simplest way to provision an ordinary public TLS server certificate, whose private key belongs on the serving endpoint.
 
@@ -27,11 +29,13 @@ Modern browsers expose the Web Crypto API through `crypto.subtle` in secure cont
 
 - generate RSA or elliptic-curve key pairs;
 - create and verify signatures;
-- export public keys in SubjectPublicKeyInfo form;
+- export public keys in SubjectPublicKeyInfo (SPKI) form;
 - mark private keys non-extractable; and
 - use the browser's cryptographic random source through `crypto.getRandomValues()`.
 
 Web Crypto is a cryptographic API, not a complete PKI API. It does not provide a general browser-native operation for building and issuing X.509 certificates or PKCS #10 CSRs. A maintained ASN.1/PKIX library or an enrollment-specific implementation must construct the correct DER structure and use the signing interface appropriately.
+
+"Construct a CSR in the browser" therefore means combining the two: a maintained ASN.1/PKIX JavaScript library builds and encodes the CSR structure, while Web Crypto generates the key pair and signs the CSR. The private key stays in the browser as a `CryptoKey`; only the public key inside the signed CSR crosses to the enrollment backend.
 
 Do not infer universal algorithm support from OpenSSL capabilities. Web Crypto algorithm availability, X.509 profile support, CA acceptance, and TLS client support are separate questions. Feature-detect the exact operation and test target browsers.
 
@@ -50,7 +54,12 @@ Design for these lifecycle constraints:
 
 WebAuthn credentials and passkeys serve a different authentication protocol. Do not assume a WebAuthn private key can be repurposed for an arbitrary X.509 CSR or exported for general signing.
 
-If the key is lost, use the enrollment and revocation recovery process. Do not silently attach a newly generated key to the old identity without reauthorization.
+If the key is lost — site data cleared, origin changed, device replaced — recovery is a fresh enrollment, not a silent key swap:
+
+1. Revoke the certificate bound to the lost key, so the old credential stops working everywhere.
+2. Reauthenticate the user or device at the enrollment backend; possession of the old certificate is not authentication.
+3. Generate a new key pair in the browser and submit a new CSR through the normal authorization checks.
+4. Install the newly issued certificate and retire the old key material. Never attach a newly generated key to the old identity without step 2.
 
 ## Compare JavaScript and WebAssembly honestly
 
@@ -126,6 +135,12 @@ Browser enrollment is a reasonable candidate when:
 - loss, renewal, revocation, and recovery have explicit workflows.
 
 Prefer endpoint-native or platform enrollment when hardware-backed key attestation, operating-system certificate stores, unattended server renewal, cross-application use, or managed device policy is required. A browser UI can still initiate those workflows without implementing the cryptographic key store itself.
+
+## Next
+
+- Revisit [X.509 certificates and PKI](./foundations.md) for the certificate fields, extensions, and trust chain this page assumes.
+- Compare with [creating certificate requests with OpenSSL](./certificate-requests.md) for the endpoint-native equivalent of the same CSR workflow.
+- See [certificate validation and deployment](./validation-and-deployment.md) for how an issued browser certificate is checked by relying parties, and [certificate lifecycle and PKI operations](./lifecycle.md) for renewal, rekeying, and revocation at scale.
 
 ## References
 

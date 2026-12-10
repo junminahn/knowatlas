@@ -11,6 +11,8 @@ import { AeadDiagram, HybridEncryptionDiagram } from '@site/src/components/diagr
 
 Cryptography gives a system specific security properties under a specific threat model. It does not make an application secure by itself. A well-chosen algorithm can still be defeated by exposed keys, reused nonces, unsafe protocol composition, compromised endpoints, or missing authorization.
 
+_Audience: engineers who use cryptography in web systems but do not design primitives. Assumes: basic request/response and key concepts; each property below is defined before use._
+
 Start with what must be protected, from whom, and where trust boundaries lie. Then select a reviewed protocol and maintained library that provide those properties.
 
 ## Name the security goal

@@ -11,21 +11,23 @@ import KeyGenerator from '@site/src/components/KeyGenerator';
 
 An algorithm name is not a complete cryptographic design. Security also depends on the construction, parameters, encodings, key generation, key custody, protocol profile, and implementation. RSA, ECDSA, and Ed25519 are not interchangeable labels for “public-key cryptography”: each defines different operations, assumptions, encodings, and failure modes.
 
+_Audience: engineers selecting cryptographic mechanisms for a web system. Assumes: basic public-key concepts; mechanisms are defined at first use below, and [application cryptography patterns](./application-patterns.md) shows them composed in running designs._
+
 Start with the operation and trust model. Then choose a standardized protocol suite that provides the required property. Only fall back to selecting individual primitives when an existing protocol profile or storage format leaves that choice to the application.
 
 ## Start with the operation, not the algorithm name
 
-| Operation                                      | Appropriate mechanism                                             | Common wrong substitute                                                  |
-| ---------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Fingerprint content                            | Cryptographic hash                                                | Unkeyed hash where the attacker can replace both content and digest      |
-| Authenticate data inside one trust domain      | MAC or AEAD tag                                                   | Digital signature with a shared “private” key                            |
-| Provide confidentiality and integrity          | AEAD through a maintained library or protocol                     | Encryption alone, or encryption plus an unrelated hash                   |
-| Let independent parties verify origin          | Digital signature                                                 | HMAC, whose verifiers can also forge tags                                |
-| Establish a shared secret                      | Protocol-defined key agreement or KEM                             | Hashing public values or deriving a secret from a password directly      |
-| Encrypt for a recipient public key             | KEM–DEM, HPKE, or a protocol-defined public-key encryption scheme | Directly encrypting arbitrary data with RSA or elliptic-curve operations |
-| Derive several keys from high-entropy material | HKDF with salt and context separation                             | Truncating one key into unrelated keys                                   |
-| Verify a stored password                       | Dedicated password-hashing function                               | HKDF, SHA-256, encryption, or a fast KDF                                 |
-| Generate a secret                              | Platform CSPRNG                                                   | Timestamp, UUID, `Math.random()`, or a general-purpose PRNG              |
+| Operation                                      | Appropriate mechanism                                                                            | Common wrong substitute                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Fingerprint content                            | Cryptographic hash                                                                               | Unkeyed hash where the attacker can replace both content and digest      |
+| Authenticate data inside one trust domain      | MAC (message authentication code) or AEAD tag                                                    | Digital signature with a shared “private” key                            |
+| Provide confidentiality and integrity          | AEAD (authenticated encryption with associated data) through a maintained library or protocol    | Encryption alone, or encryption plus an unrelated hash                   |
+| Let independent parties verify origin          | Digital signature                                                                                | HMAC, whose verifiers can also forge tags                                |
+| Establish a shared secret                      | Protocol-defined key agreement or KEM (key encapsulation mechanism)                              | Hashing public values or deriving a secret from a password directly      |
+| Encrypt for a recipient public key             | KEM–DEM, HPKE (hybrid public key encryption), or a protocol-defined public-key encryption scheme | Directly encrypting arbitrary data with RSA or elliptic-curve operations |
+| Derive several keys from high-entropy material | HKDF (HMAC-based key derivation function) with salt and context separation                       | Truncating one key into unrelated keys                                   |
+| Verify a stored password                       | Dedicated password-hashing function                                                              | HKDF, SHA-256, encryption, or a fast KDF                                 |
+| Generate a secret                              | Platform CSPRNG (cryptographically secure pseudorandom number generator)                         | Timestamp, UUID, `Math.random()`, or a general-purpose PRNG              |
 
 Choosing a mechanism for the wrong trust boundary matters as much as weak mathematics. A MAC authenticates only to holders of the shared key. A signature can provide public verification but does not hide the message. Key agreement establishes secret material but does not authenticate the peer unless the protocol adds authentication. A hash provides neither confidentiality nor keyed authentication.
 
@@ -110,6 +112,8 @@ The signature scheme, curve or modulus, internal hash procedure, and wire encodi
 
 RSA-2048 provides approximately 112-bit classical security strength; RSA-3072 provides approximately 128-bit. Larger RSA keys increase signature size and signing cost. P-256, X25519, and Ed25519 are commonly matched to approximately 128-bit classical targets; P-384 to 192-bit; P-521 to 256-bit. A protocol profile may require a particular pairing—for example, a curve with a hash whose collision strength is in the same target class.
 
+There is no universal default between Ed25519 and ECDSA P-256 — both target roughly 128-bit classical security, so strength alone does not decide. Choose by protocol profile and counterparty support first (JOSE/JWT, X.509, TLS, and SSH ecosystems accept different suites and encodings), then by the pinned curve/hash/encoding tuple, library maturity, and nonce-generation design; ECDSA additionally requires the curve, hash, and encoding to be fixed by the profile, while Ed25519 fixes its own procedure and variant. The [selection workflow](#selection-workflow) below orders these inputs.
+
 Signing security also depends on the exact bytes signed. Define a deterministic serialization or sign the protocol-defined canonical form. Do not parse a message, sign a reserialization, and assume the verifier is authenticating the same semantic object. See [digital signatures](./overview.md#digital-signatures) for this boundary and [signed API tokens](./application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy) for verifier policy.
 
 ## Curves, keys, and encodings are separate choices
@@ -166,6 +170,8 @@ HKDF output is suitable for deriving independent keys when the protocol defines 
 | **bcrypt**      | Longstanding password hash with a cost parameter. Implementations differ historically around long-input handling, including behavior near the traditional 72-byte boundary; do not invent password preprocessing to work around an implementation. |
 | **PBKDF2-HMAC** | Widely standardized and FIPS-approved in relevant profiles, especially for interoperability or compliance. Use current iteration guidance and measure login latency against denial-of-service risk.                                                |
 
+Fast general-purpose hashes such as SHA-256 are unsuitable as password verifiers: anyone who obtains the verifier database can test guesses offline at full speed, and the defender has no cost parameter to raise. Dedicated password hashes exist precisely to make that offline guessing expensive per guess.
+
 A password record should include the algorithm and version, unique salt, cost parameters, and derived output. Rehash after successful authentication when policy changes. An optional pepper is a separate server-side secret with its own rotation plan; it is not a substitute for salt or a dedicated password hash.
 
 See [password storage patterns](./application-patterns.md#pattern-2-store-passwords-with-a-password-hashing-function) for record handling, pepper boundaries, and rate-limiting context.
@@ -207,6 +213,8 @@ Separate keys by operation and purpose even when two algorithms share mathematic
 Yes—Docusaurus can host this kind of form because the page is a React/MDX page and the generated site is static. The important boundary is that Docusaurus does not generate the keys during the build. It renders the form shell; the visitor's browser generates keys after hydration when the user selects **Generate key**.
 
 The form below uses the Web Crypto API in a secure context (HTTPS or localhost in supporting browsers). It sends nothing to a server and does not persist keys in site storage. RSA parameters are fixed for the demo—SHA-256 and public exponent 65537—and RSA-4096 generation may take a noticeable amount of time.
+
+In the form, choose an algorithm group and variant, then select **Generate key**. The output shows the public key with copy and download actions, offers **Clear output** to discard it, and keeps private-key export off unless you explicitly enable it.
 
 <KeyGenerator />
 
@@ -283,7 +291,14 @@ Legacy verification and decryption may still be necessary during migration. Isol
 - Test interoperability, malformed encodings, downgrade attempts, key rollover, restore from backup, and legacy-data migration.
 - Track post-quantum deadlines per data class: key establishment for confidentiality has a different urgency from signature validity.
 
+## Next
+
+- Apply the selection in [Application cryptography patterns](./application-patterns.md), where mechanisms are composed into transport, storage, token, and envelope patterns.
+- See [Post-quantum certificates and migration](./certificates-and-pki/post-quantum.md) for how algorithm choices change during a migration.
+
 ## Standards and further reading
+
+Start with NIST SP 800-57 for strength and lifetime framing and with your protocol's profile standard for the complete suite; the remaining entries specify individual constructions and parameter sets.
 
 - [NIST SP 800-57 Part 1 Rev. 5 — Key Management Recommendations](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
 - [FIPS 180-4 — Secure Hash Standard](https://csrc.nist.gov/pubs/fips/180/4/final)

@@ -11,6 +11,8 @@ import { ReverseProxyTlsDiagram } from '@site/src/components/diagrams/networking
 
 A reverse proxy accepts client requests for an origin and forwards them to another server selected by the origin operator. Clients normally address the public origin rather than explicitly choosing the proxy, and may have no knowledge of the backends behind it.
 
+_Audience: engineers placing an origin-side intermediary. Assumes: the role vocabulary in [Traffic management in web systems](./overview.md); TLS and forwarding-header boundaries are developed here._
+
 This matches the HTTP **gateway** role in [RFC 9110 section 3.7](https://datatracker.ietf.org/doc/html/rfc9110#section-3.7): toward the client, the intermediary acts as an origin server; behind it, another server supplies content. “Reverse proxy” emphasizes deployment direction, while routing, load balancing, caching, and security inspection are optional capabilities.
 
 The proxy is a server on the client-facing connection and usually a client on its backend connection. Those hops have distinct peers, certificates, protocol settings, and failure modes.
@@ -155,6 +157,11 @@ A shared process does not make policies identical. Name which layer owns authent
 - Test shared-cache separation using authenticated, personalized, redirected, and error responses.
 - Block and test direct-origin and alternate-path bypass without relying on secret addresses or trusted headers alone.
 - Correlate logs and traces across hops while redacting credentials, cookies, sensitive URLs, and unnecessary personal data.
+
+## Next
+
+- Continue to [Load balancing and traffic distribution](./load-balancing.md) for destination selection behind the proxy.
+- Revisit [forward proxies](./forward-proxies.md) when the same component also handles outbound traffic.
 
 ## Standards and further reading
 

@@ -9,6 +9,8 @@ description: Select a minimal traffic architecture and operate its trust boundar
 
 Traffic architecture is the composition of paths, policy decisions, and operational responsibilities. Start with the smallest design that meets protocol, security, scale, and ownership requirements. Add a component when it supplies a needed capability that an existing component cannot safely own—not because a reference diagram contains it.
 
+_Audience: engineers composing a complete traffic architecture. Assumes: the role guides in this topic; this page supplies the selection process and operating checks._
+
 ## Match the starting stack to the scenario
 
 The examples below are illustrative optional stacks, not mandatory tiers or product recommendations.
@@ -165,6 +167,11 @@ Inventory certificates, names, chains, private-key custody, renewal ownership, a
 - Test request smuggling, normalization differences, cache/direct-origin bypass, and open-proxy behavior.
 - Canary configuration with a compatible rollback and rehearse certificate renewal, rotation, and failure.
 - Verify that every added component still supplies a needed, owned, observable capability.
+
+## Next
+
+- Revisit [Traffic management in web systems](./overview.md) to re-check the request path against the role vocabulary.
+- Cross to [Browser ↔ backend authentication](../authentication/browser-backend.md) for the identity flows these traffic layers carry.
 
 ## Standards and further reading
 

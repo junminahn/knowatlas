@@ -11,6 +11,8 @@ import { LifecycleTimelinesDiagram } from '@site/src/components/diagrams/pki';
 
 Certificate failures are often process failures rather than algorithm failures: an owner leaves, a renewal job loses access, a chain changes unexpectedly, or one replica keeps serving an old credential. Treat certificates and their keys as managed assets with explicit lifecycles.
 
+_Audience: operators responsible for issued certificates over time. Assumes: certificates already exist; [foundations](./foundations.md) and [validation and deployment](./validation-and-deployment.md) cover issuance and checking._
+
 ## Model the complete lifecycle
 
 ```text
@@ -177,6 +179,11 @@ Monitor more than days to expiry:
 - inventory entries without an active owner or validated deployment record.
 
 Exercise an end-to-end renewal periodically in production-like conditions. A successful unit test of a CSR generator does not prove that a running service reloaded its key.
+
+## Next
+
+- Continue to [post-quantum certificates and migration](./post-quantum.md) for planning algorithm transitions across the lifecycle.
+- Revisit [certificate validation and deployment](./validation-and-deployment.md) when a failure looks like a validation problem rather than an operational one.
 
 ## References
 

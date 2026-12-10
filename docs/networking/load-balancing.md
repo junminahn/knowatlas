@@ -9,6 +9,8 @@ description: Choose traffic-distribution layers and algorithms, manage health an
 
 Load balancing is the **function of selecting where work goes**, not necessarily a particular appliance or service. A proxy, application library, routing control plane, or global traffic manager can perform it. The design questions are what counts as work, which endpoints are eligible, and what happens when the selection turns out badly.
 
+_Audience: engineers distributing traffic across instances. Assumes: a reverse-proxy or equivalent entry point exists; selection algorithms and health behaviour are developed here._
+
 | Decision             | Examples                                                                      |
 | -------------------- | ----------------------------------------------------------------------------- |
 | Unit of distribution | Connection, request, message, stream, tenant, or shard                        |
@@ -146,6 +148,11 @@ TLS termination and passthrough affect whether a balancer can make L7 decisions.
 - Set deadlines, retry eligibility, budgets, backoff, jitter, and idempotency behavior as one end-to-end policy.
 - Test circuit-breaker recovery, concurrency limits, bounded queues, and backpressure under retry storms.
 - Verify balancer redundancy, autoscaling lag, canary rollback, data compatibility, and failure of the traffic control plane.
+
+## Next
+
+- Continue to [API gateways and API policy](./api-gateways.md) for policy placed in front of the selected backends.
+- Revisit [reverse proxies](./reverse-proxies.md) for termination and forwarding-header boundaries the balancer inherits.
 
 ## Standards and further reading
 
