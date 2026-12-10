@@ -76,16 +76,16 @@ CONNECT is not automatically restricted to HTTPS. Unless destination and port po
 
 ## Compare HTTP proxying with SOCKS5
 
-[SOCKS5](https://datatracker.ietf.org/doc/html/rfc1928) provides a separate protocol for relaying transport connections and datagrams. It negotiates an authentication method, then supports commands including CONNECT, BIND, and UDP ASSOCIATE.
+[SOCKS5](https://datatracker.ietf.org/doc/html/rfc1928) provides a separate protocol for relaying transport connections and datagrams. It negotiates an authentication method (which need not provide encryption), then supports commands including CONNECT (a TCP relay to an address and port), BIND (a TCP relay accepting inbound connections back through the proxy, rarely usable behind modern NAT and firewalls), and UDP ASSOCIATE (an association for relaying UDP datagrams — individual UDP packets — to addressed destinations).
 
-| Property                   | HTTP absolute-form proxying                      | HTTP CONNECT                                        | SOCKS5                                              |
-| -------------------------- | ------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------- |
-| Primary abstraction        | Forward an HTTP request                          | Relay a byte tunnel to an authority                 | Relay transport associations to an address and port |
-| HTTP awareness             | Yes                                              | Only while establishing the tunnel                  | No inherent HTTP semantics                          |
-| Common HTTP use            | Plain HTTP or another supported HTTP scheme      | HTTPS and other explicitly permitted tunnel traffic | Carries HTTP as opaque application data             |
-| Caching and HTTP filtering | Possible on visible messages                     | Not inside an uninspected TLS tunnel                | Not provided by SOCKS itself                        |
-| Address forms              | Target URI supplies scheme, authority, and path  | Authority-form host and port                        | IPv4, IPv6, or domain-name address types            |
-| UDP support                | Not supplied by ordinary HTTP request forwarding | Not supplied by basic CONNECT semantics             | UDP ASSOCIATE is part of SOCKS5                     |
+| Property                   | HTTP absolute-form proxying                      | HTTP CONNECT                                        | SOCKS5                                                          |
+| -------------------------- | ------------------------------------------------ | --------------------------------------------------- | --------------------------------------------------------------- |
+| Primary abstraction        | Forward an HTTP request over TCP                 | Relay a TCP byte tunnel to an authority             | Relay TCP associations and UDP datagrams to an address and port |
+| HTTP awareness             | Yes                                              | Only while establishing the tunnel                  | No inherent HTTP semantics                                      |
+| Common HTTP use            | Plain HTTP or another supported HTTP scheme      | HTTPS and other explicitly permitted tunnel traffic | Carries HTTP as opaque application data                         |
+| Caching and HTTP filtering | Possible on visible messages                     | Not inside an uninspected TLS tunnel                | Not provided by SOCKS itself                                    |
+| Address forms              | Target URI supplies scheme, authority, and path  | Authority-form host and port                        | IPv4, IPv6, or domain-name address types                        |
+| UDP support                | Not supplied by ordinary HTTP request forwarding | Not supplied by basic CONNECT semantics             | UDP ASSOCIATE is part of SOCKS5                                 |
 
 SOCKS is not automatically an encrypted VPN or an anonymity service. Confidentiality and integrity depend on the selected authentication/encapsulation method and any protected transport around it; ordinary application encryption such as TLS still matters.
 
@@ -102,16 +102,16 @@ Proxying changes which party may resolve a destination name. This affects privac
 
 Client-side DNS can reveal queries to a local resolver even when the eventual connection uses a proxy. Proxy-side DNS makes the proxy's resolver and network view authoritative for the connection, which can produce different answers from the client's view.
 
-Do not validate a hostname, resolve it again without safeguards, and then connect to an unchecked result. Policy must cover the actual connected address, redirects, address-family changes, and DNS answers that change over time. Preserve the expected hostname for TLS certificate validation even if the implementation pins a validated address for a particular connection.
+Do not validate a hostname, resolve it again without safeguards, and then connect to an unchecked result. Policy must cover the actual connected address, redirects, address-family changes, and DNS answers that change over time. Preserve the expected hostname for TLS certificate validation even if the implementation pins a validated address for a particular connection. A related failure is **DNS rebinding**: a hostname first resolves to a public address to pass validation, then re-resolves to a private or internal address when the connection is made, tricking the proxy or client into reaching internal services; pinning the validated address for that connection prevents the switch.
 
 ## Separate proxy authentication from origin authorization
 
 HTTP has distinct challenges and credentials for proxies and origins:
 
-| Boundary                    | Challenge                                                       | Client credential field | Meaning                                                            |
-| --------------------------- | --------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------ |
-| Client to proxy             | **407 Proxy Authentication Required** with `Proxy-Authenticate` | `Proxy-Authorization`   | Authenticate for use of the proxy's protection space.              |
-| Client to origin or gateway | **401 Unauthorized** with `WWW-Authenticate`                    | `Authorization`         | Authenticate for access to the target resource's protection space. |
+| Boundary                    | Challenge                                                       | Client credential field | Meaning                                                                                      |
+| --------------------------- | --------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
+| Client to proxy             | **407 Proxy Authentication Required** with `Proxy-Authenticate` | `Proxy-Authorization`   | Authenticate for use of the proxy's protection space (the resources that credential covers). |
+| Client to origin or gateway | **401 Unauthorized** with `WWW-Authenticate`                    | `Authorization`         | Authenticate for access to the target resource's protection space.                           |
 
 `Proxy-Authorization` is scoped to the proxy hop that requested it. It is not an origin credential and must not be relayed indiscriminately through a proxy chain. Origin authorization still applies after successful proxy authentication; permission to use an egress proxy does not imply permission to read or modify the destination resource.
 

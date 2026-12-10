@@ -42,9 +42,9 @@ An ADC does not have a separate protocol definition or a required feature checkl
 | **Gateway** | An intermediary that acts as an origin server toward the downstream client, but obtains the requested content from another server. The client need not know that another server is involved. |
 | **Tunnel**  | A blind relay between two connections. It does not participate in the HTTP communication inside the tunnel and can forward bytes without interpreting their messages.                        |
 
-Everyday “forward proxy” and “reverse proxy” language adds deployment direction to these definitions. A reverse proxy normally plays the RFC gateway role. Some products switch roles by request, so the label on the process matters less than its behavior on a given hop.
+Everyday “forward proxy” and “reverse proxy” language adds deployment direction to these definitions. A reverse proxy normally plays the RFC **gateway** role; an everyday forward proxy normally plays the RFC **proxy** role (the client chooses it and addresses other servers through it); and a CONNECT tunnel between client and origin is the RFC **tunnel** role, whatever device carries it. Some products switch roles by request, so the label on the process matters less than its behavior on a given hop.
 
-An **explicit proxy** is selected through client or application configuration. An **interception proxy**, sometimes called a transparent proxy, is inserted in the network path without that explicit selection. Interception describes how traffic arrives, not whether the proxy is forward or reverse, and it does not by itself imply TLS decryption.
+An **explicit proxy** is selected through client or application configuration. An **interception proxy**, sometimes called a transparent proxy — transparent here means invisible to client configuration, not that traffic is plaintext or uninspected — is inserted in the network path without that explicit selection. Interception describes how traffic arrives, not whether the proxy is forward or reverse, and it does not by itself imply TLS decryption.
 
 A **cache** is a local store of previous responses plus the logic that stores, retrieves, and removes them. Caches can be private to one user agent or shared among users, and can live in clients, proxies, gateways, CDNs, or origins. Cacheability and shared-cache rules come from [RFC 9111](https://datatracker.ietf.org/doc/html/rfc9111), not from the fact that a component is called a proxy.
 
@@ -96,7 +96,7 @@ The user agent or its network environment selects the egress path. The origin se
 
 ### Inbound through composed edge layers
 
-These boxes are capabilities, not mandatory separate appliances. A single gateway might perform several of them, or a request might bypass a layer that does not apply. Each HTTP-terminating hop can inspect and alter messages; each tunnel generally cannot.
+These boxes are capabilities, not mandatory separate appliances. A single gateway might perform several of them, or a request might bypass a layer that does not apply. Each HTTP-terminating hop can inspect and alter messages; each tunnel generally cannot. In a typical composition the CDN owns cache and edge delivery, the WAF owns HTTP inspection rules, the reverse proxy/load balancer terminates TLS and routes, and only the origin application makes authorization decisions; a composed gateway may combine several of these capabilities, but each one still needs an explicit owner.
 
 ### Service-to-service through a mesh
 
@@ -116,11 +116,11 @@ The workload-to-proxy and proxy-to-workload connections depend on the mesh archi
 
 Layers compose, but their security properties do not automatically add. Two TLS hops still expose plaintext at the intermediary between them; two authorization layers can use different identities; two caches can apply different keys. Evaluate the complete path under normal operation, partial failure, and an actively malicious client.
 
-For scenario-based tradeoffs and operational ownership across these layers, continue to [choosing and operating a traffic architecture](./architecture-selection.md).
+For scenario-based tradeoffs and operational ownership across these layers, keep [choosing and operating a traffic architecture](./architecture-selection.md) for after the role guides; it assumes the vocabulary established here and in the role guides.
 
 ## Next
 
-- Continue to [Forward proxies and outbound access](./forward-proxies.md) for the client-selected path, then [reverse proxies](./reverse-proxies.md) for the origin-side role.
+- Work through the role guides in topic order starting with [Forward proxies and outbound access](./forward-proxies.md) for the client-selected path, then [reverse proxies](./reverse-proxies.md) for the origin-side role. [Choosing and operating a traffic architecture](./architecture-selection.md) is the capstone after them.
 
 ## Standards and further reading
 

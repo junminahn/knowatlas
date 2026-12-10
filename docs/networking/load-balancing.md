@@ -25,6 +25,8 @@ _Audience: engineers distributing traffic across instances. Assumes: a reverse-p
 | **Layer 4 transport balancing**       | A TCP connection, UDP flow, or similar transport association | Little application-protocol knowledge; can pass encrypted traffic through             | One transport association can represent very different amounts of work and remain pinned for a long time  |
 | **Layer 7 request/message balancing** | An HTTP request, RPC, or protocol message                    | Can use route and application health, redistribute work, and apply per-request policy | Must understand framing, streaming, authentication, and response semantics; protocol processing adds cost |
 
+Decision rule: choose L7 only when per-request route, policy, or health signals are required and you accept TLS termination, its trust boundary, and protocol-processing cost. If encrypted passthrough, maximum throughput, or connection-level distribution is sufficient, L4 is simpler and preserves end-to-end encryption.
+
 ```text
                     discovery + health + policy
                                │
@@ -63,6 +65,8 @@ Define how endpoint updates propagate, how stale cache entries expire, and wheth
 
 Weights can express relative capacity or rollout policy, but they need recalibration when instance size, workload mix, or locality changes. Least-outstanding selection often reacts better than counts of completed requests, yet a request can be queued, cheap, expensive, or blocked on a downstream service. Some implementations use a small random sample to avoid a globally synchronized queue view; that is an engineering tradeoff, not a universal algorithm.
 
+Fit summary: round robin and random choice suit homogeneous, stateless pools; least-outstanding suits variable request costs only where in-flight counts are observable per endpoint; consistent hashing suits only workloads that require key locality (cache or shard affinity) and can tolerate hot-key imbalance. Two refinements modify consistent hashing rather than replacing it: **virtual replicas** place many tokens per endpoint on the hash ring to smooth distribution, and **bounded-load** variants cap load per hashed endpoint and spill excess keys to the next endpoints, trading strict locality for balance.
+
 **Equal request or connection counts do not mean equal load.** Request cost, payload size, cache locality, response duration, tenant hotspots, garbage collection, and downstream latency can differ substantially. Measure per-endpoint utilization, in-flight work, queueing, latency, errors, and saturation—not just assignment totals.
 
 Hashing can provide cache or shard locality, but hot keys and capacity changes can create imbalance. Virtual replicas or bounded-load variants may smooth distribution; none removes the need for an authoritative routing and data-ownership design.
@@ -74,7 +78,7 @@ Hashing can provide cache or shard locality, but hot keys and capacity changes c
 | **Active health**  | The balancer or control plane probes an endpoint on a schedule            | A probe path may succeed while real operations fail, or fail because of an unrelated dependency |
 | **Passive health** | Real traffic outcomes mark an endpoint temporarily suspect or unavailable | Client cancellation, one bad route, or protocol errors can be mistaken for endpoint failure     |
 
-**Readiness** asks whether an endpoint should receive new work. **Liveness** asks whether the process should be restarted or replaced. Combining them can cause restart loops: for example, a temporary database outage may justify removing readiness or applying backpressure without killing every application replica.
+**Readiness** asks whether an endpoint should receive new work. **Liveness** asks whether the process should be restarted or replaced. Combining them can cause restart loops: for example, a temporary database outage may justify removing readiness or applying backpressure without killing every application replica. Keep the roles distinct: health signals (active probes and passive outcomes) are _evidence_; readiness is the new-work eligibility _decision_ fed by that evidence; liveness is the restart _decision_ fed by process state. Conflating evidence with either decision causes flapping or restart loops.
 
 Use enough consecutive evidence and stabilization to avoid flapping, while keeping failure detection responsive. Health probes themselves consume resources and can produce synchronized pressure. Account for route-specific failures, local dependency failures, and the difference between an unhealthy endpoint and a healthy endpoint rejecting overload.
 
@@ -120,7 +124,7 @@ For unsafe operations, use an idempotency key or equivalent deduplication protoc
 - Do not automatically retry authentication failures, validation failures, or most deterministic application errors.
 - Preserve correlation context while distinguishing attempts, so operators can see amplification rather than counting only independent user requests.
 
-Circuit breakers temporarily stop calls likely to fail, reducing pressure and latency; they need bounded probes to test recovery and should be scoped to the dependency and operation. Concurrency limits cap in-flight work, while bounded queues and backpressure prevent waiting work from consuming unlimited memory. When capacity is exhausted, shed or defer work using the protocol's explicit overload signals rather than accepting work that can only time out.
+Circuit breakers temporarily stop calls likely to fail, reducing pressure and latency; they need bounded probes to test recovery and should be scoped to the dependency and operation. Concurrency limits cap in-flight work, while bounded queues and backpressure prevent waiting work from consuming unlimited memory. When capacity is exhausted, shed or defer work using the protocol's explicit overload signals rather than accepting work that can only time out. Treat these controls as one feedback loop, not independent knobs: retries multiply attempts, added attempts saturate endpoints, saturation produces more failures and timeouts, and breakers and shedding are what stop that loop from consuming the capacity that remains.
 
 ## Distinguish adjacent capabilities
 
