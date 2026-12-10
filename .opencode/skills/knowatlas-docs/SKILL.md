@@ -142,6 +142,11 @@ anchor links are part of the contract.
 3. **Fix surgically**, then re-test the changed questions with a fresh reader.
 4. **Run what the doc runs:** execute example commands when the local tooling supports
    them (record versions); otherwise mark the snippet `NOT RUN` with prerequisites.
+   When local tooling is older than an example requires (for example OpenSSL 3.5+
+   for ML-DSA/ML-KEM examples), verify in a disposable container instead of skipping:
+   `docker run --rm fedora:43 bash -lc 'dnf install -y openssl && …'` — feed
+   passphrases via stdin as a user would at the interactive prompt, and confirm the
+   output matches what the doc claims (algorithm names, verify-OK lines).
 5. **Link hygiene:** build validates internal links/anchors; periodically re-check
    external URLs for link rot (RFC/NIST/governance links rot silently).
 
