@@ -412,7 +412,7 @@ export default function KeyGenerator() {
       group.push(option);
       groups.set(option.group, group);
     }
-    return [...groups.entries()];
+    return Array.from(groups.entries());
   }, []);
 
   function handleAlgorithmChange(nextId: AlgorithmId) {
