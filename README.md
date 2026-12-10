@@ -58,6 +58,8 @@ description: Connect metrics, logs, and traces to the behavior of a web system.
 
 Keep article `sidebar_position` values scoped to their topic. No sidebar edit is needed when adding articles or topics; homepage and footer links are only for content you want to feature.
 
+Agents working in this repository should load the project skill at `.opencode/skills/knowatlas-docs/SKILL.md`; it encodes the writing, structure, diagram, and verification conventions summarized above.
+
 ## Toolchain note
 
 The site uses TypeScript 7 with the recommended Docusaurus compiler settings kept directly in `tsconfig.json`. The current `@docusaurus/tsconfig` preset still includes `baseUrl`, which TypeScript 7 has removed.
