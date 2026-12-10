@@ -23,6 +23,10 @@ The **Quiz** page (`/quiz`, linked from the top navigation) generates self-test 
 
 Progress — the quiz in progress (resumable after reload), completed attempts, per-guide accuracy, and history — is stored only in the browser under the `localStorage` key `knowatlas-quiz:v1`. There is no account and nothing is sent to a server. The dashboard's **Reset all quiz progress** deletes it. A deep link pre-fills the setup with one guide: `/quiz?guide=networking/reverse-proxies`.
 
+## Browser login tool
+
+The **Browser login tool** (`/tools/browser-login`, linked from the top navigation) runs the browser-only public-client sign-in flow — OpenID Connect authorization code with PKCE, or OAuth 2.0 only — against an authorization server you configure: discovery with exact issuer matching, redirect sign-in at the provider, direct token exchange, ID-token signature/claims validation against the provider JWKS, UserInfo, and RP-initiated logout. Implementation lives in `src/components/browser-login/` (`oidc.ts` holds the protocol helpers). PKCE verifier/state/nonce live in `sessionStorage` only for the redirect round-trip; tokens are kept in page memory only and are never stored or sent anywhere except the configured provider endpoints. The tool is a demonstration against OPs configured for browser public clients — it never asks for a password or client secret.
+
 ## Verify
 
 ```sh

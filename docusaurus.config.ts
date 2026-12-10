@@ -98,6 +98,11 @@ const config: Config = {
           label: 'Quiz',
           position: 'left',
         },
+        {
+          to: '/tools/browser-login',
+          label: 'Browser login',
+          position: 'left',
+        },
       ],
     },
     footer: {
@@ -113,6 +118,10 @@ const config: Config = {
             {
               label: 'Quiz',
               to: '/quiz',
+            },
+            {
+              label: 'Browser login tool',
+              to: '/tools/browser-login',
             },
             {
               label: 'Authentication & Authorization',

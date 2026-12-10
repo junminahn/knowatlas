@@ -120,6 +120,7 @@ description: One sentence answering what the reader learns; used for search and 
 | GNAP/UMA/AuthZEN                   | `docs/identity-protocols/negotiated-authorization.md`                                                          |
 | Verifiable credentials/OpenID4VC   | `docs/identity-protocols/verifiable-credentials.md`                                                            |
 | Browser credential custody         | `docs/authentication/flow-patterns.md` (protocols define messages; custody stays with the auth topic)          |
+| Browser-only login tool            | `src/components/browser-login/` (page: `src/pages/tools/browser-login.tsx`)                                    |
 
 Use relative `.md` links (Docusaurus resolves them and the build validates anchors).
 Recompute the target heading slug after any heading rename and update inbound links —
@@ -187,6 +188,25 @@ anchor links are part of the contract.
   later edited. Never add accounts, server sync, or analytics to this without
   a deliberate design change — the privacy promise is part of the feature.
 - Deep link: `/quiz?guide=<guideId>` pre-fills the setup with that guide.
+
+## Browser login tool
+
+- The tool (`/tools/browser-login`) runs the browser-only public-client flow
+  (OIDC authorization code + PKCE, or OAuth-only) against an OP the user
+  configures: discovery with exact issuer matching, PKCE/state/nonce in
+  `sessionStorage` only for the redirect round-trip, direct token exchange,
+  ID-token verification against the OP JWKS plus claims checks, UserInfo,
+  and RP-initiated logout.
+- **Non-negotiable privacy/custody rules:** tokens live in page memory only
+  (never localStorage, never sent anywhere except the configured OP
+  endpoints); passwords only ever at the OP; the page warns that tokens are
+  secrets and that clearing local state does not revoke them. Never add a
+  backend, credential storage, or a bundled demo OP credential — the
+  user-supplied OP/client configuration is the feature.
+- Verify changes with a local mock OP (discovery/JWKS/authorize/token/
+  userinfo with CORS) driven headlessly: discovery checks pass, redirect
+  callback exchanges the code, ID-token validation passes, UserInfo sub
+  matches, and the session resumes correctly after reload.
 
 ## Build, commit, publish
 
