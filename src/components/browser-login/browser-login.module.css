@@ -1,0 +1,240 @@
+.tool {
+  --tool-border: var(--ifm-color-emphasis-300);
+  --tool-muted: var(--ifm-color-emphasis-600);
+  --tool-surface: var(--ifm-background-surface-color);
+  --tool-pass-bg: rgb(23 107 91 / 10%);
+  --tool-fail-bg: rgb(190 40 40 / 10%);
+  margin: 1.5rem 0 2rem;
+}
+
+[data-theme='dark'] .tool {
+  --tool-pass-bg: rgb(124 203 178 / 14%);
+  --tool-fail-bg: rgb(255 120 120 / 14%);
+}
+
+.warning {
+  border: 1px solid var(--ifm-color-warning);
+  background: rgb(255 186 0 / 10%);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.error {
+  border: 1px solid var(--ifm-color-danger);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.notice {
+  border: 1px solid var(--tool-border);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  background: var(--tool-pass-bg);
+}
+
+.card {
+  background: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.card h2,
+.card h3 {
+  margin-top: 0;
+}
+
+.muted {
+  color: var(--tool-muted);
+}
+
+.hint {
+  color: var(--tool-muted);
+  font-size: 0.9rem;
+  margin: 0.35rem 0 0;
+}
+
+.modeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.modeOption {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.field input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--tool-border);
+  border-radius: 0.5rem;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.button {
+  padding: 0.55rem 1.05rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--tool-border);
+  background: var(--tool-surface);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.primaryButton {
+  background: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.smallButton {
+  padding: 0.25rem 0.7rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--tool-border);
+  background: var(--tool-surface);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.busy {
+  margin: 0.8rem 0 0;
+  font-style: italic;
+}
+
+.checks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.checks li {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.checkPass {
+  background: var(--tool-pass-bg);
+}
+
+.checkFail {
+  background: var(--tool-fail-bg);
+}
+
+.badge {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  margin-top: 0.1rem;
+}
+
+.checkDetail {
+  color: var(--tool-muted);
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.claimsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.5rem;
+}
+
+.claimsTable th,
+.claimsTable td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--tool-border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.claimsTable th {
+  width: 11rem;
+}
+
+.tokenBox {
+  border: 1px solid var(--tool-border);
+  border-radius: 0.6rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.9rem;
+  overflow-x: auto;
+}
+
+.tokenHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.tokenValue {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 0.85rem;
+}
+
+.passText {
+  font-weight: 600;
+}
+
+.failText {
+  font-weight: 600;
+  color: var(--ifm-color-danger);
+}
+
+.failInline {
+  color: var(--ifm-color-danger);
+  font-weight: 600;
+}
