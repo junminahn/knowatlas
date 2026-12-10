@@ -5,6 +5,8 @@ sidebar_position: 1
 description: Understand how certificates bind public keys to identities, how CSRs and CAs fit together, and what certificate encodings and extensions mean.
 ---
 
+import { SignatureRolesDiagram, TrustChainDiagram } from '@site/src/components/diagrams/pki';
+
 # X.509 certificates and PKI
 
 An X.509 certificate is a signed data structure that binds a **public key** to a subject and a set of constraints. A public key infrastructure (PKI) is the broader system that issues, distributes, validates, renews, and revokes those certificates.
@@ -55,6 +57,8 @@ Certificate work often mixes three different algorithm fields:
 | **Certificate signature algorithm** | Issuing CA using its own private key        | ECDSA with SHA-384, RSA-PSS, or another supported algorithm |
 
 They do not have to match. An RSA subject key can appear in a certificate signed by an ECDSA CA. Requesting SHA-256 for a CSR does not require the CA to use RSA or SHA-256 for the issued certificate.
+
+<SignatureRolesDiagram />
 
 The historical name `sha256WithRSAEncryption` denotes an RSA PKCS #1 v1.5 signature using SHA-256. It does **not** mean that the certificate or CSR is encrypted. Many signature schemes incorporate hashing, but algorithms such as Ed25519 and ML-DSA define their own signing procedure rather than accepting an arbitrary separate digest option. See [cryptographic foundations](../overview.md#digital-signatures) and [choosing cryptographic algorithms](../algorithms.md#digital-signatures).
 
@@ -122,15 +126,7 @@ See [encoding versus encryption and hashing](../overview.md#encoding-is-not-a-se
 
 A common TLS chain is:
 
-```text
-Configured trust anchor (root CA)
-              │ signs
-        Intermediate CA
-              │ signs
-       End-entity certificate
-              │ identifies
-       Service name + public key
-```
+<TrustChainDiagram />
 
 The root is trusted because it was securely installed in a trust store, not because the server presented it. A server commonly sends the leaf certificate and required intermediates; the relying party uses its own trust anchors.
 

@@ -5,6 +5,8 @@ sidebar_position: 3
 description: Apply standard cryptographic patterns to transport, passwords, stored data, API tokens, hybrid encryption, random tokens, and key rotation.
 ---
 
+import { EnvelopeEncryptionDiagram, KeyRotationTimelineDiagram } from '@site/src/components/diagrams/crypto';
+
 # Application cryptography patterns
 
 Most applications should compose established protocols and high-level library operations, not design new cryptography. This guide maps common application needs to practical patterns and the operational decisions that make them safe.
@@ -122,17 +124,7 @@ Envelope encryption separates the keys that protect data from the keys that prot
 
 A common flow is:
 
-```text
-Generate a random DEK
-       ↓
-Encrypt data with the DEK + AEAD
-       ↓
-Wrap the DEK with the KEK through the KMS/HSM
-       ↓
-Store ciphertext + wrapped DEK + key IDs + format/nonce metadata
-       ↓
-Erase plaintext key material where the runtime and library permit
-```
+<EnvelopeEncryptionDiagram />
 
 Decryption authorizes an unwrap operation with the KMS/HSM and then decrypts locally. The application never needs to export the KEK.
 
@@ -192,6 +184,8 @@ A typical rotation runbook is:
 4. **Re-encrypt or re-wrap** existing data gradually, tracking completion and failures.
 5. **Disable legacy writes** once all writers deploy the new policy.
 6. **Retire legacy decryption** only after backups, replicas, delayed jobs, exports, and recovery paths no longer need it.
+
+<KeyRotationTimelineDiagram />
 
 Rotating a KEK may only require re-wrapping DEKs, not decrypting every record. Rotating a DEK normally requires re-encryption or a documented new-data-only strategy. If nonce uniqueness was tied to a counter, a new key requires a new, explicitly defined counter namespace.
 

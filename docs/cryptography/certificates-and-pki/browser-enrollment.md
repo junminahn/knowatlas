@@ -5,6 +5,8 @@ sidebar_position: 6
 description: Evaluate Web Crypto, JavaScript, and WebAssembly for local key generation and CSR creation without confusing browser capability with PKI trust.
 ---
 
+import { BrowserEnrollmentDiagram } from '@site/src/components/diagrams/pki';
+
 # Browser-based key generation and enrollment
 
 A browser application can generate a key pair, construct a CSR, submit it to an enrollment service, and receive an issued certificate. It does not need to run OpenSSL locally. It does need a carefully designed boundary between browser code, private-key storage, the enrollment backend, and the CA.
@@ -13,23 +15,7 @@ This pattern is most relevant to managed user or device enrollment. It is usuall
 
 ## Draw the trust architecture first
 
-```text
-Browser origin
-  ├─ Generate or access a key pair
-  ├─ Export the public key—not the private key
-  ├─ Construct and sign a PKCS #10 CSR
-  └─ Submit CSR over authenticated HTTPS
-                    ↓
-Enrollment backend
-  ├─ Authenticate the user or device
-  ├─ Authorize every requested identity and usage
-  ├─ Validate CSR structure and proof of possession
-  ├─ Apply server-owned certificate policy
-  └─ Submit approved request to the CA
-                    ↓
-Issued public certificate
-  └─ Return certificate and chain to the intended endpoint
-```
+<BrowserEnrollmentDiagram />
 
 The CSR signature proves possession of the private key corresponding to the CSR. It does not authenticate the browser user or authorize the requested DNS names, device identity, or certificate purpose. The enrollment backend must enforce those policies independently.
 

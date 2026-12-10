@@ -5,23 +5,13 @@ sidebar_position: 3
 description: Understand origin-side routing, TLS termination, trusted forwarding headers, protocol translation, streaming limits, caching, and origin-bypass risks.
 ---
 
+import { ReverseProxyTlsDiagram } from '@site/src/components/diagrams/networking';
+
 # Reverse proxies
 
 A reverse proxy accepts client requests for an origin and forwards them to another server selected by the origin operator. Clients normally address the public origin rather than explicitly choosing the proxy, and may have no knowledge of the backends behind it.
 
 This matches the HTTP **gateway** role in [RFC 9110 section 3.7](https://datatracker.ietf.org/doc/html/rfc9110#section-3.7): toward the client, the intermediary acts as an origin server; behind it, another server supplies content. “Reverse proxy” emphasizes deployment direction, while routing, load balancing, caching, and security inspection are optional capabilities.
-
-```text
-Client --> Public origin interface
-              |
-              v
-         Reverse proxy ------> Backend A
-              |  \----------> Backend B
-              |
-       TLS, routing, limits,
-       forwarding metadata,
-       optional cache/policy
-```
 
 The proxy is a server on the client-facing connection and usually a client on its backend connection. Those hops have distinct peers, certificates, protocol settings, and failure modes.
 
@@ -47,6 +37,8 @@ Preserve or deliberately reconstruct the original target when generating redirec
 | **TLS termination**   | TLS ends at the proxy.                                               | Often plaintext HTTP, or a separately protected connection. | The proxy can inspect HTTP; plaintext exists at the proxy and on any unprotected next hop.                |
 | **TLS passthrough**   | The proxy relays encrypted transport without terminating origin TLS. | The origin is the client's TLS endpoint.                    | End-to-end TLS is preserved, but HTTP host, path, and headers are unavailable to a blind relay.           |
 | **TLS re-encryption** | TLS ends at the proxy.                                               | The proxy creates and validates a second TLS session.       | Both hops are encrypted, but the proxy is still a trusted plaintext endpoint; this is not end-to-end TLS. |
+
+<ReverseProxyTlsDiagram />
 
 Passthrough routing may use transport or TLS handshake metadata such as SNI, subject to its visibility and policy. That is not equivalent to validating the HTTP `Host` after decryption. Conversely, termination enables HTTP routing but makes private keys and plaintext available to the proxy.
 

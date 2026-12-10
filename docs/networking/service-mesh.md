@@ -5,6 +5,8 @@ sidebar_position: 7
 description: Evaluate service mesh data planes, control planes, proxy placement, workload identity, resilience, telemetry, egress, migration, and operational tradeoffs.
 ---
 
+import { ServiceMeshPlacementDiagram } from '@site/src/components/diagrams/networking';
+
 # Service mesh architecture
 
 A **service mesh** is service-networking infrastructure that mediates communication and centrally manages concerns such as discovery, routing, workload identity, security policy, resilience, and telemetry. It moves some functions out of individual application libraries into a data plane controlled as a fleet.
@@ -45,6 +47,8 @@ Compromise of a control plane can redirect or intercept many workloads, so prote
 ## Compare proxy placement models
 
 NIST SP 800-233 analyzes service mesh proxy models through their threat profiles rather than declaring one universally best. The useful comparison is where mediation occurs, which identities and tenants share a proxy, and what happens when that component fails.
+
+<ServiceMeshPlacementDiagram />
 
 | Model                                                | Potential advantages                                                                                                           | Security, failure, and resource tradeoffs                                                                                                                                       |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

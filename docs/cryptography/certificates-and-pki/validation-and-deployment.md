@@ -5,6 +5,8 @@ sidebar_position: 3
 description: Validate trust paths and service identity, deploy complete chains, understand revocation limits, and diagnose common TLS certificate failures.
 ---
 
+import { ValidationGatesDiagram } from '@site/src/components/diagrams/pki';
+
 # Certificate validation and deployment
 
 A certificate is useful only when a relying party can validate it for the **intended purpose and identity**. Installing a certificate without checking that path can produce intermittent failures across browsers, runtimes, proxies, and service clients.
@@ -19,6 +21,8 @@ TLS authentication combines distinct operations:
 2. **Path validation:** apply X.509 signatures, validity, constraints, policies, usages, and revocation policy to a candidate path.
 3. **Application identity and purpose:** verify that the leaf is acceptable for the intended protocol, service name, and operation.
 4. **Private-key possession:** require the peer to prove control of the leaf's private key during the TLS handshake.
+
+<ValidationGatesDiagram />
 
 Application authorization happens afterward and is a separate decision. Encryption to an unauthenticated endpoint is not sufficient. Conversely, a familiar hostname in a certificate does not repair an untrusted or invalid chain.
 

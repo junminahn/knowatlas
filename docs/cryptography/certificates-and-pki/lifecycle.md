@@ -5,6 +5,8 @@ sidebar_position: 4
 description: Design certificate enrollment, renewal, rekeying, rollover, revocation, inventory, recovery, and CA operations as repeatable system processes.
 ---
 
+import { LifecycleTimelinesDiagram } from '@site/src/components/diagrams/pki';
+
 # Certificate lifecycle and PKI operations
 
 Certificate failures are often process failures rather than algorithm failures: an owner leaves, a renewal job loses access, a chain changes unexpectedly, or one replica keeps serving an old credential. Treat certificates and their keys as managed assets with explicit lifecycles.
@@ -120,6 +122,8 @@ Test failure paths such as denied DNS challenges, unreachable CA services, chang
 Renewal and rekeying are independent. Rekeying does not revoke a stolen old key, and revocation does not deploy a replacement.
 
 For an uninterrupted end-entity change, overlap old and new validity where policy allows, deploy before expiry, verify, and then retire the old credential. For a CA or trust-anchor change, map every relying party first. A dual-trust or staged migration may be necessary; cross-signing can create multiple valid paths and must be tested with actual path builders.
+
+<LifecycleTimelinesDiagram />
 
 Avoid broad, long-lived certificate or public-key pinning in ordinary web applications. It can turn routine renewal into an outage and is not a substitute for normal validation. If a controlled protocol genuinely requires pinning, define backup keys, update delivery, expiry behavior, and emergency recovery as part of the protocol.
 

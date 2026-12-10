@@ -5,6 +5,8 @@ sidebar_position: 9
 description: Distinguish routing, address translation, proxies, firewalls, VPNs, and identity-aware access by their actual traffic and trust behavior.
 ---
 
+import { NatRouterProxyDiagram } from '@site/src/components/diagrams/networking';
+
 # NAT, firewalls, VPNs, and related boundaries
 
 Networking products often bundle several boundary functions under names such as gateway, firewall, or secure access. Compare them by what they terminate, rewrite, inspect, authorize, and log—not by the appliance label or an assumed protocol layer.
@@ -21,6 +23,8 @@ An **IP router** forwards packets between networks using routing state. “Defau
 | **Reverse proxy / HTTP gateway**       | Accepts inbound client connections and originates upstream requests                        | HTTP semantics                                               | Present a server-side entry point, route requests, and offload connection work. |
 
 NAT preserves packet-flow semantics more than message semantics: it does not inherently parse a URL, choose an upstream by `Host`, or sanitize an HTTP header. A proxy terminates one application association and creates another, so it can understand and alter messages. Transparent interception and transport-level proxies blur the operational picture, making observed behavior more reliable than the label.
+
+<NatRouterProxyDiagram />
 
 NAT is not automatically a firewall, authentication system, or anonymity service. A translation may incidentally prevent some unsolicited inbound packets, but that side effect is not a complete inbound or outbound security policy.
 
