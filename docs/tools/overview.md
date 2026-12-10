@@ -1,6 +1,6 @@
 # Interactive tools
 
-Several guides teach concepts you can also run: an authorization flow you can sign in with, keys you can generate, questions you can answer. Those experiences are encapsulated as reusable React components that live both here in the Tools topic — discovered through the same sidebar as every guide — and embedded in the guide sections where they are contextually useful. One implementation serves both surfaces; there is no separate demo fork.
+Several guides teach concepts you can also run: an authorization flow you can sign in with, keys you can generate, questions you can answer. Those experiences are encapsulated as reusable React components that live both here in the Tools topic — discovered through the Tools sidebar that the top-navigation **Tools** item opens — and embedded in the guide sections where they are contextually useful. One implementation serves both surfaces; there is no separate demo fork.
 
 *Audience: readers who learn by running the flow. Assumes: nothing — each tool article links the guide that explains its protocol or algorithm choices.*
 
