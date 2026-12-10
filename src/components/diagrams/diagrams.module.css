@@ -1,0 +1,173 @@
+.figure {
+  --diag-ink: var(--ifm-font-color-base);
+  --diag-muted: var(--ifm-color-emphasis-700);
+  --diag-border: var(--ifm-color-emphasis-400);
+  --diag-box: var(--ifm-background-surface-color);
+  --diag-accent: var(--ifm-color-primary);
+  --diag-accent-fill: rgb(23 107 91 / 9%);
+  --diag-muted-fill: var(--ifm-color-emphasis-100);
+  --diag-warn-fill: rgb(217 119 6 / 10%);
+  --diag-warn-border: rgb(217 119 6 / 55%);
+  --diag-danger-fill: rgb(220 38 38 / 7%);
+  --diag-danger-border: rgb(220 38 38 / 45%);
+  --diag-halo: var(--ifm-background-color);
+
+  margin-block: 1.75rem;
+}
+
+[data-theme='dark'] .figure {
+  --diag-accent-fill: rgb(124 203 178 / 13%);
+  --diag-muted-fill: var(--ifm-color-emphasis-100);
+  --diag-warn-fill: rgb(245 179 66 / 10%);
+  --diag-danger-fill: rgb(248 113 113 / 9%);
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0.75rem;
+  background: var(--ifm-background-surface-color);
+  padding: 0.5rem;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 40rem;
+  font-family: var(--ifm-font-family-base);
+}
+
+.caption {
+  margin-block-start: 0.65rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.box {
+  fill: var(--diag-box);
+  stroke: var(--diag-border);
+  stroke-width: 1.5;
+}
+
+.boxAccent {
+  fill: var(--diag-accent-fill);
+  stroke: var(--diag-accent);
+  stroke-width: 1.75;
+}
+
+.boxMuted {
+  fill: var(--diag-muted-fill);
+  stroke: var(--diag-border);
+  stroke-width: 1.5;
+}
+
+.boxWarn {
+  fill: var(--diag-warn-fill);
+  stroke: var(--diag-warn-border);
+  stroke-width: 1.75;
+}
+
+.boxDanger {
+  fill: var(--diag-danger-fill);
+  stroke: var(--diag-danger-border);
+  stroke-width: 1.75;
+}
+
+.zone {
+  fill: none;
+  stroke: var(--diag-border);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 6;
+}
+
+.zoneAccent {
+  stroke: var(--diag-accent);
+}
+
+.nodeTitle {
+  fill: var(--diag-ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nodeLine {
+  fill: var(--diag-muted);
+  font-size: 15px;
+}
+
+.small {
+  font-size: 12.5px;
+}
+
+.mono {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 13.5px;
+}
+
+.zoneLabel {
+  fill: var(--diag-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.arrowLine {
+  fill: none;
+  stroke: var(--diag-accent);
+  stroke-width: 2;
+}
+
+.arrowDashed {
+  stroke-dasharray: 6 5;
+}
+
+.arrowReverse {
+  fill: none;
+  stroke: var(--diag-muted);
+  stroke-width: 1.75;
+}
+
+.arrowLabel {
+  fill: var(--diag-ink);
+  font-size: 14px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--diag-halo);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.arrowSubLabel {
+  fill: var(--diag-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  paint-order: stroke;
+  stroke: var(--diag-halo);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.badgeCircle {
+  fill: var(--diag-accent);
+}
+
+.badgeText {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+[data-theme='dark'] .badgeText {
+  fill: #0b2421;
+}
+
+.tick {
+  stroke: var(--diag-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
