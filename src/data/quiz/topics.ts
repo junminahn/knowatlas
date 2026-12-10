@@ -84,6 +84,7 @@ export const QUIZ_TOPICS: QuizTopic[] = [
           guide('networking/service-mesh', 'Service mesh architecture'),
           guide('networking/cdn-and-waf', 'CDNs, WAFs, and edge delivery'),
           guide('networking/nat-firewalls-and-vpns', 'NAT, firewalls, VPNs, and related boundaries'),
+          guide('networking/realtime-sync', 'Keeping browser and backend state in sync'),
           guide('networking/architecture-selection', 'Choosing and operating a traffic architecture'),
         ],
       },

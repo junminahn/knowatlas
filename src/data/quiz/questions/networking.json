@@ -898,5 +898,95 @@
     ],
     "correctIndex": 0,
     "explanation": "A control correct in isolation can be bypassed when two tiers decode the same request differently. Composition testing should also cover cache poisoning, direct-origin access, forwarded headers, and upgrade handling."
+  },
+  {
+    "id": "net-realtime-sync-q1",
+    "guideId": "networking/realtime-sync",
+    "anchor": "polling-short-and-long",
+    "difficulty": "foundational",
+    "stem": "A dashboard only needs values refreshed within about a minute and many clients poll it. What freshness bound and cost does short polling have?",
+    "options": [
+      "Worst-case staleness is roughly the polling interval plus request duration, paid for with requests from every client even while nothing changes; jitter the interval and slow down in hidden tabs.",
+      "Updates arrive instantly at no idle cost because the backend pushes to the browser between scheduled requests.",
+      "Conditional requests with ETag eliminate the request count, leaving only payload savings needed.",
+      "Short polling holds each request open until data appears, so few requests are exchanged."
+    ],
+    "correctIndex": 0,
+    "explanation": "An event just after a poll waits almost a full interval. Conditional requests shrink payloads, not request count, and holding requests open describes long polling."
+  },
+  {
+    "id": "net-realtime-sync-q2",
+    "guideId": "networking/realtime-sync",
+    "anchor": "reaching-a-closed-browser-web-push",
+    "difficulty": "foundational",
+    "stem": "An application must alert a user even when no browser page is open. Which mechanism fits, and how should its payload be treated?",
+    "options": [
+      "A long-polling request held open by the closed page, with the full state in every response.",
+      "Web push through a push service to a service worker, treated as a wake-up hint to fetch authoritative state on open, because delivery is asynchronous and best-effort.",
+      "A backend webhook addressed directly to the browser page, which receives it even while closed.",
+      "Server-Sent Events (SSE), because EventSource reconnects after the page closes."
+    ],
+    "correctIndex": 1,
+    "explanation": "Web push is the only listed mechanism that reaches a closed browser, via a push service and the service worker. Webhooks are backend-to-backend and cannot address a page; SSE and long polling need an open connection."
+  },
+  {
+    "id": "net-realtime-sync-q3",
+    "guideId": "networking/realtime-sync",
+    "anchor": "one-way-streaming-sse-and-fetch-streams",
+    "difficulty": "intermediate",
+    "stem": "A Server-Sent Events (SSE) connection drops and the browser reconnects with Last-Event-ID. When does the client resume from that cursor instead of restarting?",
+    "options": [
+      "Whenever the browser reconnects, because the event stream is stored by the browser indefinitely.",
+      "Only when the backend retained events by identifier past the cursor and can replay after it — otherwise it must answer with a fresh snapshot at a new cursor.",
+      "Only if the client sent its own heartbeat messages during the outage.",
+      "Whenever heartbeats were commented back to the browser, because comments carry event state."
+    ],
+    "correctIndex": 1,
+    "explanation": "EventSource automatically sends the last applied event identifier, but replay depends on server-side retention. Heartbeat comments prove liveness; they do not store events."
+  },
+  {
+    "id": "net-realtime-sync-q4",
+    "guideId": "networking/realtime-sync",
+    "anchor": "authenticate-the-connection-authorize-every-message",
+    "difficulty": "intermediate",
+    "stem": "A WebSocket handshake succeeded with ambient session cookies. What must the server still do about origin and authorization?",
+    "options": [
+      "Nothing: WebSocket handshakes are preflighted like Cross-Origin Resource Sharing (CORS) requests, so a successful handshake authorizes all messages.",
+      "Validate the Origin header against an allowlist on the handshake and authorize each subscription and message, because handshakes are not CORS-preflighted and authentication does not imply per-topic permission.",
+      "Accept any Origin because browsers always send cookies only to origins the user trusts.",
+      "Authorize once at connect and never recheck, since connections are short-lived."
+    ],
+    "correctIndex": 1,
+    "explanation": "Without origin validation, another site can open a socket with the victim's ambient cookies (Cross-Site WebSocket Hijacking). Per-subscription and per-message authorization remains necessary, and long-lived connections need revalidation when grants end."
+  },
+  {
+    "id": "net-realtime-sync-q5",
+    "guideId": "networking/realtime-sync",
+    "anchor": "make-reconnects-resume-not-restart",
+    "difficulty": "advanced",
+    "stem": "After an outage, clients reconnect and re-snapshot while live events are also arriving. Which ordering prevents missed or duplicated application of events?",
+    "options": [
+      "Apply live events immediately and discard the snapshot, because cursors make duplicates impossible.",
+      "Promise exactly-once delivery end to end and skip deduplication.",
+      "Take a snapshot at a stated cursor, then apply only retained or buffered events after that cursor, with idempotent application so replays converge.",
+      "Use wall-clock timestamps as the only cursor, because clocks never skew across servers."
+    ],
+    "correctIndex": 2,
+    "explanation": "Snapshot-at-cursor plus events-after-cursor closes the race between snapshot and subscription. Delivery is at-least-once in practice, so deduplication and idempotent upserts/deletes — not exactly-once promises — keep state correct."
+  },
+  {
+    "id": "net-realtime-sync-q6",
+    "guideId": "networking/realtime-sync",
+    "anchor": "scale-fan-out-beyond-one-instance",
+    "difficulty": "advanced",
+    "stem": "A user's WebSocket is held by backend instance A, but the event occurs on instance B, and sticky load balancing keeps the user on A. Why might the user never receive it, and what fixes delivery?",
+    "options": [
+      "Sticky placement guarantees same-instance delivery, so the event must have been malformed.",
+      "Stickiness routes connections, not events: delivery needs a shared pub/sub path every instance subscribes to, plus a perishable registry mapping users to the instance holding their connection.",
+      "The browser should open one socket per backend instance so every event path is direct.",
+      "Long polling avoids fan-out because held requests are delivered by the load balancer to the right instance."
+    ],
+    "correctIndex": 1,
+    "explanation": "Instance-local connections require shared fan-out: publish to a broker/topic all instances consume, deliver to locally held connections via the connection registry, and treat stale registry entries as resync triggers rather than silent loss."
   }
 ]
