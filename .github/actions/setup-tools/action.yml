@@ -1,0 +1,16 @@
+name: Setup Tools
+description: Setup required tools in the workspace
+
+runs:
+  using: composite
+  steps:
+  - name: Setup Tools
+    uses: egose/actions/asdf-tools@0e43440beeb97fe9057856ef1de9e970d0b67b77
+    with:
+      github-token: ${{ github.token }}
+
+  - name: Install python tools
+    run: |
+      pip install -r requirements.txt
+      asdf reshim
+    shell: bash

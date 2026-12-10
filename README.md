@@ -1,0 +1,63 @@
+# The Knowledge Atlas
+
+A Docusaurus field guide to practical web architecture. Current topics cover browser ↔ backend authentication and authorization, cryptographic foundations, algorithm selection, and application patterns, X.509 certificates and public key infrastructure, and networking and traffic management.
+
+## Develop
+
+Requires Node.js 20.19 or newer and pnpm. Tool versions are pinned in `.tool-versions` (Node.js, Python, pnpm, and gitleaks) for [asdf](https://asdf-vm.com/):
+
+```sh
+asdf install
+pip install -r requirements.txt
+pre-commit install
+pre-commit install --hook-type commit-msg
+pnpm install
+pnpm start
+```
+
+Docusaurus serves the site at `http://localhost:3000` with live reload.
+
+## Verify
+
+```sh
+pnpm typecheck
+pnpm build
+```
+
+Or run both checks with `pnpm lint`. Formatting is enforced by pre-commit (Prettier for code and documents, YAML formatting for workflow files); `pnpm format` and `pnpm format:check` run the same Prettier configuration locally. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) via commitlint (see `commitlint.config.mjs`).
+
+## CI/CD
+
+This is a documentation-only repository: there is no release, tagging, or changelog automation.
+
+- `Lint and Build` (`.github/workflows/ci.yml`) runs on pushes and pull requests to `main`: checkout, tool setup from `.tool-versions`, frozen pnpm install, then `pnpm lint` (TypeScript check plus a production build, which also validates links).
+- `Check code/commit conventions` (`.github/workflows/pre-commit.yml`) runs the pre-commit hooks on pushes and pull requests to `main`. On pushes it may commit hook fixes (such as formatting) back to the branch; on pull requests it only reports.
+- `Publish Docusaurus via GitHub Pages` (`.github/workflows/deploy.yml`) runs on pushes to `main` and manual dispatch: it builds the site and deploys it to GitHub Pages. Enable it in the repository settings under **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Shared setup lives in `.github/actions/setup-tools` (asdf tools plus `requirements.txt`) and `.github/actions/setup-npm` (frozen pnpm install with caching).
+
+## Deployment configuration
+
+Set `DOCS_URL` to the public site origin and, when hosted below a subpath, set `DOCS_BASE_URL` (for example, `/knowatlas/`). In GitHub Actions, set the repository variables `DOCS_URL` and `DOCS_BASE_URL` to override the origin and base path detected from GitHub Pages (for example, for a custom domain); when they are unset, the deploy workflow derives both from the Pages configuration.
+
+Content lives in `docs/`; the landing page is `src/pages/index.tsx`.
+
+## Add a topic
+
+Each top-level folder under `docs/` is a topic with its own `_category_.json` metadata and generated landing page. The sidebar and `/docs` topic index are generated automatically. Nested collections such as `docs/cryptography/certificates-and-pki/` use the same metadata pattern and are also discovered automatically.
+
+Use `docs/authentication/`, `docs/cryptography/`, and `docs/networking/` as complete examples. To add another topic, create its folder and `_category_.json`, then add the first article. For example, a future observability topic could begin with:
+
+```md
+---
+title: Observability foundations
+sidebar_position: 1
+description: Connect metrics, logs, and traces to the behavior of a web system.
+---
+```
+
+Keep article `sidebar_position` values scoped to their topic. No sidebar edit is needed when adding articles or topics; homepage and footer links are only for content you want to feature.
+
+## Toolchain note
+
+The site uses TypeScript 7 with the recommended Docusaurus compiler settings kept directly in `tsconfig.json`. The current `@docusaurus/tsconfig` preset still includes `baseUrl`, which TypeScript 7 has removed.

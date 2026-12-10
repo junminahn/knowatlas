@@ -1,0 +1,12 @@
+{
+  "label": "Certificates & PKI",
+  "position": 4,
+  "collapsible": true,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "Certificates and public key infrastructure",
+    "description": "Understand X.509 certificates, certificate requests, trust chains, deployment, lifecycle operations, and browser-based enrollment.",
+    "slug": "/cryptography/certificates-and-pki"
+  }
+}

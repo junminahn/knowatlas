@@ -1,0 +1,77 @@
+name: Publish Docusaurus via GitHub Pages
+
+on:
+  push:
+    branches:
+    - main
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      docs-url: ${{ steps.site-url.outputs.DOCS_URL }}
+      docs-base-url: ${{ steps.site-url.outputs.DOCS_BASE_URL }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+    - name: Setup Tools
+      uses: ./.github/actions/setup-tools
+
+    - name: Setup NPM Packages
+      uses: ./.github/actions/setup-npm
+
+    - name: Configure GitHub Pages
+      id: pages
+      uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+
+      # Repo variables DOCS_URL / DOCS_BASE_URL override the detected Pages
+      # origin and base path (for example, when served from a custom domain).
+    - name: Resolve site URL and base URL
+      id: site-url
+      env:
+        PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+        PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        DOCS_URL_VAR: ${{ vars.DOCS_URL }}
+        DOCS_BASE_URL_VAR: ${{ vars.DOCS_BASE_URL }}
+      run: |
+        docs_url="${DOCS_URL_VAR:-$PAGES_ORIGIN}"
+        if [ -n "$DOCS_BASE_URL_VAR" ]; then
+          docs_base_url="$DOCS_BASE_URL_VAR"
+        elif [ -n "$PAGES_BASE_PATH" ]; then
+          docs_base_url="${PAGES_BASE_PATH}/"
+        else
+          docs_base_url="/"
+        fi
+        {
+          printf 'DOCS_URL=%s\n' "$docs_url"
+          printf 'DOCS_BASE_URL=%s\n' "$docs_base_url"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Build the Docusaurus site
+      run: pnpm build
+      env:
+        DOCS_URL: ${{ steps.site-url.outputs.DOCS_URL }}
+        DOCS_BASE_URL: ${{ steps.site-url.outputs.DOCS_BASE_URL }}
+
+    - name: Upload GitHub Pages artifact
+      uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+      with:
+        path: ./build
+
+    - name: Deploy GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

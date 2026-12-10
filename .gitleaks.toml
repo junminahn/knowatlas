@@ -1,0 +1,15 @@
+title = "The Knowledge Atlas gitleaks configuration"
+
+# Scan with the default rule set. Documentation examples (JWTs, certificates,
+# and other illustrative values in docs/) are not secret sources; lockfiles
+# mirror the global `exclude` in .pre-commit-config.yaml.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Lockfiles and generated artifacts"
+paths = [
+  '''pnpm-lock\.yaml$''',
+  '''package-lock\.json$''',
+  '''yarn\.lock$''',
+]
