@@ -17,6 +17,12 @@ pnpm start
 
 Docusaurus serves the site at `http://localhost:3000` with live reload.
 
+## Quiz
+
+The **Quiz** page (`/quiz`, linked from the top navigation) generates self-test questions from the guides: choose topics or individual guides, a question count, difficulties (Foundational / Intermediate / Advanced), and Study mode (immediate feedback) or Exam mode (optionally timed, feedback at the end). Questions are hand-curated in `src/data/quiz/questions/*.json`, each citing the guide section it is drawn from; `pnpm quiz:validate` checks the bank (unique ids, one correct answer, anchors that resolve in the cited guide) and runs as part of `pnpm lint`.
+
+Progress — the quiz in progress (resumable after reload), completed attempts, per-guide accuracy, and history — is stored only in the browser under the `localStorage` key `knowatlas-quiz:v1`. There is no account and nothing is sent to a server. The dashboard's **Reset all quiz progress** deletes it. A deep link pre-fills the setup with one guide: `/quiz?guide=networking/reverse-proxies`.
+
 ## Verify
 
 ```sh

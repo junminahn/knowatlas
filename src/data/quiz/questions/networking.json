@@ -1,0 +1,302 @@
+[
+  {
+    "id": "net-overview-q1",
+    "guideId": "networking/overview",
+    "anchor": "use-the-http-definitions-precisely",
+    "difficulty": "foundational",
+    "stem": "In the Request for Comments (RFC) 9110 definitions, how does a tunnel differ from a proxy and a gateway in Hypertext Transfer Protocol (HTTP) terminology?",
+    "options": [
+      "A tunnel is a blind relay between two connections that forwards bytes without interpreting the HTTP messages inside it.",
+      "A tunnel acts as an origin server toward the downstream client while obtaining content from another server.",
+      "A tunnel is a local store of previous responses plus logic to store, retrieve, and remove them.",
+      "A tunnel is chosen by the client to receive requests for other servers and acts as a server on one connection and a client on another."
+    ],
+    "correctIndex": 0,
+    "explanation": "The guide defines a tunnel as a blind relay that does not participate in the HTTP communication inside the tunnel. The origin-server behavior describes a gateway, while the client-chosen forwarding agent describes a proxy."
+  },
+  {
+    "id": "net-overview-q2",
+    "guideId": "networking/overview",
+    "anchor": "separate-common-shorthand",
+    "difficulty": "intermediate",
+    "stem": "A team labels traffic between workloads as east-west and concludes it must be trusted, internal-only, and handled by a service mesh. What does the overview say about that inference?",
+    "options": [
+      "East-west traffic is by definition handled by a service mesh, so mesh policy automatically applies.",
+      "East-west traffic means the exchange crosses an environment boundary, such as a workload calling an external service.",
+      "East-west describes movement between workloads or services within an environment, but it does not guarantee trust, internal-only handling, or service-mesh mediation.",
+      "East-west traffic is untrusted by definition and must always pass through a forward proxy chosen by the client."
+    ],
+    "correctIndex": 2,
+    "explanation": "The shorthand table defines east-west traffic by movement between workloads within an environment. It explicitly does not guarantee trusted, internal-only, or service-mesh-handled traffic."
+  },
+  {
+    "id": "net-forward-proxies-q1",
+    "guideId": "networking/forward-proxies",
+    "anchor": "explicit-and-interception-proxies",
+    "difficulty": "foundational",
+    "stem": "What distinguishes an explicit proxy from an interception proxy on the client side?",
+    "options": [
+      "An explicit proxy is selected through client or application configuration, while an interception proxy is inserted in the network path without that explicit selection.",
+      "An explicit proxy always decrypts Transport Layer Security (TLS), while an interception proxy never inspects any traffic.",
+      "An interception proxy is only for outbound traffic, while an explicit proxy is only for inbound traffic to an origin.",
+      "An explicit proxy can be used only with plain HTTP, while an interception proxy can be used only with encrypted HTTP."
+    ],
+    "correctIndex": 0,
+    "explanation": "The guide bases the distinction on client selection and configuration, not on direction or encryption. Neither category inherently decrypts TLS, and transparent describes configuration insertion rather than plaintext visibility."
+  },
+  {
+    "id": "net-forward-proxies-q2",
+    "guideId": "networking/forward-proxies",
+    "anchor": "separate-proxy-authentication-from-origin-authorization",
+    "difficulty": "intermediate",
+    "stem": "After a client authenticates to use a forward proxy, an operator assumes that credential also proves permission to access the destination resource. What is wrong with that assumption?",
+    "options": [
+      "Proxy authentication uses the Authorization field and proves access to the target resource, so no origin check is needed.",
+      "Proxy-Authorization is scoped to the proxy hop that requested it; origin authorization still applies after proxy authentication and permission to use an egress proxy does not imply permission to use the destination.",
+      "Proxy authentication replaces Transport Layer Security (TLS) inside the tunnel, so credentials never need a protected client-to-proxy channel.",
+      "A 407 response is an origin Unauthorized challenge, so the client should send origin credentials to the proxy hop instead."
+    ],
+    "correctIndex": 1,
+    "explanation": "A 407 Proxy Authentication Required challenge uses Proxy-Authorization for the proxy hop, unlike the 401 origin challenge. Proxy-Authorization is not an origin credential and must not be relayed indiscriminately."
+  },
+  {
+    "id": "net-reverse-proxies-q1",
+    "guideId": "networking/reverse-proxies",
+    "anchor": "make-tls-hop-boundaries-explicit",
+    "difficulty": "foundational",
+    "stem": "A reverse proxy terminates Transport Layer Security (TLS) from the client and creates a separate validated TLS session to the origin. Which mode is this, and what is its trust consequence?",
+    "options": [
+      "TLS passthrough: end-to-end TLS is preserved to the origin and HTTP host and path remain available for proxy routing.",
+      "TLS termination without any plaintext at the proxy, because both hops remain one end-to-end TLS session.",
+      "TLS re-encryption: both hops are encrypted, but the proxy is still a trusted plaintext endpoint and this is not end-to-end TLS.",
+      "A blind tunnel: the proxy relays encrypted bytes without a TLS endpoint and cannot inspect HTTP."
+    ],
+    "correctIndex": 2,
+    "explanation": "Re-encryption terminates TLS at the proxy and creates a second validated TLS session to the origin. Both hops are encrypted, but plaintext exists at the proxy so this is not end-to-end TLS."
+  },
+  {
+    "id": "net-reverse-proxies-q2",
+    "guideId": "networking/reverse-proxies",
+    "anchor": "treat-forwarding-metadata-as-untrusted-input",
+    "difficulty": "intermediate",
+    "stem": "An origin receives X-Forwarded-For from the public Internet through a reverse proxy. Which handling follows the guide?",
+    "options": [
+      "Trust the leftmost address in the list because the first proxy in the chain added it.",
+      "Append the proxy address after arbitrary client-supplied values and assume the resulting list is safe.",
+      "Use the client-supplied forwarded host for password-reset links and redirects without validation.",
+      "Trust forwarding fields only when the transport peer is an explicitly trusted proxy, remove or replace client-supplied fields at the outermost trusted boundary, and add only values the current proxy observed or validated."
+    ],
+    "correctIndex": 3,
+    "explanation": "Forwarding fields are assertions rather than automatically facts, and the guide says never to assume the leftmost address is authentic. Trusted-proxy sanitization and validation prevent spoofed client context from controlling policy."
+  },
+  {
+    "id": "net-load-balancing-q1",
+    "guideId": "networking/load-balancing",
+    "anchor": "separate-health-readiness-and-liveness",
+    "difficulty": "foundational",
+    "stem": "How do readiness and liveness differ when an endpoint is failing because a shared database is unavailable?",
+    "options": [
+      "Readiness means the process should be restarted, while liveness means it should receive new work.",
+      "Readiness decides whether an endpoint should receive new work, while liveness decides whether the process should be restarted or replaced; conflating them can cause restart loops.",
+      "Readiness and liveness are both evidence from probes, so either one automatically makes the other decision.",
+      "Readiness is only an active probe, and liveness is only a passive outcome from real traffic."
+    ],
+    "correctIndex": 1,
+    "explanation": "Health signals are evidence, readiness is the new-work eligibility decision, and liveness is the restart decision. A temporary database outage may justify removing readiness without killing every replica."
+  },
+  {
+    "id": "net-load-balancing-q2",
+    "guideId": "networking/load-balancing",
+    "anchor": "use-affinity-without-confusing-it-with-state",
+    "difficulty": "intermediate",
+    "stem": "A service uses sticky sessions to route a user to the same endpoint, then the endpoint fails during a drain. What should the design assume about session data?",
+    "options": [
+      "Sticky routing replicates process-local session data to other endpoints, so failover is transparent.",
+      "Sticky routing guarantees equal load because every endpoint receives the same number of requests.",
+      "Sticky sessions do not replicate state; process-local session data is unavailable after endpoint loss unless the application uses shared or replicated state.",
+      "Sticky sessions remove the need to document the key, lifetime, pool-change behavior, or fallback after endpoint loss."
+    ],
+    "correctIndex": 2,
+    "explanation": "Session affinity only concentrates requests toward the same endpoint and reduces placement freedom. Without independent shared or replicated state, endpoint failure loses process-local session data."
+  },
+  {
+    "id": "net-api-gateways-q1",
+    "guideId": "networking/api-gateways",
+    "anchor": "keep-authorization-authoritative",
+    "difficulty": "foundational",
+    "stem": "A gateway validates a credential and broad scope for calling an application programming interface (API). Who normally makes the final decision on whether an actor may act on a particular object?",
+    "options": [
+      "The gateway, because authentication and token validation replace object-level authorization.",
+      "Any service that receives an identity header, because the header alone proves tenant ownership.",
+      "The service with authoritative data, using object state, ownership, relationships, and tenant isolation; the gateway is mainly suited to coarse checks.",
+      "The client, because it presents an API key that identifies the end user."
+    ],
+    "correctIndex": 2,
+    "explanation": "Gateways are well placed for coarse credential and broad-scope checks, but the service with authoritative data usually decides object-level access. Authentication never replaces object, tenant, and action authorization."
+  },
+  {
+    "id": "net-api-gateways-q2",
+    "guideId": "networking/api-gateways",
+    "anchor": "separate-rate-limits-quotas-and-billing",
+    "difficulty": "intermediate",
+    "stem": "How should rate limits, quotas, and billing allowances be separated?",
+    "options": [
+      "A rate limit is a monthly budget, a quota is a per-request commercial charge, and billing is enforced per request at the gateway.",
+      "Rate limiting is runtime enforcement over a short interval, quotas enforce consumption against a defined-period allowance, and billing is management-plane metering and settlement built from usage records rather than a per-request runtime decision.",
+      "All three mean the same thing, so exceeding a short-term rate proves a monthly quota was exhausted and a charge was billed.",
+      "Quotas are only short-term runtime limits, while rate limits are only management-plane settlement records."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide separates short-term arrival rate, consumption against an allowance, and commercial settlement. Exceeding a rate is not the same as exhausting a quota or proving a charge was billed."
+  },
+  {
+    "id": "net-kubernetes-ingress-q1",
+    "guideId": "networking/kubernetes-ingress",
+    "anchor": "separate-ingress-desired-state-from-its-controller",
+    "difficulty": "foundational",
+    "stem": "An operator creates only a Kubernetes Ingress object and expects traffic routing to begin. What is missing?",
+    "options": [
+      "A GatewayClass, because every Ingress object provisions its own data plane without a controller.",
+      "A Service type LoadBalancer, because that object by itself provides HTTP host and path routing.",
+      "An external load balancer, because the Ingress object alone forwards packets to Pods.",
+      "An Ingress controller to watch the object and reconcile it into working data-plane configuration; the object alone has no traffic-management effect."
+    ],
+    "correctIndex": 3,
+    "explanation": "The Ingress API object is declarative desired state and needs a controller to reconcile it into running configuration. A healthy controller also does not by itself prove its data plane accepted the configuration."
+  },
+  {
+    "id": "net-kubernetes-ingress-q2",
+    "guideId": "networking/kubernetes-ingress",
+    "anchor": "do-not-confuse-gateway-api-with-an-api-gateway",
+    "difficulty": "intermediate",
+    "stem": "A team treats a Kubernetes routing resource model and an application programming interface (API) gateway product as synonyms and assumes implementing the first supplies every feature of the second. What does the guide say?",
+    "options": [
+      "Gateway API is a Kubernetes configuration API for routing, while an API gateway product may additionally provide authentication, quotas, protocol transformation, and developer policy; neither term implies the other.",
+      "Gateway API and API gateway are exact synonyms, so implementing one guarantees authentication, authorization, quotas, and analytics from the other.",
+      "An API gateway can never implement Gateway API, because product gateways are managed only through their own APIs.",
+      "Gateway API is a single daemon that forwards traffic, so no controller implementation choice remains."
+    ],
+    "correctIndex": 0,
+    "explanation": "The guide distinguishes the Kubernetes configuration API from a product or architectural API gateway. A product can implement Gateway API without offering every API-management feature, and vice versa."
+  },
+  {
+    "id": "net-service-mesh-q1",
+    "guideId": "networking/service-mesh",
+    "anchor": "separate-the-data-plane-from-the-control-plane",
+    "difficulty": "foundational",
+    "stem": "What is the normal division between a service mesh control plane and its data plane?",
+    "options": [
+      "The control plane relays every application request, while data-plane proxies only distribute configuration.",
+      "The control plane is the sidecar attached to each workload, while the data plane is the central registry.",
+      "The data plane forwards or terminates traffic and enforces policy, while the control plane translates intent and registry state into configuration and normally does not relay every request.",
+      "The data plane decides workload identity centrally, while the control plane handles each packet on the request path."
+    ],
+    "correctIndex": 2,
+    "explanation": "Data-plane proxies forward traffic and apply routing, security, resilience, and telemetry policy. The control plane distributes configuration and identity coordination without normally relaying application requests."
+  },
+  {
+    "id": "net-service-mesh-q2",
+    "guideId": "networking/service-mesh",
+    "anchor": "separate-authentication-from-authorization",
+    "difficulty": "intermediate",
+    "stem": "A mesh uses mutual Transport Layer Security (mTLS) between proxies. What does that establish by itself?",
+    "options": [
+      "It authorizes every remote procedure call and object access made by the authenticated workload.",
+      "It can authenticate the mediated peers and identify the workload represented by the proxy, but it does not by itself authorize a specific operation or automatically identify the human user.",
+      "It proves the human user is trustworthy because a workload certificate represents the end user rather than the proxy peer.",
+      "It makes a permissive authorization policy safe because authenticated callers are necessarily least-privilege callers."
+    ],
+    "correctIndex": 1,
+    "explanation": "Mutual TLS can provide peer authentication and a workload identity for policy. Authorization still decides whether that principal may perform a specific operation, and the certificate identifies the peer represented by the proxy rather than automatically the human user."
+  },
+  {
+    "id": "net-cdn-and-waf-q1",
+    "guideId": "networking/cdn-and-waf",
+    "anchor": "make-http-caching-an-explicit-contract",
+    "difficulty": "foundational",
+    "stem": "For Hypertext Transfer Protocol (HTTP) caching, what does a response directive of no-cache require?",
+    "options": [
+      "It prohibits storage entirely, so the response must never be stored in any cache.",
+      "It forbids a shared cache but always allows a private cache without revalidation.",
+      "It declares the data safe to share and permits any cache to store it.",
+      "Storage is allowed, but the cache must successfully validate with the origin before reuse; it does not mean do not store."
+    ],
+    "correctIndex": 3,
+    "explanation": "The guide defines no-cache as storage-permitted but validation-required before reuse. Do-not-store is the meaning of no-store, while private and public govern shared-cache storage differently."
+  },
+  {
+    "id": "net-cdn-and-waf-q2",
+    "guideId": "networking/cdn-and-waf",
+    "anchor": "cache-keys-and-authenticated-responses",
+    "difficulty": "intermediate",
+    "stem": "A shared cache stores a personalized response under only its URL after receiving a request carrying Authorization. Which statement matches the guide?",
+    "options": [
+      "The presence of a Cookie or Set-Cookie header automatically prohibits shared caching and prevents cross-user reuse.",
+      "A shared cache must not reuse such a response for other requests unless the response explicitly permits it with must-revalidate, public, or s-maxage, and even those directives are not proof that sharing is safe.",
+      "Authorization is automatically included in the shared cache key, so user-specific responses under one URL cannot leak.",
+      "Request collapsing for concurrent misses makes personalized responses safe to share across users."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide says cookies are not universal cache switches and Authorization is not automatically assumed to be in the key. Explicit permission directives allow consideration of shared caching but do not prove sharing is safe."
+  },
+  {
+    "id": "net-nat-firewalls-and-vpns-q1",
+    "guideId": "networking/nat-firewalls-and-vpns",
+    "anchor": "separate-routing-translation-and-proxying",
+    "difficulty": "foundational",
+    "stem": "How does Network Address Translation (NAT) differ from a forward proxy?",
+    "options": [
+      "NAT parses a Uniform Resource Locator (URL), chooses an upstream by Host, and authenticates proxy users.",
+      "NAT terminates an application association and creates another one that can alter Hypertext Transfer Protocol (HTTP) messages.",
+      "NAT rewrites Internet Protocol (IP) addresses and commonly transport ports while maintaining mappings, without inherently parsing a URL, choosing an upstream by Host, or sanitizing HTTP headers.",
+      "NAT is automatically a firewall, authentication system, and anonymity service because unsolicited inbound packets may be dropped as a side effect."
+    ],
+    "correctIndex": 2,
+    "explanation": "NAT operates on address and port mappings while preserving packet-flow semantics more than message semantics. It is not automatically a firewall, authentication system, or anonymity service."
+  },
+  {
+    "id": "net-nat-firewalls-and-vpns-q2",
+    "guideId": "networking/nat-firewalls-and-vpns",
+    "anchor": "understand-what-a-vpn-protects",
+    "difficulty": "intermediate",
+    "stem": "A remote device connects through a virtual private network (VPN) tunnel to an application. What protection does the tunnel itself provide?",
+    "options": [
+      "It protects traffic after decryption at the far endpoint and proves the destination application authorized the user.",
+      "It provides automatic anonymity because the destination sees only the exit address and no accounts, cookies, or metadata can correlate activity.",
+      "It replaces endpoint security because malware on a connected device operates outside the tunnel trust.",
+      "It provides an authenticated, cryptographically protected tunnel leg, but it does not automatically protect traffic after decryption, prove application authorization, or provide anonymity."
+    ],
+    "correctIndex": 3,
+    "explanation": "The guide limits VPN protection to the tunnel leg and states that endpoint compromise remains inside that trust. Existing TLS and application authentication still matter after tunnel termination."
+  },
+  {
+    "id": "net-architecture-selection-q1",
+    "guideId": "networking/architecture-selection",
+    "anchor": "do-not-treat-the-reference-chain-as-mandatory",
+    "difficulty": "foundational",
+    "stem": "An architect presents a chain from client to Content Delivery Network (CDN) and Web Application Firewall (WAF), to an application programming interface (API) gateway or reverse proxy, to load-balanced origins as mandatory for every application. What is the guide's position?",
+    "options": [
+      "Every tier is mandatory, and one component must never perform several of those functions.",
+      "The chain is one possible arrangement; a small application may need only part of it, static content may bypass a gateway, and one component can perform several functions.",
+      "The order is fixed for all internal calls, streaming protocols, health endpoints, and administrative endpoints.",
+      "Adding every tier automatically composes their security properties, so duplicated policy cannot disagree."
+    ],
+    "correctIndex": 1,
+    "explanation": "The reference chain is illustrative rather than mandatory, and tiers are capabilities that one component may combine. Duplicated enforcement still needs explicit owners because inconsistent identity or budgets can create problems."
+  },
+  {
+    "id": "net-architecture-selection-q2",
+    "guideId": "networking/architecture-selection",
+    "anchor": "budget-timeouts-and-retries-across-every-hop",
+    "difficulty": "intermediate",
+    "stem": "Two successive hops each allow three attempts for one operation, and the first attempt times out after the origin may have committed the work. What does the guide require?",
+    "options": [
+      "Retry freely at both hops, because a timeout proves the origin did not commit and nine attempts cannot amplify load.",
+      "Give the inner hop the entire end-to-end budget, because outer hops can always wait indefinitely.",
+      "Coordinate one end-to-end decision: assign retry ownership, cap total attempts within the deadline, and retry only operations known to be safe, idempotent, or protected by an application-supported idempotency mechanism.",
+      "Increase every timeout so saturation is hidden and retries can continue without a total budget."
+    ],
+    "correctIndex": 2,
+    "explanation": "Retries multiply across tiers, so three attempts at each of two hops can produce nine origin attempts. A timeout does not prove the upstream did not commit, so retry eligibility and total budget must be coordinated end to end."
+  }
+]

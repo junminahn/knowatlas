@@ -150,6 +150,35 @@ anchor links are part of the contract.
 5. **Link hygiene:** build validates internal links/anchors; periodically re-check
    external URLs for link rot (RFC/NIST/governance links rot silently).
 
+## Quiz
+
+- The Quiz page (`src/pages/quiz.tsx`, `/quiz`) is a client-only app in
+  `src/components/quiz/` (Dashboard / SetupForm / SessionPlayer / ResultsView,
+  pure sampling/scoring logic in `engine.ts`, persistence in `store.ts`).
+  Navbar entry lives in `docusaurus.config.ts`; topic/guide metadata mirrors
+  the docs tree in `src/data/quiz/topics.ts`.
+- **Question bank:** hand-curated JSON in `src/data/quiz/questions/*.json`
+  (one file per topic area). Each question has a stable never-recycled `id`,
+  `guideId` (route without `/docs/`), `anchor` (heading slug in that guide),
+  `difficulty` (`foundational` | `intermediate` | `advanced`), 4 `options`,
+  exactly one `correctIndex`, and an `explanation`. Rules mirror the writing
+  rules above: the correct answer must be traceable to the cited section,
+  distractors come from misconceptions the guide itself corrects, acronyms are
+  expanded in stems, and no vendor/version trivia. Coverage target is 6–8
+  questions per guide (~40/40/20 foundational/intermediate/advanced).
+- **Validation:** `pnpm quiz:validate` (`scripts/validate-quiz-bank.mjs`, wired
+  into `pnpm lint`/CI) checks ids, shape, one correct answer, guide existence,
+  anchor resolution against `docs/<guideId>.md`, and prints per-guide coverage.
+  Run it after every bank change; every guide must have at least one question.
+- **Browser-only state:** progress persists under localStorage key
+  `knowatlas-quiz:v1` (versioned; corrupt data is quarantined to a recovery key).
+  A session stores only its seed + question ids + selections; option order is
+  re-derived deterministically from `(seed, questionId)`. Completed attempts
+  snapshot stem/options/explanation so review stays faithful if the bank is
+  later edited. Never add accounts, server sync, or analytics to this without
+  a deliberate design change — the privacy promise is part of the feature.
+- Deep link: `/quiz?guide=<guideId>` pre-fills the setup with that guide.
+
 ## Build, commit, publish
 
 - Format touched files: `pnpm exec prettier --write <files>` (repo config in

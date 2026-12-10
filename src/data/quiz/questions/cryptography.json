@@ -1,0 +1,92 @@
+[
+  {
+    "id": "crypto-overview-q1",
+    "guideId": "cryptography/overview",
+    "anchor": "encoding-is-not-a-security-operation",
+    "difficulty": "foundational",
+    "stem": "A developer Base64URL-encodes a payload and assumes it is now confidential and tamper-evident. What does the guide say about encoding such as Base64?",
+    "options": [
+      "Encoding encrypts the data with a key, so decoding requires a secret.",
+      "An attacker generally cannot modify encoded data and re-encode it, so encoding provides integrity.",
+      "Decoding Base64 decrypts data that was encrypted before encoding.",
+      "Encoding only changes how bytes are represented and can be reversed by anyone; encoded content remains readable unless separate encryption or authentication was applied to the underlying data before encoding."
+    ],
+    "correctIndex": 3,
+    "explanation": "Encoding changes representation for storage or transport but does not encrypt, authenticate, or hash the underlying data. The container does not determine the security property, so decoding is not decryption."
+  },
+  {
+    "id": "crypto-overview-q2",
+    "guideId": "cryptography/overview",
+    "anchor": "message-authentication-codes",
+    "difficulty": "intermediate",
+    "stem": "A team needs evidence that a message came from one particular key holder, verifiable by a third party that must not gain the ability to create messages. Which mechanism fits, and why not a Hash-based Message Authentication Code (HMAC)?",
+    "options": [
+      "A Hash-based Message Authentication Code (HMAC), because third-party verifiers can check tags without being able to create them.",
+      "An unkeyed cryptographic hash, because anyone who can recompute the digest thereby proves which key holder produced the content.",
+      "A digital signature, because the private key creates signatures and the public key verifies them; HMAC verifiers share the secret key and can both create and verify tags, so a MAC cannot prove to a third party which key holder produced a tag.",
+      "Authenticated encryption with associated data, because associated data is encrypted and therefore proves the signer."
+    ],
+    "correctIndex": 2,
+    "explanation": "A MAC has no separate signing-only capability: anyone with the shared key can both create and verify tags, which is why it cannot prove authorship to a third party. A digital signature provides integrity and data-origin authentication while allowing public verification, and associated data is authenticated but not encrypted."
+  },
+  {
+    "id": "crypto-algorithms-q1",
+    "guideId": "cryptography/algorithms",
+    "anchor": "start-with-the-operation-not-the-algorithm-name",
+    "difficulty": "foundational",
+    "stem": "An engineering team must let independent parties verify data origin without sharing a secret. According to the mechanism-selection table, which pairing is appropriate?",
+    "options": [
+      "A Hash-based Message Authentication Code (HMAC) shared by all verifiers.",
+      "An unkeyed cryptographic hash whose reference digest verifiers accept from the same untrusted source as the content.",
+      "Encryption alone, with no authentication mechanism.",
+      "A digital signature verified with a public key."
+    ],
+    "correctIndex": 3,
+    "explanation": "The selection table lists a digital signature for letting independent parties verify origin, while warning that HMAC verifiers can also forge tags. A signature can provide public verification but does not hide the message."
+  },
+  {
+    "id": "crypto-algorithms-q2",
+    "guideId": "cryptography/algorithms",
+    "anchor": "curves-keys-and-encodings-are-separate-choices",
+    "difficulty": "advanced",
+    "stem": "A developer proposes reusing one key pair interchangeably for signing and key agreement because both use elliptic-curve mathematics, and converting between Curve25519 representations whenever convenient. Which response matches the guide?",
+    "options": [
+      "The same curve makes keys interchangeable, so an ECDSA signing key can also perform ECDH key agreement.",
+      "Keep purposes separate: an ECDSA key signs and an ECDH key establishes shared secrets; X25519 performs key agreement and cannot sign, Ed25519 signs and cannot perform key agreement, and casual conversion destroys purpose separation and encoding assumptions.",
+      "P-521 is automatically the right choice for every operation merely because its name is largest.",
+      "X25519 can sign directly, and Ed25519 can perform key agreement directly, without protocol-specific conversion rules."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide states that ECDSA and ECDH keys are not interchangeable, X25519 cannot sign, and Ed25519 cannot perform key agreement. Casual key conversion or reuse destroys purpose separation and encoding assumptions."
+  },
+  {
+    "id": "crypto-application-patterns-q1",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "pattern-2-store-passwords-with-a-password-hashing-function",
+    "difficulty": "foundational",
+    "stem": "For new password storage, a team proposes a fast general-purpose hash or reversible encryption, arguing any transformation that does not store the plaintext password is sufficient. What does the guide say should be stored and used?",
+    "options": [
+      "A SHA-256 digest, because fast guessing is not a concern once the plaintext password is absent.",
+      "The password reversibly encrypted, because a dedicated password-hashing function would not need a unique salt.",
+      "A dedicated password-hashing function record containing the algorithm and version, a unique non-secret random salt, cost parameters, and derived output; Argon2id is a common default for new systems.",
+      "HMAC-based Key Derivation Function (HKDF) output alone, because a fast key-derivation function makes a weak password expensive to guess."
+    ],
+    "correctIndex": 2,
+    "explanation": "Fast hashes let an attacker test guesses offline at full speed and give the defender no cost parameter to raise, and HKDF is not a substitute for password hashing. A password record uses a dedicated password hash with a unique salt, which is not secret and helps defeat precomputed tables across users."
+  },
+  {
+    "id": "crypto-application-patterns-q2",
+    "guideId": "cryptography/application-patterns",
+    "anchor": "pattern-5-sign-api-tokens-without-trusting-token-controlled-policy",
+    "difficulty": "intermediate",
+    "stem": "A verifier receives a signed JSON Web Token (JWT) for an application programming interface (API). The token names its own signing algorithm and points to a key location. What must the verifier do instead of trusting those token-controlled values?",
+    "options": [
+      "Pin expected signing algorithms and keys, issuer, audience, and expiry in server-owned policy; resolve a key identifier only within an allowlisted key set for the expected issuer and algorithm, verify the signature with the expected key, then enforce the remaining authorization checks.",
+      "Trust the token-stated algorithm and fetch whatever key-location URL the token supplies, then rely on the claims if the signature verifies under that attacker-chosen policy.",
+      "Place secrets in the payload because Base64URL encoding encrypts it, and rely on a short lifetime for immediate revocation.",
+      "Accept any correctly signed token intended for another service, because a valid signature alone proves the intended audience for this API."
+    ],
+    "correctIndex": 0,
+    "explanation": "If a verifier trusted the token alg, key-location, or embedded-key values, an attacker could present a token signed with the attacker key and have it verified under attacker-chosen policy. A key identifier is only a selection hint within an allowlisted set, and a signed JWT payload is normally only encoded, not encrypted."
+  }
+]

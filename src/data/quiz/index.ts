@@ -1,0 +1,13 @@
+import authentication from './questions/authentication.json';
+import certificatesPki from './questions/certificates-pki.json';
+import cryptography from './questions/cryptography.json';
+import networking from './questions/networking.json';
+import type { QuizQuestion } from './types';
+
+export const ALL_QUESTIONS: QuizQuestion[] = (
+  [...authentication, ...cryptography, ...certificatesPki, ...networking] as QuizQuestion[]
+).slice();
+
+export const QUESTION_BY_ID = new Map<string, QuizQuestion>(ALL_QUESTIONS.map((q) => [q.id, q]));
+
+export type { Difficulty, QuizGuide, QuizQuestion, QuizTopic, QuizTopicGroup } from './types';

@@ -93,6 +93,11 @@ const config: Config = {
           label: 'Guides',
           position: 'left',
         },
+        {
+          to: '/quiz',
+          label: 'Quiz',
+          position: 'left',
+        },
       ],
     },
     footer: {
@@ -104,6 +109,10 @@ const config: Config = {
             {
               label: 'All guides',
               to: '/docs',
+            },
+            {
+              label: 'Quiz',
+              to: '/quiz',
             },
             {
               label: 'Authentication & Authorization',

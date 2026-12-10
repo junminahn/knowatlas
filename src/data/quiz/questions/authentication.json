@@ -1,0 +1,62 @@
+[
+  {
+    "id": "auth-browser-backend-q1",
+    "guideId": "authentication/browser-backend",
+    "anchor": "start-with-oidc-not-a-password-form",
+    "difficulty": "foundational",
+    "stem": "In an OpenID Connect (OIDC) browser-to-backend sign-in, the browser asks the backend to start sign-in and the backend redirects to the identity provider (IdP). What must the backend create in the authorization request and validate on return?",
+    "options": [
+      "Treat the provider authorization code itself as the application session and skip validating the return values.",
+      "Create an authorization request containing state, nonce, and a Proof Key for Code Exchange (PKCE) code_challenge, then validate state, nonce, and the PKCE verifier on return.",
+      "Put the backend client secret in frontend code so the browser can exchange provider tokens directly without a callback.",
+      "Rely on Cross-Origin Resource Sharing (CORS) alone to prevent login cross-site request forgery (CSRF) and token replay."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide says the backend creates state, nonce, and PKCE values and must validate all of them on return, while the provider authorization code is not the application session. CORS alone is not CSRF protection, so that distractor fails."
+  },
+  {
+    "id": "auth-browser-backend-q2",
+    "guideId": "authentication/browser-backend",
+    "anchor": "define-logout-as-separate-operations",
+    "difficulty": "intermediate",
+    "stem": "After a user signs out locally and the backend revokes the upstream provider grant, what does the guide say about an already-issued stateless application access token sent to an application programming interface (API)?",
+    "options": [
+      "It remains acceptable until it expires unless resource servers use a denylist, session version, token introspection, or another revocation check.",
+      "A provider backchannel-logout notification retroactively withdraws the token from every client that already holds it.",
+      "Clearing in-memory browser tokens makes every API reject the already-issued token immediately.",
+      "Ending the local session automatically ends the identity provider (IdP) browser session and revokes the token."
+    ],
+    "correctIndex": 0,
+    "explanation": "Logout layers are separate, and a stateless token remains acceptable until expiry unless the resource server checks a denylist, session version, or introspection. Backchannel logout can revoke backend sessions but cannot retroactively withdraw a token a client already holds."
+  },
+  {
+    "id": "auth-flow-patterns-q1",
+    "guideId": "authentication/flow-patterns",
+    "anchor": "pattern-1-backend-session",
+    "difficulty": "foundational",
+    "stem": "In the backend session pattern, what does the browser use on application programming interface (API) requests, and where do provider tokens remain?",
+    "options": [
+      "A provider-issued access token stored in browser JavaScript, with provider tokens kept only by the authorization server.",
+      "A short-lived local application access token for API requests, plus a separate vault-session handle for refresh and logout.",
+      "An opaque session identifier in an HttpOnly cookie; the backend looks up the server-side session, and provider tokens and client secrets remain behind the backend or are discarded after identity extraction if not needed.",
+      "Provider refresh tokens stored persistently in the browser so JavaScript can call provider APIs directly."
+    ],
+    "correctIndex": 2,
+    "explanation": "The backend session pattern gives the browser only an opaque HttpOnly session identifier and resolves it to a server-side session on each request. The local-token-plus-vault-handle description is the token-vault backend-for-frontend pattern, not this pattern."
+  },
+  {
+    "id": "auth-flow-patterns-q2",
+    "guideId": "authentication/flow-patterns",
+    "anchor": "pattern-2-token-vault-bff-with-local-api-credentials",
+    "difficulty": "advanced",
+    "stem": "In a token-vault backend-for-frontend (BFF) pattern, the local application programming interface (API) token is bound using Demonstrating Proof of Possession (DPoP). If refresh and logout accept only a current vault-session handle sent in a JavaScript Object Notation (JSON) body, how should that handle be treated?",
+    "options": [
+      "As automatically sender-constrained, because binding the local API token also binds the vault handle and lifecycle endpoints.",
+      "As theft-proof if it is rotated, because rotation protects the current handle rather than only older handles.",
+      "As proved to belong to the sign-in browser merely because a one-time local code was exchanged, even if the callback URL was transferred.",
+      "As a bearer credential: whoever obtains it can replay it to refresh or revoke the vault session and potentially obtain fresh local tokens, so lifecycle operations need their own binding decision; rotation only limits reuse of older handles."
+    ],
+    "correctIndex": 3,
+    "explanation": "The guide warns that DPoP-binding the local API token does not automatically sender-constrain the vault handle or exchange, refresh, and logout endpoints. A current body handle accepted alone is therefore a bearer credential, and rotation only limits reuse of older handles."
+  }
+]

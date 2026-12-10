@@ -1,0 +1,182 @@
+[
+  {
+    "id": "pki-foundations-q1",
+    "guideId": "cryptography/certificates-and-pki/foundations",
+    "anchor": "start-with-the-actors",
+    "difficulty": "foundational",
+    "stem": "A self-signed certificate is signed with its own subject private key. What does that self-signature establish, and what does it not establish?",
+    "options": [
+      "It proves internal key consistency but does not by itself make the certificate trusted",
+      "It proves a certification authority (CA) has verified the subject identity",
+      "It makes the certificate trusted by every relying party that receives it",
+      "It proves the corresponding private key has never been copied or misused"
+    ],
+    "correctIndex": 0,
+    "explanation": "The guide states that a self-signed certificate signature proves internal key consistency but does not make it trusted, although it can be an explicitly configured trust anchor or used in a controlled test environment. The distractor claiming automatic trust for every relying party confuses self-consistency with relying-party trust."
+  },
+  {
+    "id": "pki-foundations-q2",
+    "guideId": "cryptography/certificates-and-pki/foundations",
+    "anchor": "three-algorithm-roles-are-independent",
+    "difficulty": "intermediate",
+    "stem": "A requester creates a certificate signing request (CSR) choosing one subject-key algorithm and using one signature option for that request. Must the issuing certification authority (CA) use those same algorithms when it signs the issued certificate?",
+    "options": [
+      "Yes, the subject public-key algorithm, CSR signature algorithm, and certificate signature algorithm must all match",
+      "No, the three algorithm roles are independent, so an RSA subject key can appear in a certificate signed by an ECDSA CA",
+      "Yes, requesting SHA-256 for the CSR requires the CA to use SHA-256 for the certificate",
+      "No, but the CSR signature algorithm encrypts the certificate, so the CA signature algorithm is irrelevant"
+    ],
+    "correctIndex": 1,
+    "explanation": "The subject public-key algorithm, the CSR signature algorithm, and the certificate signature algorithm are independent and do not have to match; for example, an RSA subject key can appear in a certificate signed by an ECDSA CA. Choosing SHA-256 for the CSR therefore does not require the CA to use RSA or SHA-256 for the issued certificate."
+  },
+  {
+    "id": "pki-certificate-requests-q1",
+    "guideId": "cryptography/certificates-and-pki/certificate-requests",
+    "anchor": "inspect-and-verify-the-csr",
+    "difficulty": "foundational",
+    "stem": "After creating a certificate signing request (CSR), an operator verifies its self-signature successfully. What does that successful verification mean?",
+    "options": [
+      "The CSR signature matches the embedded public key, but a certification authority (CA) has not thereby trusted the requester or approved the requested names",
+      "The CA has approved every requested name and will copy every requested extension into the certificate",
+      "The requester has proved control of the domain and organization named in the CSR",
+      "The private key can be recovered from the CSR if the deployed key is later lost"
+    ],
+    "correctIndex": 0,
+    "explanation": "A successful self-signature verification means the CSR signature matches its embedded public key. It does not mean a CA trusts the requester or approves the requested names, so domain or organization control still requires separate enrollment checks."
+  },
+  {
+    "id": "pki-certificate-requests-q2",
+    "guideId": "cryptography/certificates-and-pki/certificate-requests",
+    "anchor": "confirm-that-a-key-csr-and-certificate-match",
+    "difficulty": "intermediate",
+    "stem": "An operator wants to confirm that a private key, a certificate signing request (CSR), and an issued certificate all represent the same key. What comparison does the guide recommend, and what does a match prove?",
+    "options": [
+      "Compare the private-key, CSR, and certificate files byte for byte; a match proves the certificate is valid and trusted",
+      "Compare RSA modulus output from each file; a match proves domain control",
+      "Compare digests of the DER (Distinguished Encoding Rules) encoded public keys, and treat a match as proving key consistency only, not validity or trust",
+      "Compare file extensions such as .key, .csr, and .pem; a match proves the public keys match"
+    ],
+    "correctIndex": 2,
+    "explanation": "The guide recommends comparing digests of DER-encoded public keys from the key, CSR, and certificate, which must be identical for the same key. Such a match proves key consistency only, not certificate validity, trust, or domain control."
+  },
+  {
+    "id": "pki-validation-and-deployment-q1",
+    "guideId": "cryptography/certificates-and-pki/validation-and-deployment",
+    "anchor": "verify-the-expected-service-identity",
+    "difficulty": "foundational",
+    "stem": "For Transport Layer Security (TLS) server authentication to a Domain Name System (DNS) name, how should the client check the expected service identity?",
+    "options": [
+      "Let the certificate choose the identity, then check that the subject common name matches it",
+      "Derive the reference identity from the client configuration or intended URL, and match it against dNSName entries in the subject alternative name (SAN) extension rather than using the common name as a fallback",
+      "Match the DNS name against an Internet Protocol (IP) address subject alternative name entry",
+      "Accept any certificate with a valid chain regardless of the names it contains"
+    ],
+    "correctIndex": 1,
+    "explanation": "The client derives a reference identity from its own configuration or intended URL and matches DNS names against dNSName subject alternative name (SAN) entries, rather than letting the certificate choose the expected identity. Using the subject common name as a fallback is the legacy distractor the guide rejects for TLS service identity."
+  },
+  {
+    "id": "pki-validation-and-deployment-q2",
+    "guideId": "cryptography/certificates-and-pki/validation-and-deployment",
+    "anchor": "understand-revocation-and-transparency-limits",
+    "difficulty": "intermediate",
+    "stem": "A team revokes a compromised Transport Layer Security (TLS) certificate through its certification authority (CA) and considers the incident contained. What limitation does the guide emphasize about revocation alone?",
+    "options": [
+      "Revocation through a certificate revocation list (CRL) or the Online Certificate Status Protocol (OCSP) instantly terminates existing sessions and erases copied keys",
+      "Certificate transparency (CT) logging revokes the certificate for all relying parties",
+      "Revocation alone is not complete containment because it does not terminate existing sessions or erase copied keys, so key access must also be removed, credentials replaced, and use investigated",
+      "Once a certificate is revoked, the compromised private key is safe to reuse in a replacement certificate"
+    ],
+    "correctIndex": 2,
+    "explanation": "Revoking a certificate does not terminate existing sessions, erase copied keys, or make a compromised key safe to reuse. The guide therefore requires removing key access, replacing credentials, and investigating use, rather than treating revocation or Certificate Transparency logging alone as containment."
+  },
+  {
+    "id": "pki-lifecycle-q1",
+    "guideId": "cryptography/certificates-and-pki/lifecycle",
+    "anchor": "distinguish-renewal-rekey-and-trust-rollover",
+    "difficulty": "foundational",
+    "stem": "What is the difference between certificate renewal and an end-entity rekey?",
+    "options": [
+      "Renewal changes the certificate serial and validity and may keep the same subject key, whereas rekeying changes the subject private and public key pair as well as the certificate",
+      "Renewal changes the private key, whereas rekeying keeps the same key and only extends validity",
+      "Renewal automatically revokes a stolen old key, whereas rekeying deletes every copy of the old certificate",
+      "Renewal and rekeying are identical operations and both deploy the replacement automatically"
+    ],
+    "correctIndex": 0,
+    "explanation": "Renewal or reissuance changes serial and validity and may keep the same subject key, while an end-entity rekey changes the subject key pair and the certificate. Rekeying does not revoke a stolen old key or erase old certificate copies, pins, or compromised keys."
+  },
+  {
+    "id": "pki-lifecycle-q2",
+    "guideId": "cryptography/certificates-and-pki/lifecycle",
+    "anchor": "respond-to-expiry-and-compromise-differently",
+    "difficulty": "advanced",
+    "stem": "A certification authority (CA) signing key is suspected compromised. Reissuing the one leaf certificate operators first noticed is proposed as the full response. Why is that rarely sufficient?",
+    "options": [
+      "Because a compromised CA or approval path can affect many identities, so responders must establish the exposed scope and time window, inventory certificates issued there, revoke affected certificates and possibly the subordinate CA, coordinate relying-party trust changes, and reissue under a replacement hierarchy",
+      "Because reissuing a leaf automatically removes the compromised CA from every client trust store",
+      "Because revocation reaches every relying party immediately, making inventory unnecessary",
+      "Because only the originally noticed leaf could have been issued during the exposure window"
+    ],
+    "correctIndex": 0,
+    "explanation": "A compromised CA or approval path can affect identities beyond one certificate, so responders must scope the exposure, inventory certificates from the window, revoke affected certificates and possibly the subordinate CA, coordinate relying-party trust changes, and reissue under a replacement hierarchy. Reissuing only the noticed leaf is rarely sufficient because other certificates may have been issued or self-approved."
+  },
+  {
+    "id": "pki-post-quantum-q1",
+    "guideId": "cryptography/certificates-and-pki/post-quantum",
+    "anchor": "separate-key-establishment-from-authentication",
+    "difficulty": "foundational",
+    "stem": "A Transport Layer Security (TLS) connection uses hybrid classical plus Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM) key exchange, but still uses conventional certificates. What post-quantum property does that deployment have?",
+    "options": [
+      "It has post-quantum certificate authentication because ML-KEM signs certificates",
+      "It can improve session key-establishment confidentiality resistance, but it does not by itself provide post-quantum certificate authentication, which depends on digital signatures such as Module-Lattice-Based Digital Signature Algorithm (ML-DSA)",
+      "It proves the certification authority (CA) chain is post-quantum even if the leaf signature is classical",
+      "It removes the need to validate the certificate chain or service identity"
+    ],
+    "correctIndex": 1,
+    "explanation": "ML-KEM establishes shared key material for session confidentiality, while digital signatures such as ML-DSA authenticate certificates and protocol messages. Hybrid ML-KEM key exchange can therefore coexist with conventional RSA or ECDSA certificates without providing post-quantum certificate authentication."
+  },
+  {
+    "id": "pki-post-quantum-q2",
+    "guideId": "cryptography/certificates-and-pki/post-quantum",
+    "anchor": "evaluate-every-authentication-layer",
+    "difficulty": "intermediate",
+    "stem": "A deployment replaces only the certification authority (CA) chain with post-quantum-signed certificates, while the leaf still authenticates Transport Layer Security (TLS) with a classical signature. What can this change improve, and what does it not prove?",
+    "options": [
+      "It proves end-to-end post-quantum authentication, including the leaf handshake signature",
+      "It can improve resistance of the covered CA signatures, but it does not prove post-quantum security of the classical leaf TLS signature or end-to-end post-quantum authentication",
+      "It proves no part of the chain can benefit from post-quantum CA signatures",
+      "It eliminates downgrade risk from any classical fallback alternative"
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide matrix says a post-quantum-signed CA chain improves resistance of the covered CA signatures but does not prove post-quantum security of a classical leaf Transport Layer Security (TLS) signature. End-to-end post-quantum authentication requires compatible post-quantum key exchange, chain, and leaf authentication without a classical fallback that permits downgrade."
+  },
+  {
+    "id": "pki-browser-enrollment-q1",
+    "guideId": "cryptography/certificates-and-pki/browser-enrollment",
+    "anchor": "use-web-crypto-for-platform-cryptography",
+    "difficulty": "foundational",
+    "stem": "A browser application wants to generate a key pair and create a certificate signing request (CSR) locally. What does the Web Crypto application programming interface (API) provide, and what must still be supplied separately?",
+    "options": [
+      "Web Crypto alone builds and issues X.509 certificates and PKCS #10 CSRs, so no separate ASN.1/PKIX library is needed",
+      "Web Crypto can generate the key pair and sign it, but a maintained ASN.1/PKIX library must build the correct DER (Distinguished Encoding Rules) CSR structure, because Web Crypto is not a complete public key infrastructure (PKI) interface",
+      "Web Crypto proves the browser user identity and authorizes every requested name",
+      "Web Crypto automatically installs the issued certificate into every system trust store"
+    ],
+    "correctIndex": 1,
+    "explanation": "Web Crypto can generate key pairs and sign, while a maintained ASN.1/PKIX library must construct the correct DER-encoded CSR structure. Web Crypto is a cryptographic API rather than a complete public key infrastructure (PKI) interface for building and issuing X.509 certificates or PKCS #10 CSRs."
+  },
+  {
+    "id": "pki-browser-enrollment-q2",
+    "guideId": "cryptography/certificates-and-pki/browser-enrollment",
+    "anchor": "decide-where-the-key-lives",
+    "difficulty": "intermediate",
+    "stem": "A team makes a browser private key non-extractable and claims this alone creates a complete security boundary and guarantees hardware protection. What limitation does the guide state?",
+    "options": [
+      "Non-extractable means the key is hardware-backed, attested, and cannot be used by code in the same origin",
+      "Non-extractable prevents ordinary JavaScript from exporting raw key material, but same-origin code may still request signing operations, and it does not necessarily mean hardware-backed, attested, or protected from device-level access",
+      "Non-extractable keys can always be exported later if recovery is needed, so generation-time decisions do not matter",
+      "Non-extractable keys remain available after site data is cleared, the origin changes, or the user moves to another device"
+    ],
+    "correctIndex": 1,
+    "explanation": "A non-extractable key stops ordinary JavaScript from exporting raw key material, but same-origin code may still request signing operations with it. It also does not necessarily mean the key is hardware-backed, attested, or protected from device-level access, and extractability normally cannot be relaxed later."
+  }
+]
