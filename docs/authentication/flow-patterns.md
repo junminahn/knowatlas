@@ -6,11 +6,11 @@ The same OIDC sign-in can lead to very different browser ↔ backend architectur
 
 This guide compares three common patterns. Their HTTP paths are illustrative, not a prescribed API.
 
-| Pattern                      | What the browser uses on API requests                                               | Where provider tokens live                      |
-| ---------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **Backend session**          | Opaque HttpOnly session cookie                                                      | Backend, or discarded after identity extraction |
-| **Token-vault BFF**          | Short-lived application access token; a separate handle refreshes the vault session | Backend vault                                   |
-| **Direct SPA authorization** | Provider-issued access token                                                        | Browser and authorization server                |
+| Pattern                                                | What the browser uses on API requests                                               | Where provider tokens live                      |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **Backend session**                                    | Opaque HttpOnly session cookie                                                      | Backend, or discarded after identity extraction |
+| **Token-vault BFF**                                    | Short-lived application access token; a separate handle refreshes the vault session | Backend vault                                   |
+| **Direct SPA (single-page application) authorization** | Provider-issued access token                                                        | Browser and authorization server                |
 
 A **backend-for-frontend (BFF)** is a backend dedicated to a particular browser experience. It may be the API itself or a gateway in front of several APIs. [API gateways and API policy](/docs/networking/api-gateways.md) compares that client-specific role with general API routing and policy enforcement.
 
@@ -183,7 +183,7 @@ Refresh rotation limits replay of an older handle, but it introduces concurrency
 | **Bearer**     | `Authorization: Bearer <token>`                         | Simple resource-server integration.             | Anyone who obtains the token can replay it until expiry or revocation.                                                            |
 | **DPoP-bound** | `Authorization: DPoP <token>` plus a fresh `DPoP` proof | Binds use to a private key held by the browser. | Requires key management across the desired session lifetime, proof validation, nonce/replay policy, and careful browser recovery. |
 
-DPoP proofs are request-specific. In addition to validating the token, the API checks the proof's HTTP method and URL, access-token hash, freshness, signature, and replay protections. It must also confirm that the proof's public key matches the key bound to the access token—typically through the token's `cnf.jkt` confirmation claim (the `jkt` member of the `cnf` confirmation claim holding the thumbprint of the DPoP key) or equivalent introspection metadata, though comparing the claim locally keeps validation stateless whereas introspection adds a server round-trip. A DPoP-bound token must not be accepted through the Bearer scheme when both schemes are supported. DPoP reduces token replay; it does not stop malicious script already running in the browser from using the key. Where an intermediary rewrites the request URL, the validation design must preserve or reconstruct the correct client-facing target; see [reverse proxies](/docs/networking/reverse-proxies.md).
+DPoP proofs are request-specific. In addition to validating the token, the API checks the proof's HTTP method and URL, access-token hash, freshness, signature, and replay protections. It must also confirm that the proof's public key matches the key bound to the access token—typically through the token's `cnf.jkt` confirmation claim (the `jkt` member of the `cnf` confirmation claim holding the thumbprint of the DPoP key) or equivalent token introspection metadata (a status query to the authorization server, RFC 7662 style), though comparing the claim locally keeps validation stateless whereas introspection adds a server round-trip. A DPoP-bound token must not be accepted through the Bearer scheme when both schemes are supported. DPoP reduces token replay; it does not stop malicious script already running in the browser from using the key. Where an intermediary rewrites the request URL, the validation design must preserve or reconstruct the correct client-facing target; see [reverse proxies](/docs/networking/reverse-proxies.md).
 
 ### Why choose it[​](#why-choose-it-1 "Direct link to Why choose it")
 
