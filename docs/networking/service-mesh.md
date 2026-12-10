@@ -127,6 +127,8 @@ A mesh timeout that exceeds the caller's deadline wastes work after the response
 
 The same product may fill several roles, but ownership still needs to be explicit. For the Kubernetes resource model and terminology, see [Kubernetes ingress and Gateway API](./kubernetes-ingress.md).
 
+The practical difference is scope: an ingress or gateway mediates calls arriving from outside at the perimeter, while a mesh mediates calls services make to **each other** inside the system. Perimeter mediation alone does not identify east-west callers, apply per-service identity policy, or produce consistent service-to-service telemetry — filling those gaps fleet-wide is the mesh's reason to exist.
+
 ## Choose egress controls deliberately
 
 An **egress gateway** is a controlled exit point for selected mesh traffic. It can apply destination routing, workload-aware policy, TLS origination, and consistent telemetry. **A forward proxy** accepts explicitly proxied outbound requests, often using HTTP proxy semantics or `CONNECT`, and applies destination policy. **NAT** translates addresses and ports without inherently understanding application identity or intent.
@@ -151,7 +153,7 @@ Test partitions as well as process crashes, including new workload startup, prox
 
 ## Migrate gradually and close bypass paths
 
-Start with an inventory of service dependencies, protocols, identity requirements, deadlines, retry behavior, and baseline latency and error rates. Introduce the control plane and a small low-risk cohort, then compare mediated and unmediated behavior before expanding.
+Start with an inventory of service dependencies, protocols, identity requirements, deadlines, retry behavior, and baseline latency and error rates. Introduce the control plane and a small low-risk cohort, then compare mediated and unmediated behavior before expanding. Set pass and rollback criteria from those baselines and your own latency/error budgets for the cohort; there is no universal overhead threshold, because acceptable cost depends on each service's objectives.
 
 A safe migration commonly uses these stages:
 

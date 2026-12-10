@@ -112,7 +112,7 @@ The signature scheme, curve or modulus, internal hash procedure, and wire encodi
 
 RSA-2048 provides approximately 112-bit classical security strength; RSA-3072 provides approximately 128-bit. Larger RSA keys increase signature size and signing cost. P-256, X25519, and Ed25519 are commonly matched to approximately 128-bit classical targets; P-384 to 192-bit; P-521 to 256-bit. A protocol profile may require a particular pairing—for example, a curve with a hash whose collision strength is in the same target class.
 
-There is no universal default between Ed25519 and ECDSA P-256 — both target roughly 128-bit classical security, so strength alone does not decide. Choose by protocol profile and counterparty support first (JOSE/JWT, X.509, TLS, and SSH ecosystems accept different suites and encodings), then by the pinned curve/hash/encoding tuple, library maturity, and nonce-generation design; ECDSA additionally requires the curve, hash, and encoding to be fixed by the profile, while Ed25519 fixes its own procedure and variant. The [selection workflow](#selection-workflow) below orders these inputs.
+There is no universal default between Ed25519 and ECDSA P-256 — both target roughly 128-bit classical security, so strength alone does not decide. Choose by protocol profile and counterparty support first (JOSE/JWT, X.509, TLS, and SSH ecosystems accept different suites and encodings), then by library maturity and nonce-generation design when shortlisting, and finally by pinning the curve/hash/encoding tuple in server-owned policy; ECDSA additionally requires the curve, hash, and encoding to be fixed by the profile, while Ed25519 fixes its own procedure and variant. The [selection workflow](#selection-workflow) below orders these inputs.
 
 Signing security also depends on the exact bytes signed. Define a deterministic serialization or sign the protocol-defined canonical form. Do not parse a message, sign a reserialization, and assume the verifier is authenticating the same semantic object. See [digital signatures](./overview.md#digital-signatures) for this boundary and [signed API tokens](./application-patterns.md#pattern-5-sign-api-tokens-without-trusting-token-controlled-policy) for verifier policy.
 
@@ -214,7 +214,7 @@ Yes—Docusaurus can host this kind of form because the page is a React/MDX page
 
 The form below uses the Web Crypto API in a secure context (HTTPS or localhost in supporting browsers). It sends nothing to a server and does not persist keys in site storage. RSA parameters are fixed for the demo—SHA-256 and public exponent 65537—and RSA-4096 generation may take a noticeable amount of time.
 
-In the form, choose an algorithm group and variant, then select **Generate key**. The output shows the public key with copy and download actions, offers **Clear output** to discard it, and keeps private-key export off unless you explicitly enable it.
+In the form, choose an algorithm group and variant, then select **Generate key**. Groups are Signature key pairs (RSA-PSS and RSASSA-PKCS1-v1_5 in 2048/3072/4096-bit, ECDSA P-256/P-384/P-521, Ed25519 where supported), Key-agreement key pairs (ECDH P-256/P-384/P-521, X25519 where supported), Public-key encryption key pairs (RSA-OAEP in 2048/3072/4096-bit), and Symmetric keys (AES-GCM 128/192/256-bit, HMAC SHA-256/384/512). The output shows the public key with copy and download actions, offers **Clear output** to discard it, and keeps private-key export off unless you explicitly enable it.
 
 <KeyGenerator />
 
@@ -301,13 +301,13 @@ Legacy verification and decryption may still be necessary during migration. Isol
 Start with NIST SP 800-57 for strength and lifetime framing and with your protocol's profile standard for the complete suite; the remaining entries specify individual constructions and parameter sets.
 
 - [NIST SP 800-57 Part 1 Rev. 5 — Key Management Recommendations](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
-- [FIPS 180-4 — Secure Hash Standard](https://csrc.nist.gov/pubs/fips/180/4/final)
+- [FIPS 180-4 — Secure Hash Standard](https://doi.org/10.6028/NIST.FIPS.180-4)
 - [FIPS 202 — SHA-3 Standard](https://csrc.nist.gov/pubs/fips/202/final)
 - [NIST SP 800-185 — SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash](https://csrc.nist.gov/pubs/sp/800/185/final)
 - [NIST SP 800-38D — Galois/Counter Mode](https://csrc.nist.gov/pubs/sp/800/38/d/final)
 - [AES-GCM-SIV — RFC 8452](https://datatracker.ietf.org/doc/html/rfc8452)
 - [ChaCha20 and Poly1305 — RFC 8439](https://datatracker.ietf.org/doc/html/rfc8439)
-- [FIPS 186-5 — Digital Signature Standard](https://csrc.nist.gov/pubs/fips/186/5/final)
+- [FIPS 186-5 — Digital Signature Standard](https://doi.org/10.6028/NIST.FIPS.186-5)
 - [NIST SP 800-186 — Elliptic Curve Domain Parameters](https://csrc.nist.gov/pubs/sp/800/186/final)
 - [EdDSA — RFC 8032](https://datatracker.ietf.org/doc/html/rfc8032)
 - [Elliptic Curves for Security: X25519 and X448 — RFC 7748](https://datatracker.ietf.org/doc/html/rfc7748)

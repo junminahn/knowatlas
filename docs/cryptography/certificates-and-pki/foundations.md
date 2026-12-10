@@ -26,6 +26,8 @@ The infrastructure includes more than cryptography: certificate authorities, reg
 | **Trust anchor**                 | A public key and associated name, usually represented by a root CA certificate, explicitly trusted by the relying party |
 | **Intermediate CA**              | A CA certified by another CA and used to issue lower-level CA or end-entity certificates                                |
 
+Terminology used below: the **subject** is the bound name entity in this table, and its **constraints** are expressed through extensions and usages. For TLS and other service identities, the Subject Alternative Name (SAN) extension normally carries the name a relying party actually checks — see [Use extensions to constrain meaning](#use-extensions-to-constrain-meaning).
+
 A **public PKI** participates in a broadly distributed trust ecosystem such as the Web PKI. A **private PKI** serves a controlled organization or technical domain and requires its trust anchors to be distributed deliberately. The certificate format can be the same while issuance policy and trust distribution differ substantially.
 
 A self-signed certificate is signed with its own subject private key. That signature proves internal key consistency; it does not make the certificate trusted. A self-signed certificate can still be useful as an explicitly configured trust anchor or in a controlled test environment.
@@ -44,7 +46,7 @@ A typical X.509 v3 certificate contains:
 | **Subject Public Key Info** | The subject's public key, algorithm identifier, and parameters                                    |
 | **Extensions**              | Constraints and metadata such as SAN, Key Usage, and Extended Key Usage                           |
 | **Signature algorithm**     | Algorithm the issuer used to sign the certificate                                                 |
-| **Signature value**         | The issuer's signature over the DER-encoded certificate content                                   |
+| **Signature value**         | The issuer's signature over the DER (Distinguished Encoding Rules)-encoded certificate content    |
 
 The certificate contains a public key, not the corresponding private key. It can normally be distributed publicly, although its identity fields may still reveal information useful for inventory or privacy analysis.
 

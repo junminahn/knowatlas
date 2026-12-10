@@ -129,4 +129,4 @@ For scenario-based tradeoffs and operational ownership across these layers, cont
 - [HTTP Semantics: origin servers — RFC 9110 section 3.6](https://datatracker.ietf.org/doc/html/rfc9110#section-3.6)
 - [HTTP Caching — RFC 9111](https://datatracker.ietf.org/doc/html/rfc9111)
 - [Forwarded HTTP Extension — RFC 7239](https://datatracker.ietf.org/doc/html/rfc7239)
-- [Kubernetes Gateway API specification](https://gateway-api.sigs.k8s.io/reference/spec/)
+- [Kubernetes Gateway API specification](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/)

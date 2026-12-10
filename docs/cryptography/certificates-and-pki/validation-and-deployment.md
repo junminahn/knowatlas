@@ -60,8 +60,8 @@ For TLS server authentication, the client derives a **reference identity** from 
 
 For common HTTPS connections:
 
-- match DNS names against `dNSName` entries in SAN;
-- match IP literals against `iPAddress` entries in SAN;
+- match DNS names against `dNSName` entries in the subject alternative names (SANs);
+- match IP literals against `iPAddress` entries in SANs;
 - do not use the subject Common Name as the service-identity fallback; and
 - require usages appropriate to TLS server authentication, including the applicable EKU profile.
 
@@ -78,7 +78,7 @@ A TLS server commonly needs:
 - its leaf certificate;
 - any required intermediate CA certificates, in the order expected by the serving stack;
 - the matching private key, protected separately; and
-- configuration selecting the right credential for the virtual host or SNI name.
+- configuration selecting the right credential for the virtual host or server name indication (SNI) name.
 
 The server usually does **not** need to send the root CA. Clients should use their locally installed trust anchor rather than trusting a root supplied by the connection.
 

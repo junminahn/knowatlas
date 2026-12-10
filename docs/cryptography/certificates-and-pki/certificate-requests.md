@@ -11,7 +11,7 @@ OpenSSL can generate keys and PKCS #10 certificate signing requests (CSRs), insp
 
 _Audience: operators issuing certificates with OpenSSL. Assumes: a working OpenSSL installation and the CSR structure from [understand the certificate request](./foundations.md#understand-the-certificate-request); every command states its purpose and expected output._
 
-A successful CSR is only an enrollment input. The CA decides whether to issue, which extensions to include, its own signature algorithm, and the certificate's validity and chain.
+A successful CSR is only an enrollment input. The CA (certification authority) decides whether to issue, which extensions to include, its own signature algorithm, and the certificate's validity and chain.
 
 ## Define the request before running commands
 
@@ -19,7 +19,7 @@ Confirm the CA's certificate profile and the service's requirements:
 
 - accepted subject-key algorithms and sizes;
 - subject attributes required by policy;
-- every DNS, IP, URI, or other identity that must appear in SAN;
+- every DNS, IP, URI, or other identity that must appear in the subject alternative names (SANs);
 - intended Key Usage and Extended Key Usage;
 - whether renewal may reuse a key or requires a new one;
 - submission format, enrollment authentication, and returned chain format; and

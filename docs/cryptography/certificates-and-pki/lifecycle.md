@@ -78,13 +78,13 @@ An RA or enrollment service must not approve identities merely because they appe
 
 ## Choose an enrollment pattern
 
-| Pattern                   | Appropriate use                                                   | Primary design concerns                                                               |
-| ------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Manual CSR submission** | Infrequent issuance or exceptional systems                        | Approval integrity, secure transfer, lead time, repeatable validation                 |
-| **ACME**                  | Automated domain/service certificate issuance                     | Challenge reachability, account-key custody, DNS/API permissions, renewal reliability |
-| **EST**                   | Standards-based enrollment in managed PKI environments            | Bootstrap authentication, client identity, CA discovery, reenrollment                 |
-| **SCEP**                  | Device and network enrollment where ecosystem support requires it | Profile constraints, bootstrap secrets, legacy compatibility, protocol policy         |
-| **Platform or CA API**    | Integrated cloud or enterprise provisioning                       | API authorization, workload identity, audit, vendor/profile portability               |
+| Pattern                                                 | Appropriate use                                                   | Primary design concerns                                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Manual CSR submission**                               | Infrequent issuance or exceptional systems                        | Approval integrity, secure transfer, lead time, repeatable validation                 |
+| **ACME (Automated Certificate Management Environment)** | Automated domain/service certificate issuance                     | Challenge reachability, account-key custody, DNS/API permissions, renewal reliability |
+| **EST (Enrollment over Secure Transport)**              | Standards-based enrollment in managed PKI environments            | Bootstrap authentication, client identity, CA discovery, reenrollment                 |
+| **SCEP (Simple Certificate Enrollment Protocol)**       | Device and network enrollment where ecosystem support requires it | Profile constraints, bootstrap secrets, legacy compatibility, protocol policy         |
+| **Platform or CA API**                                  | Integrated cloud or enterprise provisioning                       | API authorization, workload identity, audit, vendor/profile portability               |
 
 The protocol transports and authorizes enrollment; it does not eliminate private-key custody or deployment work. Use the CA's supported profile rather than implementing an enrollment protocol from scratch.
 

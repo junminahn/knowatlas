@@ -15,11 +15,11 @@ _Audience: developers choosing among browser/backend sign-in architectures. Assu
 
 This guide compares three common patterns. Their HTTP paths are illustrative, not a prescribed API.
 
-| Pattern                      | What the browser uses on API requests                                               | Where provider tokens live             |
-| ---------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------- |
-| **Backend session**          | Opaque HttpOnly session cookie                                                      | Backend, if the application needs them |
-| **Token-vault BFF**          | Short-lived application access token; a separate handle refreshes the vault session | Backend vault                          |
-| **Direct SPA authorization** | Provider-issued access token                                                        | Browser and authorization server       |
+| Pattern                      | What the browser uses on API requests                                               | Where provider tokens live                      |
+| ---------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **Backend session**          | Opaque HttpOnly session cookie                                                      | Backend, or discarded after identity extraction |
+| **Token-vault BFF**          | Short-lived application access token; a separate handle refreshes the vault session | Backend vault                                   |
+| **Direct SPA authorization** | Provider-issued access token                                                        | Browser and authorization server                |
 
 A **backend-for-frontend (BFF)** is a backend dedicated to a particular browser experience. It may be the API itself or a gateway in front of several APIs. [API gateways and API policy](../networking/api-gateways.md) compares that client-specific role with general API routing and policy enforcement.
 
@@ -44,7 +44,7 @@ Browser                  Application backend             Identity provider
    |<-- Set-Cookie: session=.... |                                |
 ```
 
-The backend validates the OIDC response before creating the session. Provider tokens can be encrypted and stored alongside the session when the backend needs to call provider APIs, refresh upstream access, or perform provider logout. If the application only needs the user's identity, it may discard provider tokens after extracting validated identity claims.
+The backend validates the OIDC response before creating the session. In the diagram, `state`, `nonce`, and PKCE have the meanings defined in [Browser ↔ backend authentication](./browser-backend.md#start-with-oidc-not-a-password-form). Provider tokens can be encrypted and stored alongside the session when the backend needs to call provider APIs, refresh upstream access, or perform provider logout. If the application only needs the user's identity, it may discard provider tokens after extracting validated identity claims.
 
 ### API request flow
 
@@ -71,7 +71,7 @@ The backend:
 
 ### Main constraints
 
-- Cookie authentication requires explicit CSRF defenses, including source-origin validation and/or CSRF tokens.
+- Cookie authentication requires explicit CSRF (cross-site request forgery) defenses, including source-origin validation and/or CSRF tokens.
 - Shared storage is needed when multiple backend instances serve the same users.
 - Cross-site frontend/API deployments face SameSite, Secure, credentialed CORS, and browser third-party-cookie restrictions.
 - A stateful session lookup is required unless the design uses a signed/encrypted cookie with its own revocation tradeoffs.
@@ -137,7 +137,7 @@ The vault handle is used for lifecycle operations such as refresh and logout. It
 | Exchange result        | Sets an HttpOnly session cookie; omits the handle from JSON. | Returns the opaque handle in JSON.                                       |
 | Refresh/logout request | Browser includes the cookie.                                 | Browser sends the handle in the JSON body.                               |
 | Reload recovery        | Browser calls refresh without reading a handle.              | Browser reads a previously saved handle, commonly from `sessionStorage`. |
-| Primary browser risk   | CSRF and cookie deployment policy.                           | JavaScript-visible storage and XSS.                                      |
+| Primary browser risk   | CSRF and cookie deployment policy.                           | JavaScript-visible storage and XSS (cross-site scripting).               |
 | Access-token storage   | Memory only where practical.                                 | Memory only where practical.                                             |
 
 :::warning Bind each credential independently
@@ -161,7 +161,7 @@ Refresh rotation limits replay of an older handle, but it introduces concurrency
 | **Bearer**     | `Authorization: Bearer <token>`                         | Simple resource-server integration.             | Anyone who obtains the token can replay it until expiry or revocation.                                                            |
 | **DPoP-bound** | `Authorization: DPoP <token>` plus a fresh `DPoP` proof | Binds use to a private key held by the browser. | Requires key management across the desired session lifetime, proof validation, nonce/replay policy, and careful browser recovery. |
 
-DPoP proofs are request-specific. In addition to validating the token, the API checks the proof's HTTP method and URL, access-token hash, freshness, signature, and replay protections. It must also confirm that the proof's public key matches the key bound to the access token—typically through the token's `cnf.jkt` confirmation claim or equivalent introspection metadata. A DPoP-bound token must not be accepted through the Bearer scheme when both schemes are supported. DPoP reduces token replay; it does not stop malicious script already running in the browser from using the key. Where an intermediary rewrites the request URL, the validation design must preserve or reconstruct the correct client-facing target; see [reverse proxies](../networking/reverse-proxies.md).
+DPoP proofs are request-specific. In addition to validating the token, the API checks the proof's HTTP method and URL, access-token hash, freshness, signature, and replay protections. It must also confirm that the proof's public key matches the key bound to the access token—typically through the token's `cnf.jkt` confirmation claim (the `jkt` member of the `cnf` confirmation claim holding the thumbprint of the DPoP key) or equivalent introspection metadata, though comparing the claim locally keeps validation stateless whereas introspection adds a server round-trip. A DPoP-bound token must not be accepted through the Bearer scheme when both schemes are supported. DPoP reduces token replay; it does not stop malicious script already running in the browser from using the key. Where an intermediary rewrites the request URL, the validation design must preserve or reconstruct the correct client-facing target; see [reverse proxies](../networking/reverse-proxies.md).
 
 ### Why choose it
 
@@ -178,7 +178,7 @@ There are more credentials and lifetimes to reason about than in a pure session 
 
 ## Pattern 3: Direct SPA authorization
 
-A browser-only public client can run the OIDC/OAuth authorization-code flow with PKCE directly against an authorization server. It then calls a resource API with the resulting access token.
+A browser-only public client — a single-page application (SPA) — can run the OIDC/OAuth authorization-code flow with PKCE directly against an authorization server. It then calls a resource API with the resulting access token.
 
 ```text
 Browser / SPA              Authorization server             Resource API
@@ -220,13 +220,13 @@ A SPA cannot safely contain a reusable client secret: shipped JavaScript and bro
 | ------------------------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Does browser JavaScript see provider tokens?           | No                                                               | No                                                                              | Usually yes                                                     |
 | Does JavaScript see the API credential?                | No, with an HttpOnly cookie                                      | Yes, the local access token                                                     | Yes                                                             |
-| Does the API need session storage?                     | Normally yes                                                     | Not for local stateless JWT validation                                          | Not for stateless JWT validation                                |
+| Does the API need session storage?                     | Normally yes                                                     | Not for local stateless JWT (JSON Web Token) validation                         | Not for stateless JWT validation                                |
 | Is CSRF a primary API concern?                         | Yes, for cookie-authenticated APIs                               | Mainly for cookie-authenticated lifecycle routes                                | Normally no for header-only Bearer/DPoP APIs                    |
 | Is browser token theft a primary concern?              | Lower for HttpOnly session IDs, but XSS can still issue requests | Yes, especially with Bearer tokens                                              | Yes                                                             |
 | Can the backend revoke current API access immediately? | Yes, by deleting/disabling the session                           | Vault revocation is immediate; issued stateless tokens may survive until expiry | Depends on token lifetime and resource-server revocation checks |
 | Operational complexity                                 | Lower for same-site monoliths                                    | Higher: vault + local credentials                                               | Higher on authorization-server/browser policy                   |
 
-No pattern makes XSS harmless. HttpOnly cookies prevent direct cookie reads but malicious same-origin script may still make authenticated requests. In-memory tokens reduce persistence but remain available to executing script.
+No pattern makes XSS harmless. In the tables above, “sees” means can _read_; script often can cause a credential to be _used_ without reading it. HttpOnly cookies prevent direct cookie reads but malicious same-origin script may still make authenticated requests. In-memory tokens reduce persistence but remain available to executing script.
 
 ## Authorization belongs after authentication
 

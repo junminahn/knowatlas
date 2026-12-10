@@ -15,7 +15,7 @@ _Audience: engineers placing an origin-side intermediary. Assumes: the role voca
 
 This matches the HTTP **gateway** role in [RFC 9110 section 3.7](https://datatracker.ietf.org/doc/html/rfc9110#section-3.7): toward the client, the intermediary acts as an origin server; behind it, another server supplies content. “Reverse proxy” emphasizes deployment direction, while routing, load balancing, caching, and security inspection are optional capabilities.
 
-The proxy is a server on the client-facing connection and usually a client on its backend connection. Those hops have distinct peers, certificates, protocol settings, and failure modes.
+The proxy is a server on the client-facing connection and usually a client on its backend connection. Those hops have distinct peers, certificates, protocol settings, and failure modes. The exceptions clarify the role: on a cache hit the proxy may answer without any backend connection, and in TLS passthrough it still opens the backend connection but relays encrypted bytes without speaking HTTP to the backend.
 
 ## Route hosts and paths consistently
 
@@ -34,11 +34,11 @@ Preserve or deliberately reconstruct the original target when generating redirec
 
 ## Make TLS hop boundaries explicit
 
-| Mode                  | Client-to-proxy hop                                                  | Proxy-to-origin hop                                         | Consequence                                                                                               |
-| --------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **TLS termination**   | TLS ends at the proxy.                                               | Often plaintext HTTP, or a separately protected connection. | The proxy can inspect HTTP; plaintext exists at the proxy and on any unprotected next hop.                |
-| **TLS passthrough**   | The proxy relays encrypted transport without terminating origin TLS. | The origin is the client's TLS endpoint.                    | End-to-end TLS is preserved, but HTTP host, path, and headers are unavailable to a blind relay.           |
-| **TLS re-encryption** | TLS ends at the proxy.                                               | The proxy creates and validates a second TLS session.       | Both hops are encrypted, but the proxy is still a trusted plaintext endpoint; this is not end-to-end TLS. |
+| Mode                  | Client-to-proxy hop                                                  | Proxy-to-origin hop                                                                                                                         | Consequence                                                                                               |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **TLS termination**   | TLS ends at the proxy.                                               | Often plaintext HTTP, or a separately protected connection (for example mTLS to the origin, or a private network hop treated as protected). | The proxy can inspect HTTP; plaintext exists at the proxy and on any unprotected next hop.                |
+| **TLS passthrough**   | The proxy relays encrypted transport without terminating origin TLS. | The origin is the client's TLS endpoint.                                                                                                    | End-to-end TLS is preserved, but HTTP host, path, and headers are unavailable to a blind relay.           |
+| **TLS re-encryption** | TLS ends at the proxy.                                               | The proxy creates and validates a second TLS session.                                                                                       | Both hops are encrypted, but the proxy is still a trusted plaintext endpoint; this is not end-to-end TLS. |
 
 <ReverseProxyTlsDiagram />
 
@@ -130,7 +130,7 @@ Compression can reduce transfer size but adds CPU, buffering, and interaction wi
 
 ## Close origin-bypass paths
 
-If clients can reach the origin directly, they may bypass proxy routing, WAF inspection, rate limits, authentication integration, and logging. An origin address is not a secret security boundary.
+If clients can reach the origin directly, they may bypass proxy routing, WAF inspection, rate limits, authentication integration, and logging. An origin address is not a secret security boundary: internal names and addresses routinely leak through public DNS records, certificate-transparency logs, redirects, error messages, and response headers, so assume a motivated client can find a direct path unless the network prevents it.
 
 Restrict origin ingress to authenticated proxy identities and expected network paths using controls appropriate to the environment, such as network policy and mutually authenticated transport. Cover alternate listeners, direct IP access, internal DNS names, health-check routes, failover paths, and management interfaces. Keep application authentication and authorization at the origin as well; network reachability is not permission to perform an operation.
 

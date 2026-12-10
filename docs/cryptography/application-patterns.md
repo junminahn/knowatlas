@@ -13,23 +13,23 @@ Most applications should compose established protocols and high-level library op
 
 _Audience: engineers applying cryptography in running systems. Assumes: the mechanism catalogue in [Choosing cryptographic algorithms](./algorithms.md); this guide composes those mechanisms into patterns._
 
-| Application need                                                 | Starting pattern                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Browser ↔ server or service ↔ service transport                  | TLS with correct certificate validation                                      |
-| Store a user's password                                          | Argon2id or another policy-approved dedicated password hash                  |
-| Protect an application field at rest                             | AEAD with unique nonces and context-bound associated data                    |
-| Encrypt many records without exposing a master key               | Envelope encryption with data keys and a KMS/HSM-backed key-encryption key   |
-| Authenticate a message inside one trust domain                   | HMAC with a purpose-specific shared key                                      |
-| Let other parties verify a message without shared signing rights | Digital signatures                                                           |
-| Issue a portable API credential                                  | A signed token with strict validation and an explicit theft/revocation model |
-| Encrypt to a recipient's public key                              | Reviewed hybrid encryption such as HPKE                                      |
-| Create a session ID, reset token, or verification code           | CSPRNG output with sufficient entropy and a bounded lifetime                 |
+| Application need                                                 | Starting pattern                                                                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Browser ↔ server or service ↔ service transport                  | TLS with correct certificate validation                                                                                        |
+| Store a user's password                                          | Argon2id or another policy-approved dedicated password hash                                                                    |
+| Protect an application field at rest                             | AEAD with unique nonces and context-bound associated data                                                                      |
+| Encrypt many records without exposing a master key               | Envelope encryption with data keys and a KMS (key management service)/HSM (hardware security module)-backed key-encryption key |
+| Authenticate a message inside one trust domain                   | HMAC with a purpose-specific shared key                                                                                        |
+| Let other parties verify a message without shared signing rights | Digital signatures                                                                                                             |
+| Issue a portable API credential                                  | A signed token with strict validation and an explicit theft/revocation model                                                   |
+| Encrypt to a recipient's public key                              | Reviewed hybrid encryption such as HPKE                                                                                        |
+| Create a session ID, reset token, or verification code           | CSPRNG output with sufficient entropy and a bounded lifetime                                                                   |
 
 These are starting points, not universal recipes. Regulatory policy, interoperability, hardware support, and the threat model can change the selected suite. For construction- and parameter-level choices, see [choosing cryptographic algorithms](./algorithms.md).
 
 ## Generate random secrets correctly
 
-Use the operating system or platform CSPRNG through a cryptographic library. Do not use timestamps, UUID version 4, `Math.random()`, or predictable identifiers as a substitute merely because their output looks random.
+Use the operating system or platform CSPRNG through a cryptographic library. Treat this as a fixed rule, not a menu: applications should not select or implement a DRBG algorithm; choosing one is module-design work, covered in [random values](./algorithms.md#random-values). Do not use timestamps, UUID version 4, `Math.random()`, or predictable identifiers as a substitute merely because their output looks random.
 
 For bearer secrets such as password-reset tokens or session identifiers:
 
@@ -71,6 +71,8 @@ A password hash record normally contains:
 - the cost parameters; and
 - the derived output.
 
+The salt is unique per password and stored in the record; it is not secret. Its purpose is distinct from the optional pepper below: uniqueness makes identical passwords produce different verifiers and defeats precomputed tables across users.
+
 Let the library encode and verify this record rather than concatenating fields yourself. Tune cost against current guidance and your own authentication latency and denial-of-service budget, then retune as hardware and policy change. After a successful password verification, rehash when the stored algorithm or parameters no longer meet current policy.
 
 An optional **pepper** is an additional server-side secret applied through a defined library/protocol approach. It must be stored separately from the password database and have its own rotation and recovery plan. A pepper is not a substitute for a strong password hash or a unique salt.
@@ -96,7 +98,7 @@ The exact binary or textual format can come from the selected library/protocol. 
 
 ### Bind ciphertext to its context
 
-Use associated data to prevent a valid ciphertext from being moved silently to another context. For example:
+Use associated data to prevent a valid ciphertext from being moved silently to another context. The operational consequence of binding is a tag failure on the wrong record: a ciphertext copied into another tenant's record no longer verifies under that record's context, instead of silently decrypting as the new record's plaintext. For example:
 
 ```text
 tenant=tenant-42 | table=documents | record=doc-17 | field=body | format=1
@@ -136,7 +138,7 @@ Keep signing keys, KEKs, DEKs, MAC keys, and unrelated protocol keys separate. A
 
 ## Pattern 5: Sign API tokens without trusting token-controlled policy
 
-A signed JWT can carry portable claims, but its payload is normally only Base64URL-encoded—not encrypted. [Encoding is not a security operation](./overview.md#encoding-is-not-a-security-operation). Do not place secrets or unnecessary personal data in it.
+A signed JWT (JSON Web Token) can carry portable claims, but its payload is normally only Base64URL-encoded—not encrypted. [Encoding is not a security operation](./overview.md#encoding-is-not-a-security-operation). Do not place secrets or unnecessary personal data in it.
 
 Use:
 
@@ -154,6 +156,8 @@ Required subject/token-type claims
 Key confirmation, if using DPoP or another sender constraint
 Application authorization for the action and resource
 ```
+
+The reason for pinning is substitution: if a verifier trusted the token's own `alg`, key-location (`jku`/`x5u`), or embedded key (`jwk`) values, an attacker could present a token signed with the attacker's own key and have it verified under attacker-chosen policy.
 
 A `kid` is a key-selection hint, not proof of trust. Resolve it only within an allowlisted key set for the expected issuer and algorithm. Do not fetch arbitrary `jku`/`x5u` URLs or trust token-provided `alg`, embedded `jwk`, certificate, or other policy values. Verify the signature with the expected key before relying on claims, then enforce the remaining protocol and authorization policy.
 
