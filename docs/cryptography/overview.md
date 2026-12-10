@@ -17,14 +17,14 @@ Start with what must be protected, from whom, and where trust boundaries lie. Th
 
 ## Name the security goal
 
-| Goal                             | Question                                               | Typical tools                                           |
-| -------------------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| **Confidentiality**              | Can an unauthorized party read the data?               | Authenticated encryption, TLS, hybrid encryption        |
-| **Integrity**                    | Can unauthorized modification be detected?             | AEAD authentication tag, MAC, digital signature         |
-| **Data-origin authentication**   | Did the data come from someone with a particular key?  | MAC or digital signature                                |
-| **Entity authentication**        | Is the other party the expected live peer?             | TLS, OIDC/OAuth protocols, challenge-response protocols |
-| **Password verification**        | Can a password be checked without storing it directly? | A dedicated password-hashing function                   |
-| **Key establishment/derivation** | Can independent keys be derived or agreed safely?      | HKDF, a protocol-supported key exchange, HPKE           |
+| Goal                             | Question                                               | Typical tools                                                                                                                 |
+| -------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Confidentiality**              | Can an unauthorized party read the data?               | Authenticated encryption, TLS, hybrid encryption                                                                              |
+| **Integrity**                    | Can unauthorized modification be detected?             | AEAD (authenticated encryption with associated data) authentication tag, MAC (message authentication code), digital signature |
+| **Data-origin authentication**   | Did the data come from someone with a particular key?  | MAC or digital signature                                                                                                      |
+| **Entity authentication**        | Is the other party the expected live peer?             | TLS, OIDC/OAuth protocols, challenge-response protocols                                                                       |
+| **Password verification**        | Can a password be checked without storing it directly? | A dedicated password-hashing function                                                                                         |
+| **Key establishment/derivation** | Can independent keys be derived or agreed safely?      | HKDF (HMAC-based key derivation function), a protocol-supported key exchange, HPKE (hybrid public key encryption)             |
 
 Integrity and confidentiality are different. Encryption without authentication can allow undetected modification. A hash or signature does not hide the underlying data.
 
@@ -59,9 +59,9 @@ AEAD authenticates individual messages; it does not by itself prevent valid ciph
 
 ### Cryptographic hashes
 
-A hash function maps arbitrary data to a fixed-length digest. Security-oriented hashes such as SHA-256 are designed to make collisions and preimages computationally infeasible.
+A hash function maps arbitrary data to a fixed-length digest. Anyone who knows the input can compute it; no key is involved. Security-oriented hashes such as SHA-256 are designed to make collisions and preimages computationally infeasible.
 
-Use hashes for content fingerprints, integrity when the reference digest is independently protected, and as internal building blocks of standardized protocols. Verifying a fingerprint is recomputation plus comparison: hash the received content and compare digests in constant time for secret-adjacent values; the check fails if the attacker can also replace the reference digest.
+Use hashes for content fingerprints, integrity when the reference digest is independently protected, and as internal building blocks of standardized protocols. Verifying a fingerprint is recomputation plus comparison: hash the received content and compare digests in constant time for secret-adjacent values. The integrity guarantee fails if the attacker can also replace the reference digest, because recomputation then matches the attacker's replaced content and replaced digest.
 
 A hash is **not**:
 
@@ -87,7 +87,7 @@ Use constant-time comparison for secret equality decisions where required, but d
 
 ### Message authentication codes
 
-A message authentication code (MAC), such as HMAC, uses a shared secret to authenticate data. Anyone with the key can both create and verify tags — there is no separate signing-only capability — which is precisely why a MAC cannot prove to a third party which key holder produced a tag.
+A message authentication code (MAC), such as HMAC, uses a shared secret to authenticate data. Anyone with the key can both create and verify tags — there is no separate signing-only capability — which is precisely why a MAC cannot prove to a third party which key holder produced a tag. Without the key, producing a valid tag for chosen content is computationally infeasible under a secure MAC.
 
 Use a MAC when the same trust domain shares the key and all verifiers are also trusted to generate messages. A MAC does not provide confidentiality, and it cannot prove to a third party which key holder created a message.
 
