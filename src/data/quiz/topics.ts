@@ -80,6 +80,7 @@ export const QUIZ_TOPICS: QuizTopic[] = [
           guide('networking/reverse-proxies', 'Reverse proxies'),
           guide('networking/load-balancing', 'Load balancing and traffic distribution'),
           guide('networking/api-gateways', 'API gateways and API policy'),
+          guide('networking/kubernetes-services', 'Kubernetes Services and Service types'),
           guide('networking/kubernetes-ingress', 'Kubernetes ingress and Gateway API'),
           guide('networking/service-mesh', 'Service mesh architecture'),
           guide('networking/cdn-and-waf', 'CDNs, WAFs, and edge delivery'),

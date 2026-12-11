@@ -988,5 +988,110 @@
     ],
     "correctIndex": 1,
     "explanation": "Instance-local connections require shared fan-out: publish to a broker/topic all instances consume, deliver to locally held connections via the connection registry, and treat stale registry entries as resync triggers rather than silent loss."
+  },
+  {
+    "id": "net-kubernetes-services-q1",
+    "guideId": "networking/kubernetes-services",
+    "anchor": "how-a-service-forwards-traffic",
+    "difficulty": "foundational",
+    "stem": "What is a Kubernetes Service virtual IP (VIP) address, mechanically?",
+    "options": [
+      "It is the Internet Protocol (IP) address of one designated Pod that answers on behalf of the set.",
+      "It is a stable virtual address that every node's Service proxy watches for and rewrites to one ready endpoint at the target port.",
+      "It is a Domain Name System (DNS) record that clients resolve to every Pod address at connect time.",
+      "It is assigned to the node with the fewest Pods and forwarded from there."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide explains that a VIP is not owned by one host: kube-proxy (or a replacement) on every node programs packet-forwarding rules that capture VIP traffic and rewrite the destination to a ready endpoint, so Pod churn stays invisible to callers."
+  },
+  {
+    "id": "net-kubernetes-services-q2",
+    "guideId": "networking/kubernetes-services",
+    "anchor": "compare-the-service-types",
+    "difficulty": "foundational",
+    "stem": "A team changes a Service from type ClusterIP to type NodePort. What happens to in-cluster callers using the Service name and virtual IP?",
+    "options": [
+      "Nothing changes for them: NodePort adds a per-node port on top of the ClusterIP, which internal callers keep using.",
+      "Internal callers must switch to a node IP address and the node port because the virtual IP is released.",
+      "The Service becomes headless and DNS starts returning individual Pod addresses.",
+      "Internal callers lose transport-level distribution and must pick a Pod themselves."
+    ],
+    "correctIndex": 0,
+    "explanation": "Service types are nested: NodePort keeps the ClusterIP front door and adds the same allocated node port on every node. Only ExternalName breaks the nesting, and only an explicit clusterIP of None makes a Service headless."
+  },
+  {
+    "id": "net-kubernetes-services-q3",
+    "guideId": "networking/kubernetes-services",
+    "anchor": "headless-services-discovery-not-load-balancing",
+    "difficulty": "foundational",
+    "stem": "A Service sets spec.clusterIP to the string None. What does cluster Domain Name System (DNS) return for its name, and who chooses the endpoint?",
+    "options": [
+      "One virtual IP address, and kube-proxy chooses a ready Pod per connection as before.",
+      "A Canonical Name (CNAME) record to an external host, and the external host chooses.",
+      "One address record per ready Pod, and the caller connects to a Pod directly and chooses the endpoint itself.",
+      "No records at all, because headless Services are unreachable until an ingress exists."
+    ],
+    "correctIndex": 2,
+    "explanation": "clusterIP: None allocates no virtual IP and kube-proxy does not handle the Service. DNS returns the ready Pod addresses themselves, so the Service is discovery data and endpoint choice moves into the client."
+  },
+  {
+    "id": "net-kubernetes-services-q4",
+    "guideId": "networking/kubernetes-services",
+    "anchor": "ports-the-three-numbers",
+    "difficulty": "intermediate",
+    "stem": "A NodePort Service defines port 80, targetPort http (a named container port listening on 8080), and nodePort 30080. An external client connects to a node IP. Which port does it dial, and where is traffic rewritten to?",
+    "options": [
+      "It dials node port 30080, and node rules rewrite the traffic to a ready Pod's port 8080.",
+      "It dials port 80 on the node, and traffic is rewritten to port 30080 inside the Pod.",
+      "It dials port 80 on the node, and the client must then reconnect to the Pod at 8080 itself.",
+      "It dials the named port http, which the node resolves to 30080 before forwarding."
+    ],
+    "correctIndex": 0,
+    "explanation": "port is the client-facing Service port on the virtual IP, targetPort is the endpoint port (here resolved by the container port name http to 8080), and nodePort is the allocated per-node port external callers dial. The node's forwarding rules connect the node port to the target port."
+  },
+  {
+    "id": "net-kubernetes-services-q5",
+    "guideId": "networking/kubernetes-services",
+    "anchor": "externalname-dns-redirection-nothing-more",
+    "difficulty": "intermediate",
+    "stem": "An ExternalName Service maps db.internal to db.vendor.example, but in-cluster HTTPS clients fail certificate validation even though the vendor host is healthy. Why does the guide predict this failure class?",
+    "options": [
+      "ExternalName Services cannot carry Transport Layer Security (TLS) traffic at all.",
+      "Cluster Domain Name System (DNS) refuses to resolve names that are also external hosts.",
+      "Clients connect using the in-cluster name while the connection ends at a differently named host, so the presented certificate and expected server name can mismatch.",
+      "kube-proxy rewrites the destination but corrupts the TLS handshake for external targets."
+    ],
+    "correctIndex": 2,
+    "explanation": "ExternalName is a Domain Name System (DNS) Canonical Name (CNAME) alias with no proxying, so clients originate connections under the in-cluster name to a host with a different name. Hostname-sensitive protocols such as HTTP Host matching and TLS server-name validation can reject the mismatch."
+  },
+  {
+    "id": "net-kubernetes-services-q6",
+    "guideId": "networking/kubernetes-services",
+    "anchor": "traffic-policies-and-affinity-are-not-types",
+    "difficulty": "intermediate",
+    "stem": "A LoadBalancer Service must let Pods see the original external client source Internet Protocol (IP) address. What does setting externalTrafficPolicy to Local buy, and what does it cost?",
+    "options": [
+      "It preserves the client source IP by forwarding only to endpoints on the receiving node, at the cost of possible imbalance when Pods are unevenly placed.",
+      "It preserves the client source IP everywhere by disabling kube-proxy rewriting on all nodes.",
+      "It enables session affinity so one client IP always reaches the same Pod for three hours.",
+      "It converts the Service to type ClusterIP for external traffic while keeping the load balancer address."
+    ],
+    "correctIndex": 0,
+    "explanation": "With the default Cluster policy, external traffic can hop to another node and the source IP is rewritten. Local restricts forwarding to node-local endpoints, which preserves the original source IP for NodePort and LoadBalancer Services, but the load balancer must health-check nodes for local endpoints and uneven placement concentrates load."
+  },
+  {
+    "id": "net-kubernetes-services-q7",
+    "guideId": "networking/kubernetes-services",
+    "anchor": "traffic-policies-and-affinity-are-not-types",
+    "difficulty": "advanced",
+    "stem": "A Service with several ready Pods elsewhere in the cluster times out only for callers on one node, and that node hosts no endpoint for the Service. The Service sets internalTrafficPolicy to Local. What is happening?",
+    "options": [
+      "Domain Name System (DNS) returned no address because the caller's namespace lacks a search domain.",
+      "Session affinity pinned the callers to a deleted endpoint on that node.",
+      "The Local policy restricts forwarding to node-local endpoints and drops traffic when the caller's node has none, by design.",
+      "The endpoints are ready but terminating, so the Service correctly hides the whole set from every caller."
+    ],
+    "correctIndex": 2,
+    "explanation": "internalTrafficPolicy Local is a strict locality rule for in-cluster traffic: only endpoints on the caller's node are eligible, and traffic is dropped when there are none locally, even though ready endpoints exist on other nodes. The Cluster policy is the setting that allows any ready endpoint."
   }
 ]
