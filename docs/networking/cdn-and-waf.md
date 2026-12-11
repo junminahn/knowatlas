@@ -1,7 +1,7 @@
 ---
 title: CDNs, WAFs, and edge delivery
 sidebar_label: CDN, WAF & edge
-sidebar_position: 8
+sidebar_position: 9
 description: Design CDN caching, WAF inspection, DDoS protections, and secure origin access without confusing their distinct responsibilities.
 ---
 

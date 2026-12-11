@@ -1,7 +1,7 @@
 ---
 title: Keeping browser and backend state in sync
 sidebar_label: Realtime sync
-sidebar_position: 10
+sidebar_position: 11
 description: Compare polling, long polling, server-sent events, fetch streaming, WebSockets, and related mechanisms for keeping browser and backend state consistent, including reconnect, ordering, authorization, and fan-out.
 ---
 

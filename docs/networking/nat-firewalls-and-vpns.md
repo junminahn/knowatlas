@@ -1,7 +1,7 @@
 ---
 title: NAT, firewalls, VPNs, and related boundaries
 sidebar_label: NAT, firewalls & VPNs
-sidebar_position: 9
+sidebar_position: 10
 description: Distinguish routing, address translation, proxies, firewalls, VPNs, and identity-aware access by their actual traffic and trust behavior.
 ---
 

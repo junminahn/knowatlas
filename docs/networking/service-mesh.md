@@ -1,7 +1,7 @@
 ---
 title: Service mesh architecture
 sidebar_label: Service mesh
-sidebar_position: 7
+sidebar_position: 8
 description: Evaluate service mesh data planes, control planes, proxy placement, workload identity, resilience, telemetry, egress, migration, and operational tradeoffs.
 ---
 

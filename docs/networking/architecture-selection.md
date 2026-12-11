@@ -1,7 +1,7 @@
 ---
 title: Choosing and operating a traffic architecture
 sidebar_label: Architecture & operations
-sidebar_position: 11
+sidebar_position: 12
 description: Select a minimal traffic architecture and operate its trust boundaries, failure domains, request budgets, telemetry, and safe changes.
 ---
 
@@ -27,7 +27,7 @@ The examples below are illustrative optional stacks, not mandatory tiers or prod
 | **East-west microservices**            | Direct service communication with discovery, authentication, authorization, and measured timeouts | Service mesh or distributed load balancing when centralized identity, policy, traffic control, or telemetry justifies its operation. |
 | **Global delivery**                    | Regional origins behind a deliberate steering and failover design                                 | CDN/shields and regional proxy tiers where latency, capacity, residency, or failure isolation requires them.                         |
 
-For component definitions, use the guides on [reverse proxies](./reverse-proxies.md), [forward proxies](./forward-proxies.md), [API gateways](./api-gateways.md), [Kubernetes ingress](./kubernetes-ingress.md), [service meshes](./service-mesh.md), [load balancing](./load-balancing.md), [CDNs and WAFs](./cdn-and-waf.md), and [network boundaries](./nat-firewalls-and-vpns.md). For long-lived browser connections — polling, streams, and sockets — use [Keeping browser and backend state in sync](./realtime-sync.md). This guide focuses on the interactions between them.
+For component definitions, use the guides on [reverse proxies](./reverse-proxies.md), [forward proxies](./forward-proxies.md), [API gateways](./api-gateways.md), [Kubernetes Services](./kubernetes-services.md), [Kubernetes ingress](./kubernetes-ingress.md), [service meshes](./service-mesh.md), [load balancing](./load-balancing.md), [CDNs and WAFs](./cdn-and-waf.md), and [network boundaries](./nat-firewalls-and-vpns.md). For long-lived browser connections — polling, streams, and sockets — use [Keeping browser and backend state in sync](./realtime-sync.md). This guide focuses on the interactions between them.
 
 ## Evaluate the decision axes together
 

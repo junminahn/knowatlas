@@ -196,7 +196,7 @@ A gateway adds latency and failure modes, privileged credentials, configuration 
 
 ## Next
 
-- Continue to [Kubernetes ingress and Gateway API](./kubernetes-ingress.md) for the cluster-entry specialization of gateway routing.
+- Continue to [Kubernetes Services and Service types](./kubernetes-services.md) for the stable in-cluster front doors gateway routing targets, then to [Kubernetes ingress and Gateway API](./kubernetes-ingress.md) for the cluster-entry specialization.
 
 ## Standards and further reading
 

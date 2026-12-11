@@ -607,3 +607,207 @@ export function BrowserSyncMechanismsDiagram() {
     </Figure>
   );
 }
+
+/**
+ * Four Kubernetes Service types as request paths: ClusterIP serves only
+ * in-cluster callers at a virtual IP, NodePort opens the same allocated port
+ * on every node IP, LoadBalancer fronts the node port with a provisioned
+ * external load balancer, and ExternalName is a DNS CNAME with no proxying.
+ */
+export function KubernetesServiceTypesDiagram() {
+  return (
+    <Figure
+      title="Kubernetes Service types as request paths"
+      description="ClusterIP: a client Pod resolves the Service name to a virtual IP and port, and kube-proxy on the node rewrites the destination to one ready Pod's address and target port. NodePort: an external client connects to any node IP at the allocated node port, which every node forwards to a ready Pod. LoadBalancer: an external client connects to a provisioned external load balancer address, which typically forwards to a node port and on to a ready Pod; some implementations route directly to Pods instead. ExternalName: a client Pod asks cluster DNS, receives a CNAME record naming an external host, and connects to that host directly — no virtual IP, endpoint selection, or proxying exists."
+      caption="The type decides where the Service is reachable and who fronts it: node-local rules, a node port on every node, a provisioned external load balancer, or DNS alone."
+      viewBox="0 0 880 606"
+    >
+      <DiagramText x={24} y={28} anchor="start" className={styles.arrowLabel}>
+        ClusterIP — internal callers, stable virtual IP (the default)
+      </DiagramText>
+      <Node x={24} y={42} w={180} h={88} title="Client Pod" lines={['resolves the Service', 'DNS name']} />
+      <Node
+        x={300}
+        y={42}
+        w={216}
+        h={88}
+        tone="accent"
+        title="ClusterIP Service"
+        lines={['10.96.0.10:80 (virtual IP)', 'kube-proxy picks a Pod']}
+      />
+      <Node
+        x={612}
+        y={42}
+        w={244}
+        h={88}
+        title="Pod endpoints"
+        lines={['A · 10.32.0.11:8080', 'B · 10.32.0.12:8080']}
+      />
+      <Arrow x1={204} y1={86} x2={300} y2={86} label="connect" labelDy={-10} />
+      <Arrow x1={516} y1={86} x2={612} y2={86} label="DNAT" labelDy={-10} />
+      <DiagramText x={440} y={150}>
+        reachable only from inside the cluster
+      </DiagramText>
+
+      <DiagramText x={24} y={182} anchor="start" className={styles.arrowLabel}>
+        NodePort — the same node port on every node IP
+      </DiagramText>
+      <Node x={24} y={196} w={180} h={88} title="External client" lines={['connects to any', 'node IP']} />
+      <Node
+        x={300}
+        y={196}
+        w={216}
+        h={88}
+        tone="accent"
+        title="NodePort Service"
+        lines={['192.0.2.20:30080', 'same port on every node']}
+      />
+      <Node
+        x={612}
+        y={196}
+        w={244}
+        h={88}
+        title="Pod endpoints"
+        lines={['A · 10.32.0.11:8080', 'B · 10.32.0.12:8080']}
+      />
+      <Arrow x1={204} y1={240} x2={300} y2={240} label="connect" labelDy={-10} />
+      <Arrow x1={516} y1={240} x2={612} y2={240} label="forwards" labelDy={-10} />
+      <DiagramText x={440} y={304}>
+        also keeps the ClusterIP — reachable from outside only where a node IP is routable
+      </DiagramText>
+
+      <DiagramText x={24} y={336} anchor="start" className={styles.arrowLabel}>
+        LoadBalancer — a provisioned external load balancer fronts the cluster
+      </DiagramText>
+      <Node x={16} y={350} w={150} h={88} title="External client" lines={['public caller']} />
+      <Node
+        x={196}
+        y={350}
+        w={180}
+        h={88}
+        tone="accent"
+        title="External LB"
+        lines={['192.0.2.30:80', 'provisioned address']}
+      />
+      <Node
+        x={406}
+        y={350}
+        w={190}
+        h={88}
+        tone="accent"
+        title="Node + kube-proxy"
+        lines={['192.0.2.20:30080', 'DNAT to a ready Pod']}
+      />
+      <Node
+        x={626}
+        y={350}
+        w={230}
+        h={88}
+        title="Pod endpoints"
+        lines={['A · 10.32.0.11:8080', 'B · 10.32.0.12:8080']}
+      />
+      <Arrow x1={166} y1={394} x2={196} y2={394} />
+      <Arrow x1={376} y1={394} x2={406} y2={394} />
+      <Arrow x1={596} y1={394} x2={626} y2={394} />
+      <DiagramText x={440} y={458}>
+        typical path — some implementations route the load balancer to Pods directly instead
+      </DiagramText>
+
+      <DiagramText x={24} y={490} anchor="start" className={styles.arrowLabel}>
+        ExternalName — a DNS alias only, no proxying at all
+      </DiagramText>
+      <Node x={24} y={504} w={180} h={88} title="Client Pod" lines={['resolves the Service', 'DNS name']} />
+      <Node
+        x={300}
+        y={504}
+        w={216}
+        h={88}
+        tone="muted"
+        title="Cluster DNS"
+        lines={['returns a CNAME record', 'db.external.example.com']}
+      />
+      <Node
+        x={612}
+        y={504}
+        w={244}
+        h={88}
+        title="External system"
+        lines={['outside the cluster', 'no virtual IP · no selection']}
+      />
+      <Arrow x1={204} y1={548} x2={300} y2={548} label="lookup" labelDy={-10} />
+      <Arrow x1={516} y1={548} x2={612} y2={548} label="direct" labelDy={-10} />
+    </Figure>
+  );
+}
+
+/**
+ * What cluster DNS returns differs by Service kind: a normal ClusterIP
+ * resolves to one stable virtual IP that kube-proxy redirects, while a
+ * headless Service resolves to the individual ready Pod addresses and the
+ * client connects to a Pod directly.
+ */
+export function KubernetesDnsOutcomesDiagram() {
+  return (
+    <Figure
+      title="Cluster DNS answers for a normal Service versus a headless Service"
+      description="Normal ClusterIP Service: the caller resolves the Service name and DNS returns a single address record pointing at the Service virtual IP; the caller connects to that virtual IP and kube-proxy redirects to a ready Pod, so Pod churn is invisible. Headless Service with clusterIP set to None: DNS returns one address record per ready Pod, and the caller connects straight to a Pod IP, choosing the endpoint itself with no virtual IP and no kube-proxy redirection."
+      caption="A normal Service hides Pod churn behind one virtual IP; a headless Service hands the caller the Pod addresses themselves."
+      viewBox="0 0 880 348"
+    >
+      <DiagramText x={24} y={28} anchor="start" className={styles.arrowLabel}>
+        Normal ClusterIP — DNS returns one stable virtual IP
+      </DiagramText>
+      <Node x={24} y={42} w={180} h={84} title="Caller Pod" lines={['resolves checkout.shop']} />
+      <Node
+        x={300}
+        y={42}
+        w={216}
+        h={84}
+        tone="accent"
+        title="Cluster DNS"
+        lines={['A record → 10.96.0.10', 'the Service virtual IP']}
+      />
+      <Node
+        x={612}
+        y={42}
+        w={244}
+        h={84}
+        tone="accent"
+        title="Service virtual IP"
+        lines={['10.96.0.10:80', 'kube-proxy → ready Pod']}
+      />
+      <Arrow x1={204} y1={84} x2={300} y2={84} label="lookup" labelDy={-10} />
+      <Arrow x1={516} y1={84} x2={612} y2={84} label="connect" labelDy={-10} />
+      <DiagramText x={440} y={146}>
+        Pod addresses churn underneath — the caller never sees them
+      </DiagramText>
+
+      <DiagramText x={24} y={188} anchor="start" className={styles.arrowLabel}>
+        Headless (clusterIP: None) — DNS returns every ready Pod address
+      </DiagramText>
+      <Node x={24} y={202} w={180} h={84} title="Caller Pod" lines={['resolves checkout.shop']} />
+      <Node
+        x={300}
+        y={202}
+        w={216}
+        h={84}
+        tone="accent"
+        title="Cluster DNS"
+        lines={['A records → each ready Pod', '10.32.0.11 · 10.32.0.12']}
+      />
+      <Node
+        x={612}
+        y={202}
+        w={244}
+        h={84}
+        title="Pods, directly"
+        lines={['caller picks an endpoint', 'no virtual IP · no kube-proxy']}
+      />
+      <Arrow x1={204} y1={244} x2={300} y2={244} label="lookup" labelDy={-10} />
+      <Arrow x1={516} y1={244} x2={612} y2={244} label="connects" labelDy={-10} />
+      <DiagramText x={440} y={306}>
+        discovery, not load balancing — endpoint choice moves into the client
+      </DiagramText>
+    </Figure>
+  );
+}

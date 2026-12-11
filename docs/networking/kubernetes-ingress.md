@@ -1,7 +1,7 @@
 ---
 title: Kubernetes ingress and Gateway API
 sidebar_label: Ingress & Gateway API
-sidebar_position: 6
+sidebar_position: 7
 description: Understand ingress traffic flow, Kubernetes Services and Ingress controllers, Gateway API roles, TLS boundaries, portability limits, and production validation.
 ---
 
@@ -33,11 +33,11 @@ An external load balancer makes an address reachable and distributes connections
 
 ## Start with a Service, not an Ingress
 
-Start with the Service because an Ingress backend references it by name and port: until a Service defines the stable logical backend set and endpoint selection, an ingress controller has nothing durable to route to as Pod addresses churn. A Kubernetes **Service** defines a logical set of endpoints, usually selected Pods, and a policy for accessing them. It gives clients a stable name and, for common Service types, a stable virtual IP while Pod addresses come and go. EndpointSlices track the changing backends.
+Start with the Service because an Ingress backend references it by name and port: until a Service defines the stable logical backend set and endpoint selection, an ingress controller has nothing durable to route to as Pod addresses churn. A Kubernetes **Service** defines a logical set of endpoints, usually selected Pods, and a policy for accessing them. It gives clients a stable name and, for common Service types, a stable virtual IP while Pod addresses come and go. EndpointSlices track the changing backends. The four types and their reachability are covered in [Kubernetes Services and Service types](./kubernetes-services.md#compare-the-service-types).
 
 Service networking provides basic traffic distribution, normally at transport level and often per connection. It does not inherently provide HTTP host matching, URL rewrites, or request-level routing. Long-lived connections can also outlive backend changes, so connection counts and request counts need not be balanced equally.
 
-A Service with `type: LoadBalancer` asks the environment to expose that Service through an external load balancer where supported. The provisioning, address family, source-IP preservation, health checks, and traffic path depend on the environment. This is different from defining HTTP routing rules.
+A Service with `type: LoadBalancer` asks the environment to expose that Service through an external load balancer where supported. The provisioning, address family, source-IP preservation, health checks, and traffic path depend on the environment ([Kubernetes Services and Service types](./kubernetes-services.md#loadbalancer-a-provisioned-external-load-balancer)). This is different from defining HTTP routing rules.
 
 | Object or component                | Primary responsibility                                                       | What it does not imply                    |
 | ---------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------- |
