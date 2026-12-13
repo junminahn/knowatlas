@@ -48,6 +48,13 @@ Understand OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flo
 - [SAML 2.0: assertions, bindings, and federation](/docs/identity-protocols/saml-2.md): Trace Web Browser SSO through assertions, bindings, and metadata, validate responses safely, and relate SAML to OpenID Connect without false equivalences.
 - [Verifiable credentials and wallet protocols](/docs/identity-protocols/verifiable-credentials.md): Understand issuer–holder–verifier models, selective disclosure, OpenID4VCI and OpenID4VP, and how wallet presentation differs from federation sign-in.
 
+### messaging
+
+Compare work queues, publish-subscribe fan-out, and retained logs — and place Kafka, RabbitMQ, NATS, Redis, and other messaging systems by delivery, ordering, and durability guarantees.
+
+- [Messaging & Event Streaming](/docs/messaging.md): Compare work queues, publish-subscribe fan-out, and retained logs — and place Kafka, RabbitMQ, NATS, Redis, and other messaging systems by delivery, ordering, and durability guarantees.
+- [Message queues and event streaming](/docs/messaging/messaging-systems.md): Distinguish work queues, publish-subscribe fan-out, and retained logs — and place Kafka, RabbitMQ, NATS, Redis, Pulsar, managed services, and MQTT by delivery, ordering, and durability guarantees.
+
 ### networking
 
 Understand how forward and reverse proxies, load balancers, API gateways, ingress controllers, service meshes, CDNs, and network boundaries shape web traffic.
