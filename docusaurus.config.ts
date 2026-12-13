@@ -156,6 +156,10 @@ const config: Config = {
               label: 'Identity & Federation Protocols',
               to: '/docs/identity-protocols',
             },
+            {
+              label: 'Web Rendering & Delivery',
+              to: '/docs/rendering-and-delivery',
+            },
           ],
         },
         {

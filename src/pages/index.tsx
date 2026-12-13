@@ -58,6 +58,15 @@ const guides = [
     to: '/docs/identity-protocols/overview',
     linkLabel: 'Map the protocol families',
   },
+  {
+    number: '07',
+    label: 'Rendering',
+    title: 'Ways to render a web page',
+    description:
+      'Compare client-side, server-side, static, streamed, and island rendering by when HTML is produced and when a page becomes interactive.',
+    to: '/docs/rendering/rendering-strategies',
+    linkLabel: 'Choose a rendering strategy',
+  },
 ];
 
 const principles = [
@@ -157,6 +166,7 @@ export default function Home() {
             <span>Reverse proxies</span>
             <span>API gateways</span>
             <span>Service mesh</span>
+            <span>Web rendering</span>
           </div>
         </section>
 

@@ -1,6 +1,6 @@
 # The Knowledge Atlas
 
-A Docusaurus field guide to practical web architecture. Current topics cover browser ↔ backend authentication and authorization, identity and federation protocols (OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, GNAP/UMA, verifiable credentials), cryptographic foundations, algorithm selection, and application patterns, X.509 certificates and public key infrastructure, and networking and traffic management.
+A Docusaurus field guide to practical web architecture. Current topics cover browser ↔ backend authentication and authorization, identity and federation protocols (OAuth 2.0, OpenID Connect, SAML 2.0, SCIM provisioning, delegated flows, GNAP/UMA, verifiable credentials), cryptographic foundations, algorithm selection, and application patterns, X.509 certificates and public key infrastructure, networking and traffic management, and web page rendering and delivery.
 
 ## Develop
 
