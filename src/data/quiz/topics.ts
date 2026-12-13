@@ -103,6 +103,17 @@ export const QUIZ_TOPICS: QuizTopic[] = [
     ],
   },
   {
+    id: 'messaging',
+    label: 'Messaging & Event Streaming',
+    groups: [
+      {
+        id: 'messaging',
+        label: 'Messaging & Event Streaming',
+        guides: [guide('messaging/messaging-systems', 'Message queues and event streaming')],
+      },
+    ],
+  },
+  {
     id: 'tools',
     label: 'Tools',
     groups: [

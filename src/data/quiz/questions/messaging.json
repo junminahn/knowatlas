@@ -1,0 +1,122 @@
+[
+  {
+    "id": "msg-q1",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "start-with-the-delivery-model-not-the-product",
+    "difficulty": "foundational",
+    "stem": "In a work queue with competing consumers, what does a consumer's acknowledgment (ack) after processing accomplish, and what happens without it?",
+    "options": [
+      "Acking marks the message for fan-out to every subscription; without it, no consumer receives the message.",
+      "Acking removes the delivered message from shared work; without it, the message becomes visible again and is redelivered, possibly to another consumer.",
+      "Acking is optional bookkeeping; the queue deletes messages when the consumer disconnects regardless.",
+      "Acking commits the consumer's offset into a retained log so other groups can replay from it."
+    ],
+    "correctIndex": 1,
+    "explanation": "Work queues deliver each message to exactly one consumer. Ack after successful processing removes it; a crash before acking makes it visible again for redelivery, which is why at-least-once delivery and idempotent processing are the default contract."
+  },
+  {
+    "id": "msg-q2",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "compare-the-delivery-models",
+    "difficulty": "foundational",
+    "stem": "A subscriber to a pure publish-subscribe (pub/sub) topic is offline when a message is published. What does the delivery-model comparison say happens to that copy?",
+    "options": [
+      "It waits in the topic until the subscriber reconnects, like a work queue.",
+      "It is retained in a log and delivered when the subscriber resets its offset.",
+      "It is simply missed: pure pub/sub keeps nothing for absent subscribers, unlike queues and retained logs.",
+      "It is redelivered to a competing subscriber on another instance."
+    ],
+    "correctIndex": 2,
+    "explanation": "Pub/sub fan-out copies each message to subscriptions listening at publish time and stores nothing for absent ones. Queues hold work until acked and logs retain records until expiry, but ephemeral pub/sub treats an offline subscriber as a subscriber that missed the moment."
+  },
+  {
+    "id": "msg-q3",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "retained-logs-offsets-replay-partitions",
+    "difficulty": "foundational",
+    "stem": "Two consumer groups read the same retained log partition at very different speeds, and one resets to an earlier offset after a bug fix. Why does this work without producer changes?",
+    "options": [
+      "Reading deletes records only after every group acks, so the slow group pins the log.",
+      "Records are retained after reading and each group tracks its own offset, so groups progress and replay independently within retention.",
+      "The producer republishes missed records to whichever group falls behind.",
+      "Offsets are global counters shared by all groups, so resetting one resets them all consistently."
+    ],
+    "correctIndex": 1,
+    "explanation": "In a retained log, consumption does not remove records; each consumer group holds a per-partition offset cursor. Groups therefore read the same history independently, and resetting a cursor replays retained records with no producer republication."
+  },
+  {
+    "id": "msg-q4",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "where-common-systems-fit",
+    "difficulty": "intermediate",
+    "stem": "A team assumes Redis messaging is durable because Redis persists data, and loses messages sent to a channel while a subscriber was down. Which statement matches the guide's placement of Redis?",
+    "options": [
+      "Redis Pub/Sub is ephemeral fan-out with no persistence or offline delivery; durable, ack-based behavior comes from Streams, whose persistence depends on Redis's own persistence configuration.",
+      "Both Redis Pub/Sub and Streams guarantee at-least-once delivery to offline subscribers.",
+      "Redis messaging is at-most-once in all forms, so Streams cannot support consumer groups.",
+      "Redis channels retain messages for 24 hours by default, so the loss indicates a client bug."
+    ],
+    "correctIndex": 0,
+    "explanation": "The guide distinguishes Redis's two messaging features: Pub/Sub channels are fire-and-forget fan-out, while Streams is a retained log with consumer groups and pending acknowledgments whose durability rides on Redis persistence settings and trimming policy."
+  },
+  {
+    "id": "msg-q5",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "delivery-ordering-and-durability-guarantees",
+    "difficulty": "intermediate",
+    "stem": "A Kafka transactional pipeline produces output records and commits input offsets atomically, yet the team still sees a duplicate email sent twice for one event. What does the guide say about this exactly-once scope?",
+    "options": [
+      "It is impossible: transactional commits make every downstream effect exactly-once by definition.",
+      "The transaction covers Kafka-internal read-process-write only; the email send is outside that boundary and needs idempotent processing at the consumer to be effectively-once.",
+      "The duplicate proves the producer should use at-most-once delivery instead.",
+      "Offset commits should happen before processing so side effects are never repeated."
+    ],
+    "correctIndex": 1,
+    "explanation": "Effectively-once processing is an end-to-end application property: at-least-once delivery plus idempotent effects. Broker transactions make the Kafka-internal span atomic, but external side effects like database writes and emails still require deduplication or repeat-safe handling."
+  },
+  {
+    "id": "msg-q6",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "message-queues-shared-work-acknowledgments-redelivery",
+    "difficulty": "intermediate",
+    "stem": "One malformed record keeps crashing every consumer that attempts it, and it is redelivered indefinitely while valid work waits behind it. What does the guide prescribe?",
+    "options": [
+      "Increase consumer count so a healthy consumer eventually succeeds on the same bytes.",
+      "Disable acknowledgments so the record is dropped after first delivery attempt.",
+      "Bound retry attempts and route the record to a dead-letter queue, with alarms on dead-letter growth, instead of redelivering forever.",
+      "Move the record to a retained log so offsets skip it automatically."
+    ],
+    "correctIndex": 2,
+    "explanation": "Ack-based queues redeliver unacked messages by design, so poison messages need bounded attempts with backoff and then a dead-letter queue holding them for inspection. Without that bound, one bad record loops forever and blocks the work behind it."
+  },
+  {
+    "id": "msg-q7",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "the-transactional-outbox-when-the-database-and-broker-disagree",
+    "difficulty": "intermediate",
+    "stem": "A service commits an order to its database, then publishes the order-created event, and crashes between the two steps. What does the transactional outbox pattern change about this dual-write failure?",
+    "options": [
+      "Nothing: database and broker writes can never be made crash-safe, so publishing first is equally correct.",
+      "The event is written to an outbox table in the same database transaction as the order, then relayed asynchronously, so the event cannot be lost relative to the commit; consumers deduplicate relay retries by event ID.",
+      "The broker transaction now spans the database commit, making both writes atomic across systems.",
+      "Consumers poll the database directly, eliminating the broker from the design."
+    ],
+    "correctIndex": 1,
+    "explanation": "Database commit and broker publish share no transaction, so crash-between-steps loses or fabricates events. Writing the event to an outbox row in the same local transaction makes publication at-least-once via the relay — never lost relative to the commit — with event-ID deduplication absorbing relay retries."
+  },
+  {
+    "id": "msg-q8",
+    "guideId": "messaging/messaging-systems",
+    "anchor": "delivery-ordering-and-durability-guarantees",
+    "difficulty": "advanced",
+    "stem": "A team requires strict ordering of all events for every account, and also wants dozens of consumers processing in parallel for throughput. What trade does the guide say they are making?",
+    "options": [
+      "No trade exists: ordering is preserved across partitions automatically when consumer count matches partition count.",
+      "Global order exists only within a single ordered domain such as one partition, so strict global ordering caps parallelism at that domain; per-key partitioning ordered by account is the usual compromise.",
+      "Ordering should be abandoned because consumers can sort events by timestamp on arrival.",
+      "Raising the replication factor restores global order across partitions."
+    ],
+    "correctIndex": 1,
+    "explanation": "Ordering guarantees are scoped: a partition (or single serial queue) is the unit of order and of parallelism. Demanding global order forces a single ordered domain and its throughput ceiling; keying partitions by account preserves per-account order while parallelizing across accounts."
+  }
+]
