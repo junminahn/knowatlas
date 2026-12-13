@@ -66,6 +66,16 @@ Understand how forward and reverse proxies, load balancers, API gateways, ingres
 - [Reverse proxies](/docs/networking/reverse-proxies.md): Understand origin-side routing, TLS termination, trusted forwarding headers, protocol translation, streaming limits, caching, and origin-bypass risks.
 - [Service mesh architecture](/docs/networking/service-mesh.md): Evaluate service mesh data planes, control planes, proxy placement, workload identity, resilience, telemetry, egress, migration, and operational tradeoffs.
 
+### rendering-and-delivery
+
+Understand when HTML is produced, where data is fetched, and how much JavaScript ships — across client-side, server-side, static, streamed, island, and component-based rendering.
+
+- [Web Rendering & Delivery](/docs/rendering-and-delivery.md): Understand when HTML is produced, where data is fetched, and how much JavaScript ships — across client-side, server-side, static, streamed, island, and component-based rendering.
+
+### rendering
+
+- [Ways to render a web page](/docs/rendering/rendering-strategies.md): Compare client-side, server-rendered, static, incremental, streamed, island, and component-based rendering by when HTML is produced, where data is fetched, how much JavaScript ships, and when a page becomes interactive.
+
 ### tools
 
 Interactive companions to the guides — browser-only sign-in, an encryption key generator, and quizzes — each running locally in your browser and also embedded where the guides teach the underlying concepts.
