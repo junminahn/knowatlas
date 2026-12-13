@@ -67,6 +67,15 @@ const guides = [
     to: '/docs/rendering/rendering-strategies',
     linkLabel: 'Choose a rendering strategy',
   },
+  {
+    number: '08',
+    label: 'Messaging',
+    title: 'Message queues and event streaming',
+    description:
+      'Work queues, pub/sub fan-out, and retained logs compared — and where Kafka, RabbitMQ, NATS, and Redis actually fit.',
+    to: '/docs/messaging/messaging-systems',
+    linkLabel: 'Compare the delivery models',
+  },
 ];
 
 const principles = [
@@ -167,6 +176,7 @@ export default function Home() {
             <span>API gateways</span>
             <span>Service mesh</span>
             <span>Web rendering</span>
+            <span>Event streaming</span>
           </div>
         </section>
 

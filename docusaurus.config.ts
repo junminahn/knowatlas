@@ -160,6 +160,10 @@ const config: Config = {
               label: 'Web Rendering & Delivery',
               to: '/docs/rendering-and-delivery',
             },
+            {
+              label: 'Messaging & Event Streaming',
+              to: '/docs/messaging',
+            },
           ],
         },
         {
