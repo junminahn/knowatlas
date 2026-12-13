@@ -92,6 +92,17 @@ export const QUIZ_TOPICS: QuizTopic[] = [
     ],
   },
   {
+    id: 'rendering',
+    label: 'Web Rendering & Delivery',
+    groups: [
+      {
+        id: 'rendering',
+        label: 'Web Rendering & Delivery',
+        guides: [guide('rendering/rendering-strategies', 'Ways to render a web page')],
+      },
+    ],
+  },
+  {
     id: 'tools',
     label: 'Tools',
     groups: [

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "render-q1",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "start-with-three-decisions-not-a-label",
+    "difficulty": "foundational",
+    "stem": "A server-rendered page's HyperText Markup Language (HTML) has painted on screen, but its buttons do nothing yet. Which distinction from the guide explains this state?",
+    "options": [
+      "The page is rendered but not yet interactive: visibility arrives with the HTML, while interactivity waits for JavaScript hydration to attach state and handlers.",
+      "The page failed to render and the browser is showing a cached error copy.",
+      "Server-side rendering never produces interactive pages without a client-side rewrite.",
+      "The buttons are inert because content delivery network (CDN) caching strips event handlers."
+    ],
+    "correctIndex": 0,
+    "explanation": "The guide separates visible from interactive: server-delivered HTML paints immediately, but hydration — running JavaScript to attach state and event handlers — is what makes it interactive. Until then the page looks complete and behaves inertly."
+  },
+  {
+    "id": "render-q2",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "client-side-rendering-csr",
+    "difficulty": "foundational",
+    "stem": "On a cold first load of a client-side rendered (CSR) page, in what order do the main steps happen?",
+    "options": [
+      "Data is fetched on the server, HTML is streamed, then JavaScript hydrates it.",
+      "The shell HTML arrives, the bundle loads and runs, data is fetched, and only then does content render — a waterfall that starts blank.",
+      "All pages are generated at build time and served as finished HTML files.",
+      "The browser paints finished HTML first and downloads JavaScript only for widgets."
+    ],
+    "correctIndex": 1,
+    "explanation": "CSR delivers a small shell, loads and executes the bundle, and only then typically fetches data and renders, so nothing contentful shows until the end of that chain. Static generation and server rendering move HTML production to build or request time instead."
+  },
+  {
+    "id": "render-q3",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "static-generation-ssg",
+    "difficulty": "foundational",
+    "stem": "What does static site generation (SSG) move to build time, and what is its structural cost?",
+    "options": [
+      "It moves JavaScript execution to the server permanently; the cost is per-request server rendering.",
+      "It moves HTML production and data fetching to build time; the cost is build time that grows with page count and content that stays frozen until regeneration.",
+      "It moves hydration to build time; the cost is that pages can never be interactive.",
+      "It moves caching to the browser only; the cost is losing the content delivery network (CDN) entirely."
+    ],
+    "correctIndex": 1,
+    "explanation": "SSG writes finished HTML files at build or deploy time for CDN delivery, possibly with zero JavaScript. Its costs are build scalability and freshness: content changes need a rebuild, redeploy, or revalidation pathway."
+  },
+  {
+    "id": "render-q4",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "incremental-regeneration-isr",
+    "difficulty": "intermediate",
+    "stem": "A catalog page uses incremental static regeneration (ISR) with a revalidation window. A price correction is published, but shoppers still see the old price for a while. What behavior is this, and what fixes urgent corrections?",
+    "options": [
+      "A bug: ISR pages must be globally consistent, so the old price proves the cache is misconfigured.",
+      "By design: within the stale window the cached page is served while regeneration runs in the background for later visitors; urgent corrections need the on-demand revalidation or purge path.",
+      "Expected forever: ISR pages never regenerate unless the whole site is redeployed.",
+      "Client-side rendering would make the price fresh, so the catalog should abandon static generation entirely."
+    ],
+    "correctIndex": 1,
+    "explanation": "ISR serves the stale cached page while regenerating in the background, so one bounded stale window is the mechanism, not a malfunction. Corrections and takedowns need the explicit on-demand revalidation or purge pathway, tested in advance."
+  },
+  {
+    "id": "render-q5",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "streaming-and-partial-prerendering",
+    "difficulty": "intermediate",
+    "stem": "A product page has a shared header and description identical for everyone, plus a personalized recommendation block that is slow to compute. Which design matches partial prerendering?",
+    "options": [
+      "Render the whole page per request and block first paint on the recommendations.",
+      "Prerender the shared shell at build time and serve it from cache, while the personalized block renders per request and streams into its placeholder.",
+      "Generate the entire page at build time, including a placeholder name where personalization will go.",
+      "Move the whole page to client-side rendering so recommendations fetch after the bundle."
+    ],
+    "correctIndex": 1,
+    "explanation": "Partial prerendering composes static generation with streaming: the static shell is built ahead and cached, dynamic holes render per request and stream into placeholders in the same response. Whole-page choices either block on the slowest section or freeze the personalized part."
+  },
+  {
+    "id": "render-q6",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "server-components-a-boundary-not-a-strategy",
+    "difficulty": "intermediate",
+    "stem": "A team lists React Server Components (RSC) as their eighth rendering strategy beside CSR and SSG, to be chosen instead of them per page. What is wrong with that classification?",
+    "options": [
+      "RSC only works when the whole application is client-side rendered.",
+      "RSC is a component boundary — server components render at build or request time inside other strategies — so it composes with static, streamed, or request-time delivery rather than replacing them.",
+      "RSC removes the need for hydration in all client components.",
+      "RSC is a caching product, so it belongs with content delivery networks (CDNs), not rendering."
+    ],
+    "correctIndex": 1,
+    "explanation": "Server components decide which code runs only on the server and what is serialized to client components; their output can be produced at build time or per request and delivered statically or streamed. Treating RSC as a peer strategy hides the when-HTML-is-made and how-much-JavaScript decisions it composes with."
+  },
+  {
+    "id": "render-q7",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "failure-modes-and-security-boundaries",
+    "difficulty": "intermediate",
+    "stem": "Personalized server-side rendered (SSR) account pages are being served to signed-out visitors from a shared cache after a caching change. What is the failure and the correct direction of fix?",
+    "options": [
+      "No failure: shared caches store only HTML, and personalized data cannot appear in HTML.",
+      "Hydration mismatch is leaking state; switching the pages to client-side rendering is the only remedy.",
+      "Per-user HTML was stored under a public cache key: personalized responses need private or no-store caching under an explicit route-level cache contract.",
+      "The content delivery network (CDN) is performing static generation; disabling the CDN for the whole site fixes it permanently."
+    ],
+    "correctIndex": 2,
+    "explanation": "SSR HTML can embed per-user data, so storing it at a shared cache under a public key serves one visitor's page to others. The fix is a route-level cache contract — private or no-store for personalized responses — verified logged in versus logged out, as the CDN guide develops."
+  },
+  {
+    "id": "render-q8",
+    "guideId": "rendering/rendering-strategies",
+    "anchor": "choose-per-route-not-per-app",
+    "difficulty": "advanced",
+    "stem": "A site has a 50,000-page public catalog that changes daily, a signed-in dashboard with live data, and a settings form that must work even when JavaScript fails. Which plan follows the guide's decision order?",
+    "options": [
+      "Pick one strategy site-wide — server-side rendering with full hydration — so every route behaves identically.",
+      "Generate the catalog ahead with a revalidation path and islands only for widgets, stream or render the dashboard's fresh regions per request, and server-render the settings form with progressive enhancement.",
+      "Render everything client-side because the dashboard is interactive, and prerender the catalog only for crawlers.",
+      "Generate everything statically at build time and fetch personalized data in the browser after load."
+    ],
+    "correctIndex": 1,
+    "explanation": "The guide decides per route and per region: public identical content fits generation at build time with background revalidation, fresh personalized regions fit request-time or streamed server rendering outside shared caches, and no-JavaScript-critical forms fit server-rendered progressive enhancement. A single site-wide label sacrifices at least one of those requirements."
+  }
+]
