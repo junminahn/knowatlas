@@ -120,7 +120,7 @@ export const QUIZ_TOPICS: QuizTopic[] = [
       {
         id: 'unix-linux',
         label: 'Unix & Linux Systems',
-        guides: [guide('unix-linux/filesystem-trees', 'Unix and Linux filesystem trees')],
+        guides: [guide('unix-linux/family-trees', 'Linux distribution family trees')],
       },
     ],
   },
