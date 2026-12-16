@@ -28,15 +28,15 @@ A derivative inherits its parent's packages and release cadence, so its place in
 
 Tree position is only one axis of variation. Two distributions on the same branch can still differ materially along axes that have nothing to do with descent — and small changes on these axes (a different desktop, a slower cadence) are exactly what derivative editions are made of:
 
-| Axis             | Variants                                                      | Examples                                                                                                                              |
-| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Release model    | frozen point releases vs continuously rolling updates         | Debian stable and Ubuntu LTS (point) vs Arch (rolling); Manjaro slows Arch's cadence                                                  |
-| Package model    | prebuilt binary packages vs source recipes vs immutable store | `.deb`/RPM/`pacman` binaries vs Gentoo Portage vs Nix store directories                                                               |
-| Init system      | systemd vs alternatives                                       | most trunks default to systemd; Alpine uses OpenRC, Void uses runit; Devuan and Artix fork on this axis                               |
-| C library        | glibc vs musl                                                 | most distributions use the GNU C library (glibc); Alpine uses musl                                                                    |
-| Support model    | community vs commercial vs compatible clone                   | Debian (community), RHEL (commercial), Rocky Linux (clone of RHEL)                                                                    |
-| Edition          | general-purpose vs purpose-built defaults                     | Ubuntu flavours (same branch, different desktops), Kali (security tools), postmarketOS (mobile, on Alpine), SteamOS (gaming, on Arch) |
-| Update atomicity | in-place package updates vs switchable system generations     | conventional package managers update files in place; NixOS switches between immutable generations and can roll back                   |
+| Axis             | Variants                                                      | Examples                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release model    | frozen point releases vs continuously rolling updates         | Debian stable and Ubuntu LTS (point) vs Arch (rolling); Manjaro slows Arch's cadence                                                                                        |
+| Package model    | prebuilt binary packages vs source recipes vs immutable store | `.deb`/RPM/`pacman` binaries vs Gentoo Portage vs Nix store directories                                                                                                     |
+| Init system      | systemd vs alternatives                                       | most trunks default to systemd; Alpine uses OpenRC, Void uses runit; Devuan and Artix fork on this axis                                                                     |
+| C library        | glibc vs musl                                                 | most distributions use the GNU C library (glibc); Alpine uses musl                                                                                                          |
+| Support model    | community vs commercial vs compatible clone                   | Debian (community), RHEL (commercial), Rocky Linux (clone of RHEL)                                                                                                          |
+| Edition          | general-purpose vs purpose-built defaults                     | Ubuntu flavours (same branch, different desktops), Kali (security tools), postmarketOS (mobile, on Alpine), SteamOS (gaming, on Arch), Omarchy (Hyprland defaults, on Arch) |
+| Update atomicity | in-place package updates vs switchable system generations     | conventional package managers update files in place; NixOS switches between immutable generations and can roll back                                                         |
 
 The axes also explain the mildest variants: an “edition” that changes only the desktop and default applications (many Ubuntu derivatives, Zorin OS among them) sits at the leaf end of the tree because none of its distinguishing choices touches packages, cadence, init, or the C library. Variants that touch those deeper axes — Devuan's init, Alpine's C library, NixOS's store — are the ones that move a system to a fork or a trunk.
 
@@ -80,7 +80,7 @@ Slackware (independent trunk, 1993) is the oldest surviving major distribution a
 
 ### Arch: one trunk, many branches[​](#arch-one-trunk-many-branches "Direct link to Arch: one trunk, many branches")
 
-Arch Linux (independent trunk, 2002) is a rolling-release system whose simplicity ethos was inspired by CRUX without descending from it. Its branch structure is lively: **Manjaro** derives from Arch but slows the cadence with its own repositories; **EndeavourOS** and **Garuda** track Arch more directly with different defaults; **Artix** is an Arch-based fork family that replaces the init system; and **SteamOS**, Valve's gaming system, is an Arch-based fork. The lesson of this subtree is that a derivative can change the release cadence (Manjaro) or the init system (Artix) while remaining on the Arch trunk by package descent — those are branch-level choices, not new trunks.
+Arch Linux (independent trunk, 2002) is a rolling-release system whose simplicity ethos was inspired by CRUX without descending from it. Its branch structure is lively: **Manjaro** derives from Arch but slows the cadence with its own repositories; **EndeavourOS** and **Garuda** track Arch more directly with different defaults; **Omarchy** is a recent Arch-based system whose distinction is opinionated defaults — a Hyprland-centered desktop setup curated by David Heinemeier Hansson (DHH) — rather than package or cadence changes; **Artix** is an Arch-based fork family that replaces the init system; and **SteamOS**, Valve's gaming system, is an Arch-based fork. The lesson of this subtree is that a derivative can change the release cadence (Manjaro) or the init system (Artix) while remaining on the Arch trunk by package descent — those are branch-level choices, not new trunks.
 
 ### Gentoo and the source-based line[​](#gentoo-and-the-source-based-line "Direct link to Gentoo and the source-based line")
 
@@ -118,17 +118,17 @@ Linux itself is a branch of the wider Unix family tree, without being a code des
 | Compatible clone  | source compatibility, rebuilt under another name | Rocky Linux and AlmaLinux from RHEL      |
 | Inspired-by       | ideas only; no packages                          | Arch's debt to CRUX                      |
 
-| Trunk         | Package base                    | Major surviving branches                            |
-| ------------- | ------------------------------- | --------------------------------------------------- |
-| Debian        | `.deb` packages, `dpkg`/`apt`   | Ubuntu subtree; MX Linux; Raspberry Pi OS; Kali     |
-| Slackware     | own tarball packages            | Salix OS; few others                                |
-| SUSE          | RPM                             | openSUSE (Leap, Tumbleweed); SUSE Linux Enterprise  |
-| Fedora / RHEL | RPM, `dnf`                      | Fedora; RHEL; Rocky and AlmaLinux clones            |
-| Arch          | `.pkg.tar` packages, `pacman`   | Manjaro; EndeavourOS; Garuda; SteamOS (fork); Artix |
-| Gentoo        | source recipes, Portage         | ChromeOS; Funtoo (fork); Calculate Linux            |
-| Alpine        | `apk` packages (musl C library) | postmarketOS                                        |
-| Void          | `xbps` packages, runit init     | essentially none                                    |
-| NixOS         | immutable Nix store directories | GNU Guix (fork)                                     |
+| Trunk         | Package base                    | Major surviving branches                                     |
+| ------------- | ------------------------------- | ------------------------------------------------------------ |
+| Debian        | `.deb` packages, `dpkg`/`apt`   | Ubuntu subtree; MX Linux; Raspberry Pi OS; Kali              |
+| Slackware     | own tarball packages            | Salix OS; few others                                         |
+| SUSE          | RPM                             | openSUSE (Leap, Tumbleweed); SUSE Linux Enterprise           |
+| Fedora / RHEL | RPM, `dnf`                      | Fedora; RHEL; Rocky and AlmaLinux clones                     |
+| Arch          | `.pkg.tar` packages, `pacman`   | Manjaro; EndeavourOS; Garuda; Omarchy; SteamOS (fork); Artix |
+| Gentoo        | source recipes, Portage         | ChromeOS; Funtoo (fork); Calculate Linux                     |
+| Alpine        | `apk` packages (musl C library) | postmarketOS                                                 |
+| Void          | `xbps` packages, runit init     | essentially none                                             |
+| NixOS         | immutable Nix store directories | GNU Guix (fork)                                              |
 
 ## Place an unfamiliar distribution[​](#place-an-unfamiliar-distribution "Direct link to Place an unfamiliar distribution")
 
