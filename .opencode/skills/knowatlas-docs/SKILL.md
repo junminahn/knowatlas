@@ -111,7 +111,7 @@ description: One sentence answering what the reader learns; used for search and 
 ## Canonical homes (link, do not restate)
 
 | Concept                                                            | Home                                                                                                           |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | --- |
 | Encoding vs. security                                              | `docs/cryptography/overview.md#encoding-is-not-a-security-operation`                                           |
 | Algorithm/strength selection                                       | `docs/cryptography/algorithms.md`                                                                              |
 | Password records in applications                                   | `docs/cryptography/application-patterns.md#pattern-2-store-passwords-with-a-password-hashing-function`         |
@@ -133,6 +133,7 @@ description: One sentence answering what the reader learns; used for search and 
 | Tools (browser login, key generator)                               | `docs/tools/` articles embedding `src/components/browser-login/` and `src/components/KeyGenerator.tsx`         |
 | Messaging delivery models, broker guarantees                       | `docs/messaging/messaging-systems.md`                                                                          |
 | Filesystem trees (FHS, merged-/usr, BSD/macOS/illumos/Nix layouts) | `docs/unix-linux/filesystem-trees.md`                                                                          |
+| Distribution lineage (derivative/fork/clone/trunk)                 | `docs/unix-linux/family-trees.md`                                                                              |     |
 
 Use relative `.md` links (Docusaurus resolves them and the build validates anchors).
 Recompute the target heading slug after any heading rename and update inbound links —

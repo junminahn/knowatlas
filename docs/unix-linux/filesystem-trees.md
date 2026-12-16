@@ -221,6 +221,7 @@ The operational rule follows: a pathname is a _resolved view_, not a physical lo
 
 ## Next
 
+- Continue to [Linux distribution family trees](family-trees.md) for which distribution lineage delivers a given layout — Debian/Ubuntu, Arch, Gentoo, and the rest.
 - Continue to [Reverse proxies](../networking/reverse-proxies.md) for where a web service's configuration and certificates sit in the request path this layout serves.
 - Revisit [Certificate validation and deployment](../cryptography/certificates-and-pki/validation-and-deployment.md) for file placement and permissions when keys and certificates join the tree.
 - Revisit [Choosing and operating a traffic architecture](../networking/architecture-selection.md) for placing hosts — each with its own tree — behind the traffic machinery.
