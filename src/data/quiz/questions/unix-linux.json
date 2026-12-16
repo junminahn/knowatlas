@@ -118,5 +118,125 @@
     ],
     "correctIndex": 1,
     "explanation": "Pathnames are a resolved view: isolation re-roots a subtree as /, symlink farms and merged-/usr collapse many names onto one file, firmlinks stitch volumes invisibly, and mounts graft separate storage at a branch. Resolving links and mounts (ls -ld, readlink, df) and classifying by purpose precedes any copy or backup."
+  },
+  {
+    "id": "unix-q9",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "what-a-family-tree-claims",
+    "difficulty": "foundational",
+    "stem": "A distribution is described as a derivative of a parent distribution. What does that relationship actually inherit down the branch?",
+    "options": [
+      "Only the logo and desktop wallpaper; packages are rebuilt independently.",
+      "The parent's package format, repositories, and release cadence — updates and support horizon remain the parent's.",
+      "A new package format of the derivative's own invention.",
+      "Independent-trunk status, because any named distribution is a trunk."
+    ],
+    "correctIndex": 1,
+    "explanation": "A derivative is built from its parent's packages and inherits the package format, update channel, and cadence (point release versus rolling). Trunk status requires building one's own base, which derivatives by definition do not."
+  },
+  {
+    "id": "unix-q10",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "the-debian-subtree-including-zorin-os",
+    "difficulty": "foundational",
+    "stem": "Where does Zorin OS sit in the Linux family tree, and what does it inherit from that position?",
+    "options": [
+      "As an independent trunk beside Debian, because it ships its own desktop.",
+      "On the Ubuntu branch (Debian -> Ubuntu -> Zorin OS): Ubuntu packages and the Ubuntu Long Term Support (LTS) cadence, with its own desktop and defaults added on top.",
+      "As a compatible clone of RHEL, because it targets long-term support.",
+      "As a Gentoo-based system, because its applications are compiled from source."
+    ],
+    "correctIndex": 1,
+    "explanation": "Zorin OS is built on Ubuntu LTS releases and consumes Ubuntu packages through the same apt/.deb machinery, following the Ubuntu support horizon. A custom desktop changes defaults, not lineage, so it remains an Ubuntu derivative and Debian grandchild."
+  },
+  {
+    "id": "unix-q11",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "compare-the-relationship-types",
+    "difficulty": "foundational",
+    "stem": "Rocky Linux rebuilds Red Hat Enterprise Linux (RHEL) sources to match that product under community support. How does the family tree classify this relationship?",
+    "options": [
+      "As an RHEL derivative consuming Fedora packages.",
+      "As an independent trunk with its own package format.",
+      "As a compatible clone beside RHEL: source compatibility is the goal, rather than descent from Fedora.",
+      "As an inspired-by relative sharing only design ideas."
+    ],
+    "correctIndex": 2,
+    "explanation": "A compatible clone is rebuilt from a product's published sources with compatibility as the explicit goal, so it sits beside RHEL rather than underneath Fedora as a derivative. AlmaLinux has the same relationship."
+  },
+  {
+    "id": "unix-q12",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "slackware-the-surviving-first-generation",
+    "difficulty": "intermediate",
+    "stem": "Slackware has very few surviving derivatives, yet SUSE appears elsewhere on the tree as an independent trunk. How does the guide reconcile this?",
+    "options": [
+      "SUSE began in 1994 as a Slackware-based system and then became an independent trunk of its own; Slackware's tree thinned while its most famous branch grew past it.",
+      "Slackware forked from SUSE, so SUSE is the parent of all Slackware derivatives.",
+      "SUSE and Slackware are the same distribution under two names.",
+      "Slackware was never on the family tree because its packages predate RPM."
+    ],
+    "correctIndex": 0,
+    "explanation": "SUSE originated by packaging a Slackware-based system in 1994 and developed into an independent RPM trunk, while Slackware itself kept few derivatives. A branch can become a trunk, and tree position records descent rather than current size."
+  },
+  {
+    "id": "unix-q13",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "arch-one-trunk-many-branches",
+    "difficulty": "intermediate",
+    "stem": "Manjaro slows Arch's rolling cadence with its own repositories, while Artix forks Arch to replace the init system. What does the guide say both systems remain?",
+    "options": [
+      "Independent trunks, because any cadence or init change creates a trunk.",
+      "Branches on the Arch trunk: they still descend from Arch packages, with cadence and init as branch-level choices.",
+      "Compatible clones of Debian, because rolling systems all interconvert.",
+      "Inspired-by relatives with no package descent from Arch."
+    ],
+    "correctIndex": 1,
+    "explanation": "Branch placement follows package descent. Manjaro changes tempo and Artix changes the init system, but both consume Arch lineage packages, so both stay on the Arch subtree rather than becoming trunks."
+  },
+  {
+    "id": "unix-q14",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "gentoo-and-the-source-based-line",
+    "difficulty": "intermediate",
+    "stem": "ChromeOS is placed on the Gentoo branch despite being a closed commercial product. What flows down the Gentoo branch that makes this placement correct?",
+    "options": [
+      "Identical prebuilt binaries from Gentoo's repositories.",
+      "Source recipes and build machinery (Portage) rather than binary packages — two Gentoo-lineage systems can share recipes yet build incompatible binaries.",
+      "Debian's .deb archives, recompiled for ChromeOS hardware.",
+      "Only the name, since Gentoo forbids commercial derivatives."
+    ],
+    "correctIndex": 1,
+    "explanation": "Gentoo is source-based: derivatives inherit recipes and configuration machinery, not binaries. ChromeOS is a heavily modified Gentoo-based system, and Funtoo is a fork of the same recipe base."
+  },
+  {
+    "id": "unix-q15",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "place-an-unfamiliar-distribution",
+    "difficulty": "intermediate",
+    "stem": "Linux Mint's main edition follows Ubuntu, while LMDE follows Debian stable — yet both carry the Mint brand. How does the placement procedure resolve this?",
+    "options": [
+      "By brand seniority: both editions sit under whichever Mint release came first.",
+      "By repositories and cadence: the main edition is placed on the Ubuntu branch and LMDE on the direct Debian branch, because placement follows package descent, not branding.",
+      "By desktop environment, which determines the parent.",
+      "Both are independent trunks because their installer differs."
+    ],
+    "correctIndex": 1,
+    "explanation": "Placement asks whose repositories provide the default binaries and whose cadence is followed. LMDE consumes Debian directly, so it branches from Debian despite sharing the Mint brand with Ubuntu-based editions."
+  },
+  {
+    "id": "unix-q16",
+    "guideId": "unix-linux/family-trees",
+    "anchor": "the-rpm-line-suse-fedora-and-rhel",
+    "difficulty": "advanced",
+    "stem": "CentOS Linux was a RHEL clone, was discontinued after its 8 release, and was replaced by CentOS Stream upstream of RHEL minor releases. What does this history show about family trees?",
+    "options": [
+      "Trees are permanent: a clone remains a clone regardless of later changes.",
+      "Roles move and trees rot: Stream now sits between Fedora and RHEL upstream of the product it once cloned, so a snapshot tree misplaces it unless revised.",
+      "CentOS Stream became an independent trunk with its own package format.",
+      "RHEL became a derivative of CentOS, reversing the whole RPM line."
+    ],
+    "correctIndex": 1,
+    "explanation": "CentOS Stream is positioned upstream of RHEL minor releases rather than downstream as a clone, illustrating that family trees are snapshots with review dates: parents die, branches rebase, and roles reverse."
   }
 ]
