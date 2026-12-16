@@ -114,6 +114,17 @@ export const QUIZ_TOPICS: QuizTopic[] = [
     ],
   },
   {
+    id: 'unix-linux',
+    label: 'Unix & Linux Systems',
+    groups: [
+      {
+        id: 'unix-linux',
+        label: 'Unix & Linux Systems',
+        guides: [guide('unix-linux/filesystem-trees', 'Unix and Linux filesystem trees')],
+      },
+    ],
+  },
+  {
     id: 'tools',
     label: 'Tools',
     groups: [

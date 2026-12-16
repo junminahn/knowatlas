@@ -2,8 +2,11 @@ import authentication from './questions/authentication.json';
 import certificatesPki from './questions/certificates-pki.json';
 import cryptography from './questions/cryptography.json';
 import identityProtocols from './questions/identity-protocols.json';
+import messaging from './questions/messaging.json';
 import networking from './questions/networking.json';
+import rendering from './questions/rendering.json';
 import tools from './questions/tools.json';
+import unixLinux from './questions/unix-linux.json';
 import type { QuizQuestion } from './types';
 
 export const ALL_QUESTIONS: QuizQuestion[] = (
@@ -12,8 +15,11 @@ export const ALL_QUESTIONS: QuizQuestion[] = (
     ...identityProtocols,
     ...cryptography,
     ...certificatesPki,
+    ...messaging,
     ...networking,
+    ...rendering,
     ...tools,
+    ...unixLinux,
   ] as QuizQuestion[]
 ).slice();
 
