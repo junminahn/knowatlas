@@ -76,6 +76,15 @@ const guides = [
     to: '/docs/messaging/messaging-systems',
     linkLabel: 'Compare the delivery models',
   },
+  {
+    number: '09',
+    label: 'Unix & Linux',
+    title: 'Unix and Linux filesystem trees',
+    description:
+      'One rooted tree, many layouts: the Filesystem Hierarchy Standard, merged-/usr, and how BSD, macOS, illumos, and NixOS diverge.',
+    to: '/docs/unix-linux/filesystem-trees',
+    linkLabel: 'Map the system trees',
+  },
 ];
 
 const principles = [
@@ -177,6 +186,7 @@ export default function Home() {
             <span>Service mesh</span>
             <span>Web rendering</span>
             <span>Event streaming</span>
+            <span>Filesystem trees</span>
           </div>
         </section>
 
