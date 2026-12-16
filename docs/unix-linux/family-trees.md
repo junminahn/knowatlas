@@ -1,7 +1,7 @@
 ---
 title: Linux distribution family trees
 sidebar_label: Family trees
-sidebar_position: 2
+sidebar_position: 1
 description: Trace the major Linux distribution lineages — Debian and Ubuntu (including Zorin OS), Arch, Slackware, Gentoo, SUSE, the Fedora/RHEL line, and independent roots — and distinguish derivatives, forks, clones, and inspired-by relatives.
 ---
 
@@ -9,9 +9,9 @@ import { LinuxFamilyTreeDiagram } from '@site/src/components/diagrams/unix-linux
 
 # Linux distribution family trees
 
-A **Linux distribution** (distro) is a packaged operating system assembled around the Linux kernel: a selection of programs in a **package format** (an archive of files plus metadata, installed and tracked by a package manager — the tool that installs, upgrades, and removes them), a default **init system** (the software that starts and supervises services as the first user-space process lineage), a configuration layout, and a release process. A **family tree** charts how distributions descend from one another: a parent distribution's packages and update channel are the raw material from which a derivative is built, so the derivative inherits much more than its look — its package compatibility, its update cadence, and its support horizon all come down the trunk. Reading the tree correctly is therefore an operational skill: it tells you where a system's updates will come from, how long its base will be supported, and which other systems a migration between relatives will be easy or hard.
+A **Linux distribution** (distro) is a packaged operating system assembled around the Linux kernel: a selection of programs in a **package format** (an archive of files plus metadata, installed and tracked by a package manager — the tool that installs, upgrades, and removes them), a default **init system** (the software that starts and supervises services as the first user-space process lineage), a configuration layout, and a release process. A **family tree** charts how distributions descend from one another: a parent distribution's packages and update channel are the raw material from which a derivative is built, so the derivative inherits much more than its look — its package compatibility, its update cadence (how often frozen releases appear versus continuous updates), and its support horizon all come down the trunk. Reading the tree correctly is therefore an operational skill: it tells you where a system's updates will come from, how long its base will be supported, and which other systems a migration between relatives will be easy or hard.
 
-_Audience: engineers choosing or moving between Linux distributions, and anyone confronted with a “based on …” claim. Assumes: the layout vocabulary of [Unix and Linux filesystem trees](filesystem-trees.md) (package databases, `/usr`, initramfs and merged `/usr` appear there in their filesystem roles)._
+_Audience: engineers choosing or moving between Linux distributions, and anyone confronted with a “based on …” claim. Assumes: basic shell and package vocabulary; package format, init system, and release cadence are defined where they first matter below._
 
 Test yourself: [take a quiz on this guide](/quiz?guide=unix-linux/family-trees).
 
@@ -32,6 +32,22 @@ Five relationships account for nearly every “based on” claim, and they diffe
 Two inherited properties matter most in practice. A **point release** freezes a branch at intervals (Debian stable, Ubuntu Long Term Support (LTS) releases, supported for years with fixes only), while a **rolling release** updates continuously with no frozen branch (Arch) — a derivative inherits its parent's cadence unless it deliberately re-bases. And the tree is about **packages**: a distribution's branch is determined by whose repositories its default software comes from, not by its logo or desktop environment.
 
 <LinuxFamilyTreeDiagram />
+
+## Variants along independent axes
+
+Tree position is only one axis of variation. Two distributions on the same branch can still differ materially along axes that have nothing to do with descent — and small changes on these axes (a different desktop, a slower cadence) are exactly what derivative editions are made of:
+
+| Axis             | Variants                                                      | Examples                                                                                                                              |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Release model    | frozen point releases vs continuously rolling updates         | Debian stable and Ubuntu LTS (point) vs Arch (rolling); Manjaro slows Arch's cadence                                                  |
+| Package model    | prebuilt binary packages vs source recipes vs immutable store | `.deb`/RPM/`pacman` binaries vs Gentoo Portage vs Nix store directories                                                               |
+| Init system      | systemd vs alternatives                                       | most trunks default to systemd; Alpine uses OpenRC, Void uses runit; Devuan and Artix fork on this axis                               |
+| C library        | glibc vs musl                                                 | most distributions use the GNU C library (glibc); Alpine uses musl                                                                    |
+| Support model    | community vs commercial vs compatible clone                   | Debian (community), RHEL (commercial), Rocky Linux (clone of RHEL)                                                                    |
+| Edition          | general-purpose vs purpose-built defaults                     | Ubuntu flavours (same branch, different desktops), Kali (security tools), postmarketOS (mobile, on Alpine), SteamOS (gaming, on Arch) |
+| Update atomicity | in-place package updates vs switchable system generations     | conventional package managers update files in place; NixOS switches between immutable generations and can roll back                   |
+
+The axes also explain the mildest variants: an “edition” that changes only the desktop and default applications (many Ubuntu derivatives, Zorin OS among them) sits at the leaf end of the tree because none of its distinguishing choices touches packages, cadence, init, or the C library. Variants that touch those deeper axes — Devuan's init, Alpine's C library, NixOS's store — are the ones that move a system to a fork or a trunk.
 
 ## The Debian subtree, including Zorin OS
 
@@ -79,11 +95,11 @@ Several systems are trunks whose branches are few or unusual, and the tree shoul
 
 - **Alpine Linux** (independent) pairs the musl C library with its own `apk` package manager and is small enough to embed; its notable branch is **postmarketOS**, a mobile system built on Alpine.
 - **Void Linux** (independent) uses its own `xbps` package manager and the runit init system, refuses a parent on principle, and has essentially no derivative subtree.
-- **NixOS** (independent) is built on the Nix store model — immutable, hash-addressed package directories synthesized into profiles (see [Unix and Linux filesystem trees](filesystem-trees.md) for the layout consequences). **GNU Guix** began as a fork of Nix: same store idea, diverged implementation and governance.
+- **NixOS** (independent) is built on the Nix store model — immutable, hash-addressed package directories synthesized into profiles, so the whole system can be switched between generations and rolled back. **GNU Guix** began as a fork of Nix: same store idea, diverged implementation and governance.
 
 ## Where Linux sits in the older Unix tree
 
-Linux itself is a branch of the wider Unix family tree, without being a code descendant of Unix. The historical tree has two great limbs from the original Research Unix at Bell Labs (1969): the **Berkeley Software Distribution (BSD)** limb (FreeBSD, NetBSD, OpenBSD, and through Darwin, macOS) and the AT&T **System V** limb (Solaris and its descendant illumos, AIX, HP-UX). The Linux kernel (Linus Torvalds, 1991) was written from scratch, inspired by the academic Minix system's design but sharing no Unix code; Linux distributions are classified as **Unix-like** because they implement the same interfaces (standardized as POSIX, the Portable Operating System Interface) and the same tree-and-file model, not because they descend from BSD or System V code. That is why the filesystem layouts in the companion guide rhyme across all three limbs while the package lineages in this guide are Linux-internal: Linux distributions inherit from each other, not from the BSDs.
+Linux itself is a branch of the wider Unix family tree, without being a code descendant of Unix. The historical tree has two great limbs from the original Research Unix at Bell Labs (1969): the **Berkeley Software Distribution (BSD)** limb (FreeBSD, NetBSD, OpenBSD, and through Darwin, macOS) and the AT&T **System V** limb (Solaris and its descendant illumos, AIX, HP-UX). The Linux kernel (Linus Torvalds, 1991) was written from scratch, inspired by the academic Minix system's design but sharing no Unix code; Linux distributions are classified as **Unix-like** because they implement the same interfaces (standardized as POSIX, the Portable Operating System Interface) and the same tree-and-file model, not because they descend from BSD or System V code. That is why filesystem layouts rhyme across all three limbs while the package lineages in this guide are Linux-internal: Linux distributions inherit from each other, not from the BSDs.
 
 ## Compare the relationship types
 
@@ -124,7 +140,7 @@ Worked examples: **Zorin OS** — Ubuntu repositories, Ubuntu LTS cadence, custo
 - **Desktop is not lineage.** A custom desktop environment changes defaults, not packages; Zorin OS's desktop does not move it off the Ubuntu branch.
 - **Popularity is not trunk status.** Void Linux is small and independent; Ubuntu is enormous and a derivative. Tree position measures descent.
 - **“Based on” is ambiguous until classified.** It can mean binary derivative, source fork, compatible clone, or inspired-by; the operational consequences (update source, cadence, compatibility) differ in each case.
-- **Trees rot.** Parents die (CentOS Linux), branches rebase onto new parents, and roles reverse (CentOS Stream moved upstream of RHEL). A family tree is a snapshot with a review date, like the layouts in the companion guide.
+- **Trees rot.** Parents die (CentOS Linux), branches rebase onto new parents, and roles reverse (CentOS Stream moved upstream of RHEL). A family tree is a snapshot with a review date.
 
 ## Production checklist
 
@@ -133,12 +149,12 @@ Worked examples: **Zorin OS** — Ubuntu repositories, Ubuntu LTS cadence, custo
 - For forks, identify the divergence (init system, package manager, C library) and whether its packages remain interchangeable with the parent's.
 - For clones, verify the compatibility promise in writing (which product, which version, what testing) rather than assuming “rebuild” means bit-identical.
 - Treat a parent's end-of-life as a risk to every descendant: track the trunk's support policy, not only the derivative's, and note the rebase path if the parent dies.
-- When moving between relatives on the same branch, expect package-level portability and layout-level surprises; re-inspect the target tree as [Unix and Linux filesystem trees](filesystem-trees.md) prescribes.
+- When moving between relatives on the same branch, expect package-level portability but edition-level surprises; verify the target's own defaults rather than assuming its parent's.
 
 ## Next
 
-- Continue to [Unix and Linux filesystem trees](filesystem-trees.md) for what each branch's layout looks like on disk — the package databases and merged `/usr` the lineage delivers.
 - Revisit [Choosing and operating a traffic architecture](../networking/architecture-selection.md) for placing hosts from any branch behind the traffic machinery.
+- Continue to [Reverse proxies](../networking/reverse-proxies.md) for the server configuration layer such hosts commonly run.
 
 ## References
 

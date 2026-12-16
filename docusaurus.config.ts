@@ -40,6 +40,10 @@ const config: Config = {
             from: '/tools/browser-login',
             to: '/docs/tools/browser-login',
           },
+          {
+            from: '/docs/unix-linux/filesystem-trees',
+            to: '/docs/unix-linux/family-trees',
+          },
         ],
       },
     ],
@@ -50,7 +54,7 @@ const config: Config = {
       {
         siteTitle: 'The Knowledge Atlas',
         siteDescription:
-          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, and Unix/Linux filesystem trees.',
+          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, and Linux distribution family trees.',
         depth: 2,
         content: {
           enableMarkdownFiles: true,

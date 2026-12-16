@@ -79,11 +79,11 @@ const guides = [
   {
     number: '09',
     label: 'Unix & Linux',
-    title: 'Unix and Linux filesystem trees',
+    title: 'Linux distribution family trees',
     description:
-      'One rooted tree, many layouts: the Filesystem Hierarchy Standard, merged-/usr, and how BSD, macOS, illumos, and NixOS diverge.',
-    to: '/docs/unix-linux/filesystem-trees',
-    linkLabel: 'Map the system trees',
+      'Debian to Ubuntu to Zorin OS, Arch, Slackware, Gentoo, and the SUSE/RHEL lines — telling trunks, derivatives, forks, and clones apart.',
+    to: '/docs/unix-linux/family-trees',
+    linkLabel: 'Trace the family trees',
   },
 ];
 
@@ -186,7 +186,7 @@ export default function Home() {
             <span>Service mesh</span>
             <span>Web rendering</span>
             <span>Event streaming</span>
-            <span>Filesystem trees</span>
+            <span>Family trees</span>
           </div>
         </section>
 
