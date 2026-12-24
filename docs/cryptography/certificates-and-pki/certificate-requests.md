@@ -97,7 +97,7 @@ A fresh CSR does not renew anything by itself. A CA must issue a replacement cer
 
 ## Generate an ECDSA request where supported[​](#generate-an-ecdsa-request-where-supported "Direct link to Generate an ECDSA request where supported")
 
-For a CA and relying-party ecosystem that supports ECDSA P-256, first run the discovery commands in [Discover local OpenSSL capabilities](#discover-local-openssl-capabilities) and confirm this installation actually exposes EC support (an active provider listing EC public-key algorithms); if it does not, use RSA below or a supported OpenSSL installation rather than assuming P-256 generation will work:
+For a CA and relying-party ecosystem that supports ECDSA P-256, first run the discovery commands in [Discover local OpenSSL capabilities](#discover-local-openssl-capabilities) and confirm this installation actually exposes EC support (an active provider listing EC public-key algorithms); if it does not, use the RSA procedure above or a supported OpenSSL installation rather than assuming P-256 generation will work:
 
 ```
 openssl genpkey -algorithm EC \

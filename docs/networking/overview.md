@@ -91,7 +91,7 @@ The user agent or its network environment selects the egress path. The origin se
 
 ### Inbound through composed edge layers[​](#inbound-through-composed-edge-layers "Direct link to Inbound through composed edge layers")
 
-These boxes are capabilities, not mandatory separate appliances. A single gateway might perform several of them, or a request might bypass a layer that does not apply. Each HTTP-terminating hop can inspect and alter messages; each tunnel generally cannot. In a typical composition the CDN owns cache and edge delivery, the WAF owns HTTP inspection rules, the reverse proxy/load balancer terminates TLS and routes, and only the origin application makes authorization decisions; a composed gateway may combine several of these capabilities, but each one still needs an explicit owner.
+These boxes are capabilities, not mandatory separate appliances. A single gateway might perform several of them, or a request might bypass a layer that does not apply. Each HTTP-terminating hop can inspect and alter messages; each tunnel generally cannot. In a typical composition — broadly client, then CDN edge, WAF inspection, reverse proxy/load balancer terminating TLS, then the origin application — the CDN owns cache and edge delivery, the WAF owns HTTP inspection rules, the reverse proxy/load balancer terminates TLS and routes, and only the origin application makes authorization decisions; a composed gateway may combine several of these capabilities, but each one still needs an explicit owner.
 
 ### Service-to-service through a mesh[​](#service-to-service-through-a-mesh "Direct link to Service-to-service through a mesh")
 

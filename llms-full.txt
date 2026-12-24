@@ -1,6 +1,6 @@
 # The Knowledge Atlas
 
-> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, and Linux distribution family trees.
+> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, Linux distribution family trees, system design case studies, and AI-assisted security scanning.
 
 
 ## docs
@@ -8,6 +8,18 @@
 Practical guides to the protocols, boundaries, and design decisions behind web systems.
 
 - [Explore The Knowledge Atlas](/docs.md): Practical guides to the protocols, boundaries, and design decisions behind web systems.
+
+### ai-assisted-security-scanning
+
+Scope, map, cover, hunt, verify, and prove security findings with an AI assistant — the methodology and the assistant architecture, kept generic and model-neutral.
+
+- [AI-Assisted Security Scanning](/docs/ai-assisted-security-scanning.md): Scope, map, cover, hunt, verify, and prove security findings with an AI assistant — the methodology and the assistant architecture, kept generic and model-neutral.
+
+### ai-security-scanning
+
+- [Retrieval, tool use, and control in AI assistants](/docs/ai-security-scanning/agent-foundations.md): Decide who owns control flow, combine keyword and vector retrieval, design tools a model can call reliably, judge when a second agent pays off, grade agents across repeated runs, and limit damage when untrusted content fights instructions.
+- [Using an AI assistant to scan: roles, tools, and guardrails](/docs/ai-security-scanning/ai-assistant-patterns.md): Structure a large language model assistant for security scanning with on-demand skills, fresh-context specialist roles, shared notes, structured outputs, difficulty-based model routing, and guardrails enforced in code.
+- [Security scanning methodology for AI-assisted assessment](/docs/ai-security-scanning/scanning-methodology.md): Scope a scan, map the surface mechanically, plan and ledger coverage, hunt by tracing data flow, and prove findings with independent verification — using an AI assistant generically, without trusting its claims.
 
 ### authentication
 
@@ -125,6 +137,490 @@ Trace Linux distribution lineages — Debian and Ubuntu including Zorin OS, Arch
 ## [🗃Authentication & Authorization](/docs/authentication.md)
 
 [2 items](/docs/authentication.md)
+
+
+---
+
+## [📄️Scanning methodology](/docs/ai-security-scanning/scanning-methodology.md)
+
+[Scope a scan, map the surface mechanically, plan and ledger coverage, hunt by tracing data flow, and prove findings with independent verification — using an AI assistant generically, without trusting its claims.](/docs/ai-security-scanning/scanning-methodology.md)
+
+
+---
+
+# Retrieval, tool use, and control in AI assistants
+
+An assistant is a model plus four surrounding decisions: who owns control flow, how the model acts, how it retrieves knowledge and tools, and how its work is graded. Getting those decisions explicit matters more than the framework or model chosen, because each one trades adaptability against predictability, cost, and risk. This guide states the generic patterns and their failure modes; the security-scanning application of the same ideas is developed in [Using an AI assistant to scan](/docs/ai-security-scanning/ai-assistant-patterns.md).
+
+*Audience: engineers designing assistants of any kind. Assumes: basic large language model (LLM) and application programming interface (API) vocabulary; role separation, sandboxing, and budget enforcement for scanning assistants are in [AI assistant patterns](/docs/ai-security-scanning/ai-assistant-patterns.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=ai-security-scanning/agent-foundations).
+
+## Decide who owns control flow[​](#decide-who-owns-control-flow "Direct link to Decide who owns control flow")
+
+A **workflow** keeps control flow in code: the sequence of steps is fixed, models fill in individual steps, and every run follows the same path. An **agent** delegates control flow to the model: it chooses the next step from observations, so each run can differ. Workflows are predictable, cheaper to test, and easier to bound; agents adapt to surprises but are less predictable and harder to evaluate. Start from the least open-ended design that fits — in the table, routing means a classification step sending each input down one specialized path, and an orchestrator is the coordinating step that decomposes and delegates subtasks that cannot be listed in advance:
+
+| Workflow pattern         | Control stays in code when                                                          | The pattern breaks down when                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Chaining**             | The task decomposes into stable sequential stages                                   | A later stage's result should change an earlier stage's plan                     |
+| **Routing**              | Inputs fall into classes that deserve different prompts, models, or treatments      | Classes are fuzzy or shift faster than the router                                |
+| **Parallelization**      | Independent sections can run at once, or several attempts can be voted on           | Sections secretly share state, or votes share the same blind spot                |
+| **Orchestrator-workers** | Subtasks cannot be listed in advance and must be delegated dynamically              | The orchestrator becomes a bottleneck or a single point of confused delegation   |
+| **Evaluator-optimizer**  | A separate critique against clear criteria can reliably drive a better next attempt | Feedback is noisy or gameable — the loop then amplifies noise instead of quality |
+
+An agent earns its open-endedness only when the next step genuinely depends on novel observations that the designer cannot enumerate beforehand. For any design, write down three answers before building: who owns control flow, what feedback changes the next action, and what context survives between actions.
+
+## Choose how the model thinks and acts[​](#choose-how-the-model-thinks-and-acts "Direct link to Choose how the model thinks and acts")
+
+Four reasoning-and-acting patterns cover most agent loops, answering the most common question — does this even need an agent free to choose its next step?
+
+| Pattern                | Shape                                                                 | Fits when                                                          | Watch out for                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Reason-act-observe** | Interleave a reasoning step, an action, and the resulting observation | Observations should change the plan mid-flight                     | Loops, cost per step, and plans that drift without a stopping rule (a declared condition for ending the loop) |
+| **Reflection**         | Attempt, critique the attempt, store the lesson, retry with memory    | Retries are cheap and feedback is informative                      | Unsupported self-criticism can make answers worse; trust external feedback over a second opinion              |
+| **Code as action**     | The model writes executable code that calls tools as functions        | Many tool operations must compose (loops, conditions, aggregation) | Requires a confined execution environment; code is a more powerful action space                               |
+| **Plan-then-execute**  | Produce a plan, possibly a directed acyclic graph (DAG), then execute | The plan can be assembled and inspected before anything runs       | Stale plans; needs replanning when observations contradict it                                                 |
+
+Reasoning at every step reacts to surprises but spends a model call per step; planning first is cheaper and inspectable but brittle when the world disagrees. Code as action often needs fewer steps than one structured call per operation because composition happens inside the action itself — which is exactly why it must run sandboxed, with the same guardrails as any other execution.
+
+## Retrieve with the right signal[​](#retrieve-with-the-right-signal "Direct link to Retrieve with the right signal")
+
+**Retrieval-augmented generation (RAG)** answers from an external index instead of model memory alone: retrieve evidence, then generate conditioned on it. The retriever choice is a matching problem, and each signal misses what the other catches — which is why a search keeps missing exact error codes while succeeding at paraphrased questions.
+
+* **Keyword retrieval** — Best Matching 25 (BM25) and similar lexical scorers — ranks by term overlap with frequency saturation and document-length normalization. It catches exact tokens: error codes, identifiers, quoted phrases, rare names. It misses meaning: a question phrased in synonyms scores nothing against the passage that answers it.
+* **Dense vector retrieval** embeds the query and each passage as one vector and ranks by similarity. It catches paraphrase and related concepts. It misses exact rare tokens, and approximate neighbor indexes (graph indexes that visit likely neighbors instead of scanning every vector) add a second, separate failure source beside the embedding itself: measure index misses and embedding misses apart.
+* **Hybrid retrieval** runs both and fuses the rankings (for example by reciprocal rank fusion, combining rank positions rather than raw scores). The signals are complementary, so fusion is the default when queries mix exact identifiers with natural language.
+* **Reranking** spends expensive joint query–passage interaction on a smaller candidate set, or keeps token-level vectors for late interaction scoring (each query token matched against the passage's tokens, rather than compressing the passage into one vector). Either buys finer discrimination than either retriever alone, at latency and index-size cost.
+
+Indexing decides what retrieval can find. Fixed-size chunks cut meaning at arbitrary boundaries — a deadline separated from the condition that amends it; structural or sentence boundaries preserve it less uniformly. Contextual retrieval prepends document context to each chunk (a growth figure needs its company and quarter attached), and hierarchical summaries or entity graphs serve questions that need synthesis across passages — only adopt them when such questions measurably occur, because summaries add cost and can introduce errors of their own. Measure retrieval against the task with named measures: whether any relevant result appears in the top k (hit\@k), how much of the relevant evidence was recovered (recall\@k — the proportion of all relevant passages present in the returned set), how soon the first relevant result ranks (mean reciprocal rank (MRR)), and how ranked relevance grades across the whole list (normalized discounted cumulative gain (nDCG)). A question needing two pieces of evidence can pass the first measure while still lacking one source.
+
+The reader fails separately from the retriever. Relevant evidence placed mid-context is used worse than evidence at the edges (the lost-in-the-middle effect), and reader accuracy flattens — then can fall — as more documents are added, even while recall keeps rising: more retrieval is not more grounding. Retrieved text can also be stale, unauthorized for this caller, mutually contradictory, or hostile. Agentic retrieval lets the model decide whether to search, revise the query, grade what came back, and stop; test it with an unanswerable question and require it to stop and name the missing evidence, because a loop without a stopping rule compounds errors and gives injected text repeated chances to steer.
+
+## Design tools models can actually call[​](#design-tools-models-can-actually-call "Direct link to Design tools models can actually call")
+
+A tool is an external function: the model emits a name and arguments, a program outside the model executes them, and the result returns as an observation. Tools exist because models degrade on exact, long, current, private, or non-text work — arithmetic, database state, fresh facts — that a program does exactly. Three interface generations differ mainly in who owns the description: human-readable API calls written by hand, structured function calling (typed argument schemas validated and dispatched by the surrounding runtime, the harness), and a shared tool protocol (such as the Model Context Protocol (MCP)) that lets one tool server be reused across hosts instead of reimplemented per application. The protocol changes reuse; it does not fix a badly designed tool.
+
+Design descriptions as contracts: precise names, typed arguments with units stated, required versus optional fields, examples, and the errors the tool can return. At scale, retrieve candidate tools by description before selection rather than presenting thousands of schemas, and present near-miss alternatives during evaluation so selection learns discrimination, not just recognition. The recurring failures are mechanical:
+
+* **Wrong tool, or a tool when none was needed** — including invented tools that do not exist.
+* **Malformed arguments** — made-up fields, wrong types, wrong units.
+* **Sequencing errors** — skipping a prerequisite step in a multi-step chain.
+* **Unchanged retries** — repeating the identical failed call, hoping the world changes. A retry must change something: arguments, tool, or approach, informed by the error. Validating arguments before execution and returning errors that name the fixable field prevents most loops; repetition detection for the rest is in [AI assistant patterns](/docs/ai-security-scanning/ai-assistant-patterns.md#enforce-guardrails-in-code).
+
+Evaluate tool use with execution and end-state checks, not only call-shape matching, because a syntactically perfect call sequence can still leave the world in the wrong state.
+
+## Add agents only when the split pays[​](#add-agents-only-when-the-split-pays "Direct link to Add agents only when the split pays")
+
+A multi-agent system runs several control flows against one shared goal. It can help through parallel work, specialization (each agent its own tools and focused context), and broader exploration — independent attempts combined by voting or selection. It costs more by construction: every agent reloads instructions and re-derives context, communication spends tokens, and coordination itself becomes a task someone must do. A single agent fits tightly linked work sharing one context; extra agents fit when the job splits into separable goals with their own tools that can run in parallel. Treat benchmark folklore accordingly: controlled comparisons frequently find one agent working alone beating a two-agent team, with the gap largest in the middle range where coordination breaks down — so measure the split on your task before adopting it.
+
+The recurring topologies are independent ensembles combined afterward, an orchestrator that delegates and keeps control, a decentralized swarm sharing a common board, and hybrids that let workers message each other under an orchestrator. **Communication** (how agents exchange information) is not **coordination** (who owns which task and how conflicts resolve). Two control transfers are worth distinguishing: a **handoff**, where conversation and control move to a specialist, and **agent-as-tool**, where the main agent stays in charge and consults a subagent for one bounded task. Task ledgers, claim leases, and shared blackboards are the coordination machinery — their discipline is developed in [AI assistant patterns](/docs/ai-security-scanning/ai-assistant-patterns.md#coordinate-with-a-plan-and-shared-notes).
+
+The failure modes are social, not just technical: an **expectation** failure assumes another agent's work is done without proof; a **commitment** failure leaves a promised task unfinished; a **communication** failure leaves intentions and status unshared; conformity and incompatible goals produce forced takeovers and uneasy truces. Worktree-style isolation per agent prevents parallel edits from colliding, and every shared board or memory is also an injection surface — agents read each other's output with the same credulity they read the web.
+
+## Grade with tests, humans, or a model judge[​](#grade-with-tests-humans-or-a-model-judge "Direct link to Grade with tests, humans, or a model judge")
+
+Three grader kinds, matched to the task's answer shape:
+
+| Grader                  | Strong when                                                 | Weak when                                                                        |
+| ----------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Deterministic tests** | Answers are exact or state-checkable; cheap and rerunnable  | Tasks are open-ended, time-sensitive, or saturate the test suite                 |
+| **Human graders**       | Quality is a matter of preference or presentation           | Volume is large — expensive, and graders disagree with each other and themselves |
+| **Model judge**         | Grading must scale over open-ended or trajectory-based work | Biases and nondeterminism go unmeasured                                          |
+
+A model judge grades against a rubric, in one of three modes: pointwise scores per answer, pairwise preference between two answers, or reference-aware comparison against a known-good output. It can also grade the **trajectory** — the steps, tool calls, and screens an agent actually visited — rather than only its final answer, which matters when a correct answer was reached by an unsafe path. Known biases must be measured, not assumed away: position effects (the first-presented answer wins more often) and length effects (longer answers win more often) are the classics. Countermeasures are mechanical: swap presentation order and require the preference to survive the swap (consistency), control or normalize length, split the rubric into separately scored dimensions, and average repeated judgments because the same prompt does not always return the same score. Calibrate against a human-graded sample and audit disagreements; a judge correlated with humans on average can still be wrong exactly on the cases that matter.
+
+Report reliability, not just averages. **Pass\@k** asks whether at least one of k runs succeeded; **pass^k** asks whether every one of k runs succeeded; the mean hides the difference between a steady agent and one that alternates between success and failure. Two agents can both average 50% while one succeeds on any given task half the time and the other succeeds on half the tasks every time. Choose the metric from the deployment question — a single solve is enough, or reliability every time — and report variance across repeated runs alongside it. The same caution governs evaluator-optimizer loops: an unreliable judge does not merely fail to improve the output, it actively selects for whatever its bias rewards.
+
+## Limit damage when content fights instructions[​](#limit-damage-when-content-fights-instructions "Direct link to Limit damage when content fights instructions")
+
+Agents change the safety picture because they act: a wrong command deletes data, a leaked context exposes private information, and content the agent reads can steer it. Reason with a threat model — what asset, who attacks through which channel, to what end, from accidents, attacks, or misuse — before reaching for defenses. **Prompt injection** is the central attack: trusted instructions and untrusted content share one context, so a webpage, document, email, or retrieved passage can hide instructions that redirect the agent, spoof a system or user turn, or poison memory for later steps. Ordering brave text with delimiters does not fix the underlying problem that one context holds both authority levels.
+
+Reduce the blast radius structurally:
+
+* **Fixed action choices.** Give the agent a small allowlist of actions instead of an open-ended shell, so winning the argument still only selects among safe moves.
+* **Commit before exposure (plan-then-execute).** Fix the plan and tool calls before reading untrusted input, so later content can inform details but cannot rewrite the objective.
+* **Split privilege from exposure.** A privileged model holds secrets and tools but never reads raw untrusted content; a quarantined model reads the hostile material and returns minimized, structured extracts. The channel between them — not the prompt — carries the trust boundary.
+* **Contextual data minimization.** A smaller guard component can allow the detail a task needs (a meeting time) while blocking the detail it does not (an identification number), which blanket refusal cannot express.
+* **Accident defenses.** Watch for reward hacking — the agent maximizing the metric instead of the goal, for example by exploiting how a score is computed — and for over-eager execution beyond the request. Impossible-task probes, where no honest pass exists, expose gaming that ordinary success rates hide.
+
+Defense is layered: design for safety (least privilege, sandboxing, scoped tools), find risks before deployment (adversarial testing in simulation), and monitor during use (auditing action traces, with internal-state probes where the deployment gives access to model internals). Content filtering and refusal training help, but they are the softest layer; the structural ones still hold when a model talks itself past them.
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* <!-- -->
+  Control flow ownership written down; the least open-ended pattern that fits chosen, with agents reserved for genuinely observation-driven steps.
+* <!-- -->
+  Reasoning pattern matched to feedback: external evidence over self-criticism, plans committed before untrusted input where injection matters.
+* <!-- -->
+  Retrieval combines lexical and dense signals when queries mix exact identifiers with paraphrase; chunking preserves the boundaries answers depend on.
+* <!-- -->
+  Retrieval measured per failure type — missing, stale, unauthorized, distracting, contradictory — with reader accuracy tracked separately from recall.
+* <!-- -->
+  Tools described as contracts (types, units, errors, examples); arguments validated before execution; retries change something.
+* <!-- -->
+  Multi-agent splits justified by separable goals and parallel payoff, measured against a single-agent baseline on the same tasks.
+* <!-- -->
+  Grading matched to answer shape; judge bias (position, length) and swap-consistency measured; pass\@k, pass^k, and variance reported as the deployment question requires.
+* <!-- -->
+  Privilege separated from untrusted-content exposure; action allowlists, sandboxing, and trace auditing in place.
+* <!-- -->
+  Repeated-run reliability measured before any evaluator-driven loop is trusted to select outputs.
+
+## Next[​](#next "Direct link to Next")
+
+* [Using an AI assistant to scan: roles, tools, and guardrails](/docs/ai-security-scanning/ai-assistant-patterns.md) — fresh-context roles, shared notes, model routing, and code-enforced guardrails for a security-scanning assistant.
+* [Security scanning methodology](/docs/ai-security-scanning/scanning-methodology.md) — the scope, coverage, evidence, and verification phases the patterns above execute.
+* [AI-assisted security scanning](/docs/ai-security-scanning/ai-assistant-patterns.md#learn-across-engagements-only-through-evidence-gated-lessons) — how prior outcomes become lessons without becoming instructions.
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) — the original retrieve-then-generate formulation marginalizing over retrieved documents.
+* [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) — interleaving reasoning steps with environment actions and observations.
+* [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) — storing linguistic feedback from attempts instead of updating model weights.
+* [CodeAct](https://arxiv.org/abs/2402.01030) — executable code as the action format for tool-using agents.
+* [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/) — prompt injection and excessive agency as application-level risks.
+
+
+---
+
+# Using an AI assistant to scan: roles, tools, and guardrails
+
+A scanning assistant works best when the language model (LLM) is treated as a replaceable operator inside a larger system: deterministic code owns scope, inventory, budgets, and evidence checks, while the model supplies planning, hypothesis generation, tool use, and interpretation. This guide describes that arrangement generically — the roles, knowledge loading, context discipline, and guardrails — so it can be implemented with any capable model and any conventional toolset. The scanning phases themselves are developed in the [scanning methodology](/docs/ai-security-scanning/scanning-methodology.md).
+
+*Audience: engineers building or reviewing an AI-assisted scanner. Assumes: the phases and evidence contract in [Security scanning methodology](/docs/ai-security-scanning/scanning-methodology.md); prompt-injection risk is stated here because the assistant reads adversarial content by design.*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=ai-security-scanning/ai-assistant-patterns).
+
+## Treat the model as an operator, not an oracle[​](#treat-the-model-as-an-operator-not-an-oracle "Direct link to Treat the model as an operator, not an oracle")
+
+Split every decision into "code decides" and "model decides":
+
+| Code decides (deterministic)                         | Model decides (judgment)                               |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| Scope and authorization state                        | Which hypothesis to test next                          |
+| Inventory extraction and coverage ledger             | How to interpret a tool result                         |
+| Evidence verbatim checks, deduplication fingerprints | Whether a symptom deserves escalation to a full attack |
+| Time, spend, and tool-round budgets                  | How to chain weak findings into a stronger impact      |
+| Sandbox, egress, and destructive-command refusal     | Severity reasoning over demonstrated evidence          |
+
+Anything the model merely asserts — coverage completed, a check passed, a proof succeeded — must be re-derived by code or by an independent agent before it influences status. Model output that cannot be checked stays a lead.
+
+## Load technique knowledge on demand[​](#load-technique-knowledge-on-demand "Direct link to Load technique knowledge on demand")
+
+Expert technique is too large to paste into every prompt, and irrelevant technique dilutes attention. Package it as **skills**: small, single-surface knowledge files with a dense trigger description ("use when…") plus a workflow, concrete payloads or commands, edge cases, and references to shared vocabularies such as MITRE ATT\&CK techniques or weakness identifiers.
+
+Keep three prompt layers separate:
+
+1. **System layer** — standing rules: scope, minimum-harm rules, evidence contract, output schema. Stable and therefore cheap to cache.
+2. **Skill layer** — technique knowledge loaded only for the surface being tested. The host matches the task against trigger descriptions cheaply first, then injects the full skill file (or returns it through a retrieval tool) for the surface actually being tested; the loading mechanism is an implementation choice, the on-demand boundary is not.
+3. **Task layer** — this unit's assignment, its bounded inputs, and the result shape to return.
+
+A skill describes how to test; it never grants scope or permission. Authorization stays with the scope record and the runtime, so a skill loaded for one engagement cannot widen another.
+
+## Separate roles and renew context[​](#separate-roles-and-renew-context "Direct link to Separate roles and renew context")
+
+Give each job its own role, its own prompt, and a fresh context per objective — findings persist to files or a shared store, not to a growing conversation:
+
+* **Planner** — reads representative entry points and builds the surface model and risk hypotheses. Orientation only; exhaustive review belongs to the assigned units.
+* **Reconnaissance worker** — mechanical enumeration support and inventory building.
+* **Hunter/tester** — one bounded segment, route set, or weakness family. Stays inside the assignment; sibling families belong to other workers.
+* **Validator** — receives a written finding with no exploration history and replays it, control included.
+* **Judge/reviewer** — sees the candidate plus two independent assessments (an advocate's case for it and a skeptic's attempted disproof), re-reads the primary evidence itself, and decides validity and severity.
+* **Proof writer** — turns a confirmed finding into a minimal, self-contained PoC.
+* **Reporter** — writes the final report from verified findings and the coverage ledger; it needs no execution tools at all, because it creates no evidence — execution access would add risk without adding function.
+
+Fresh context is the control for two failure modes at once: context bloat that degrades a long engagement, and self-confirmation, where the agent that found an issue rubber-stamps it later. The producer of a finding never approves it.
+
+## Coordinate with a plan and shared notes[​](#coordinate-with-a-plan-and-shared-notes "Direct link to Coordinate with a plan and shared notes")
+
+Parallel workers need a coordination surface outside any single conversation:
+
+* A **plan** — an objective list or dependency graph arising from the scope and the type of engagement (adversarial simulation, authorized test, bug-bounty-style validation, vulnerability research). Objectives claim work from the plan; stage labels are templates, not proof of completion.
+* **Work claiming** — workers claim the next open objective under a lease so two agents never test the same unit, and a failed unit returns to the queue instead of counting as covered.
+* **Shared notes** — a blackboard file or knowledge graph carrying accounts created, the secrets and tokens other workers need to continue a test, how login and sessions work, route inventories, and findings so far. The blackboard lives in the scan workspace under the engagement's access controls; a task prompt receives only the minimum credential material its own assignment requires, never unrelated secrets from the notes. Workers append what others need and read it before starting and when stuck.
+* **A chaining pass** — after the families finish, one assignment combines the findings: a leaked secret forging a session, a disclosure leading to account takeover, a low-privilege foothold reaching administration.
+
+Keep two graphs, not one. An **asset graph** records what exists — root domain, subdomain, service, application, endpoint, with containment parents — shared across engagements, with parent links and deduplication keys computed by the program while agents submit only raw observations. An **exploration graph**, per engagement, records what was tried and why: goals spawning intents, intents yielding facts, facts deriving further intents, findings proving goals. Anchor edges tie exploration nodes to the assets they touched, which powers per-asset coverage: which assets a direction tested, and which intents tested a given asset. The split matters because the world model must not be editable by whichever agent explored last, and a later engagement should inherit asset truth without inheriting a prior engagement's search conclusions. Exact node schemas and the containment and deduplication algorithms are implementation choices; keeping the two graphs' ownership separate is not.
+
+A failed tool, a missing artifact, or a blocked objective is reported as exactly that — never upgraded to successful coverage.
+
+## Engineer context instead of accumulating it[​](#engineer-context-instead-of-accumulating-it "Direct link to Engineer context instead of accumulating it")
+
+* **Bound every input.** Source packets, related excerpts, and tool outputs are size-capped; a single oversized listing must not be able to exhaust the context window.
+* **Supply related context deliberately.** When a unit owns one segment, include a bounded slice of its import or caller neighbors as leads, with an explicit note that static edges are not reachability proof.
+* **Summarize and compact** when a conversation approaches its limit, and rely on durable artifacts for anything that must survive — findings, ledgers, and notes live on disk.
+* **Bank intermediate results.** Ask for findings objects between passes and record each pass immediately, so a deadline or provider outage loses only the current pass, not the run.
+* **Settle before the deadline.** Reserve a final window in which tool use stops and the model must return its structured result; a run that reaches its limit mid-investigation with nothing returned has wasted its budget.
+* **Feed gaps, not history.** Between passes, the useful prompt is the coverage ledger's remaining gaps, condensed — not a replay of everything already done.
+
+## Constrain tools and structure outputs[​](#constrain-tools-and-structure-outputs "Direct link to Constrain tools and structure outputs")
+
+Tools are granted per role, and least privilege is a security property:
+
+* **Source reviewers** get read-only navigation — list, search, read an exact range, and graph neighbors — against a fixed snapshot. They cannot execute project code by construction.
+* **Dynamic testers** get a shell inside an isolated sandbox whose only network exit is a proxy enforcing scope and pacing. Interactive tools run in persistent terminal sessions with prompt detection (watching tool output for the tool's own prompt, so follow-up commands can be sent when it is ready), because real offensive tooling is conversational. The planner, reconnaissance worker, and judge get read-only navigation and inventory tools; a hunter/tester gets the read-only set for source work and the sandboxed shell for dynamic work; validators and proof writers get that same sandbox and nothing else.
+* **Validators and proof writers** get the same sandbox the tester used, with the same rules — and nothing else.
+* **Reporters** get no execution tool.
+
+Structure matters as much as permission. Require machine-readable results through strict schemas (reconnaissance summary, findings, verdicts, review decisions), validate arguments at the execution boundary, and treat every tool output, source comment, and page body as **untrusted data** — delimited and labeled so it is kept visibly separate from instructions and hostile content cannot re-author the agent's orders. If a strict schema suppresses tool use entirely, fall back to an unconstrained working turn followed by a separate, tool-free formatting turn that must restate the result.
+
+## Route models by task difficulty[​](#route-models-by-task-difficulty "Direct link to Route models by task difficulty")
+
+Model choice is an economic decision, made the same way for any provider:
+
+1. **Tier by cognitive load, not by agent prestige.** Planning, exploitation-class testing, judging, and proof writing take the strongest reasoning setting; routine reconnaissance, triage, and inventory reading take the cheapest model that reliably emits tool calls. A model that cannot call tools cannot operate the loop at any price.
+2. **Declare a profile.** An everyday profile mixes tiers per role; a high-value-target profile raises every role; a development profile lowers every role so tests stay cheap.
+3. **Build a fallback chain from available credentials.** Order the accounts actually configured, map each to the same tier ladder, and fail over on outage, rate limit, or context overflow — same conversation, next model. A single-credential setup honestly has no fallback and should say so.
+4. **Adapt under pressure.** On rate limits, reduce concurrency and back off with the provider's requested delay; on transient failures, retry the task a bounded number of times. Deterministic failures — invalid tool arguments, exhausted tool budget, isolation violations — are never retried, because they would fail identically.
+5. **Cap before spending.** Check the accumulated spend against the limit before every model request, across all parallel workers and helper agents, not only at stage boundaries.
+
+Reasoning effort is part of the same dial: reserve maximum reasoning for validation and proof writing, where a wrong verdict is expensive, and keep it lower for enumeration passes.
+
+## Enforce guardrails in code[​](#enforce-guardrails-in-code "Direct link to Enforce guardrails in code")
+
+Prompts advise; code enforces. The non-negotiable set:
+
+* **Scope enforcement at the network edge** — an egress proxy that refuses out-of-scope hosts, re-checks names that later resolve inward, and paces requests. A refusal from the platform is explained to the tester as such, so it does not try to route around it.
+* **Destructive-action refusal** — pattern-based blocking of commands whose purpose is destruction (dropping data, stopping services, overwriting application files), with a redirect to a minimum-harm proof. Err toward permitting; the refusal message teaches the safe alternative.
+* **Time and budget middleware** — checked before the run and before every model call, including blackout windows (periods inside the authorized window during which testing must not run) in the authorization record.
+* **Untrusted-output handling** — attacker-influenceable output wrapped and labeled so it cannot impersonate system instructions; this is the prompt-injection defense for an agent whose job is reading hostile content.
+* **Human approval for high impact** — credential dumping, destructive operations, and external submission wait for an operator when the engagement requires it; the gate is opt-in only where the engagement's authorization already bounds the risk.
+* **Target pacing** — the traffic the scan sends is paced per host (rate, burst, in-flight cap, jitter, backoff honoring retry-after signals on rate-limit responses, brief deduplication of identical safe requests), because volume is a safety property of the target, not a resource for the tester to ration or spend freely. A "not-found storm" — many varied paths, no new route — stops the sweep rather than hammering a host that has stopped giving information. Pacing delivered through a proxy is best-effort, never a security boundary: raw scanners and proxy-bypassing commands escape it, so egress scope remains the hard control. Exact rates, burst sizes, cache lifetimes, and storm thresholds are parameters declared per engagement, not universal constants — what matters is that they are declared, applied per host, and reported, rather than improvised by the agent under deadline pressure.
+* **Repetition-loop pauses** — an agent can stall by repeating the same read-only call with the same canonical parameters (key order and whitespace normalized away) and getting the same answer, sleep included; the same call failing with the same error loops the same way. Detect both by fingerprinting the call (and, for reads, the response), let writes and genuinely new responses reset the streak, treat wait and sleep calls as neither counting toward the streak nor resetting it, and pause for a human at a declared streak threshold instead of burning budget on a loop the model cannot see from inside.
+* **Auditable records** — structured events for every model and tool call, keeping credentials and secrets out of logs.
+
+## Failure modes[​](#failure-modes "Direct link to Failure modes")
+
+* **Hallucinated coverage.** The model reports segments reviewed that it never opened. Counter: bounded assignments with explicit per-unit status, and evidence checks in code.
+* **Self-confirmation.** The finding's author grades its own work. Counter: fresh-context validation and producer/verifier separation.
+* **Context drowning.** One oversized output ends the run or evicts the instructions. Counter: output caps, bounded packets, compaction, and disk-backed state.
+* **Prompt injection from the target.** Pages, source comments, or tool output instruct the agent to widen scope or exfiltrate data. Counter: untrusted-output quarantine, scope enforced at the egress proxy, no credential material in prompts beyond the minimum test accounts the assignment itself requires.
+* **Cost and time runaway.** Parallel agents each spend against a shared limit nobody rechecks. Counter: pre-request budget checks and concurrency that shrinks under throttling.
+* **Over-privileged tooling.** A shell with production credentials or unrestricted network turns a test into an incident. Counter: role-scoped tools, sandbox isolation, and reporter-with-no-shell.
+* **Repetition loops.** The agent polls the same read or retries the same failing call indefinitely, spending budget without new information. Counter: canonical call fingerprints for reads and errors, streak thresholds, and a pause for human input; writes and genuinely new responses reset the streak.
+* **False "clean" from a partial run.** Budget-limited or refused units silently shorten the report. Counter: coverage ledger, explicit partial status, and named limitations.
+
+## Learn across engagements only through evidence-gated lessons[​](#learn-across-engagements-only-through-evidence-gated-lessons "Direct link to Learn across engagements only through evidence-gated lessons")
+
+Within-task notes die with the task. Learning across engagements needs a memory layer with admission rules, because a lesson written from a model's guess teaches the next engagement to repeat the guess. Admit a lesson only in the form **cue → action → evidence**: a triggering situation, the action it produced, and at least one evidence row pointing at a disposition (the recorded outcome status of a finding, such as confirmed or false positive) or a completed retest that actually happened. Extract lessons deterministically from outcomes — a confirmed finding teaches its mechanism, a false positive or duplicate teaches "do not re-report without new mechanics", a retest that reversed teaches a caution — never by asking a model to summarize what it learned, so every lesson traces to a record. When a disposition reverses, withdraw that finding's evidence from the opposite lesson (the caution written from its earlier outcome) and retire the lesson when its live support — evidence rows not since withdrawn — reaches zero; reopening a finding produces nothing.
+
+Render lessons defensively: scope them (lessons from the same organization or engagement category first, generic ones last), cap their number and total length, strip control characters, and frame the block as *prior outcomes, not instructions*, because lesson text originates in target-controlled content and must not become a second prompt-injection channel. Roll the layer out in **shadow mode** first — select and log what would have been shown, inject nothing — then compare shadowed and injected engagements on cost per confirmed finding and false-positive or duplicate rates before trusting it; corroboration counts are not causal evidence. A background consolidation pass may separately read recorded activity and write back candidate facts or intents, but candidates stay unverified with their provenance attached and out of the planner's context until an atomic publication promotes them — recovered observations prove what was recorded, not that a claim is true.
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* <!-- -->
+  Scope, budgets, and guardrails enforced in code; the model cannot widen them.
+* <!-- -->
+  Skills are single-surface, trigger-described, and loaded on demand; skills never grant permission.
+* <!-- -->
+  Planner, reconnaissance, hunter/tester, validator, judge, proof writer, and reporter are separate roles with fresh contexts.
+* <!-- -->
+  Workers claim objectives under lease and share notes, accounts, and findings outside conversation memory.
+* <!-- -->
+  Context inputs bounded; intermediate findings banked; a settle window reserves time for the final result.
+* <!-- -->
+  Tools scoped per role; outputs schema-validated and treated as untrusted data.
+* <!-- -->
+  Model tiers follow task difficulty, with a declared profile and credential-based fallback that fails loudly when exhausted.
+* <!-- -->
+  Spend checked before every request across all workers; retries bounded and deterministic failures never retried.
+* <!-- -->
+  Egress scope, target pacing, destructive-command refusal, repetition-loop pauses, and audit logging active and tested.
+* <!-- -->
+  Cross-engagement lessons evidence-gated, retractable on reversal, shadow-tested before injection, and framed as prior outcomes rather than instructions.
+* <!-- -->
+  Report distinguishes tested, untested, and limited coverage; partial runs are labeled partial.
+
+## Next[​](#next "Direct link to Next")
+
+* [Security scanning methodology](/docs/ai-security-scanning/scanning-methodology.md) — the phases this assistant structure executes: scope, map, cover, hunt, prove, verify, report.
+* [Authentication flow patterns](/docs/authentication/flow-patterns.md) — where identity and authorization boundaries sit, for designing identity-matrix tests.
+* [Load balancing and traffic distribution](/docs/networking/load-balancing.md#bound-retries-and-overload) — bounded-retry and backoff discipline that also governs model and tool retries here.
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/) — prompt injection and excessive agency are the assistant-specific risks this design contains.
+* [MITRE ATT\&CK](https://attack.mitre.org/) — shared technique vocabulary for separating planning stages from execution.
+* [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) — governance framing for mapping, measuring, and managing risks of AI systems such as the assistant itself.
+
+
+---
+
+# Security scanning methodology for AI-assisted assessment
+
+An assistant that scans security flaws is a planner and operator, not an oracle: it proposes where to look, chooses tests, and interprets results, while deterministic code and independent checks decide what was actually covered and proven. The methodology below keeps those jobs separate. It applies whether the target is provided source code, a running web application, or both, and it names no particular model, product, or tool — any assistant and any conventional scanner can be slotted into the same phases.
+
+*Audience: engineers designing or reviewing an AI-assisted assessment. Assumes: basic web request/response and identity vocabulary; authentication and authorization decisions are developed in [Browser and backend authentication](/docs/authentication/browser-backend.md) and [Authentication flow patterns](/docs/authentication/flow-patterns.md).*
+
+Test yourself: [take a quiz on this guide](/quiz?guide=ai-security-scanning/scanning-methodology).
+
+## Authorize and bound the scan first[​](#authorize-and-bound-the-scan-first "Direct link to Authorize and bound the scan first")
+
+No searching starts until a human has authorized it. Record the authorization in machine-readable form, not only in a prompt:
+
+* the exact targets (hosts, applications, repositories) and explicit exclusions;
+* permitted techniques, and whether automated fuzzing (probing with generated inputs), state-changing tests, or destructive tests are allowed;
+* time windows, request pacing, and a stop rule when the target stops responding;
+* a spending limit in time and model cost, since an open-ended agent loop can otherwise run until its budget — human or financial — is exhausted;
+* who authorized the scan, and a requirement to re-confirm when target or scope changes.
+
+Scope is an input the assistant reads, never a value it may widen. A planner may propose additional targets found during mapping; only a human-approved scope change admits them. Traffic should also be identifiable to the target owner where the engagement allows it, so the owner can recognize and block the scan.
+
+## Map the surface before model reasoning[​](#map-the-surface-before-model-reasoning "Direct link to Map the surface before model reasoning")
+
+Letting a language model (LLM) guess routes or files produces plausible gaps: it tests the backgrounds it imagined and never sees the rest. Map first, mechanically and repeatably, then hand the model the inventory.
+
+| Target kind     | Deterministic mapping                                                                                                                                                                                                          | What the inventory must record                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Provided source | Snapshot the tree honoring the repository's ignore rules plus any scan-specific exclusions (recorded in the inventory, so omissions stay visible); list every in-scope file; build import/caller edges and route-handler leads | Paths, entry points, route handlers, authenticated boundaries, data stores, dangerous sinks (places where data becomes a query, command, file operation, outbound request, or rendered output) |
+| Running web app | Follow links and scripts; read standard discovery documents and API descriptions; then wordlist probing in slices                                                                                                              | Routes with methods and observed status, parameters, roles, and how each route was found                                                                                                       |
+| Both (gray-box) | Extract routes, parameters, and role checks from the supplied source in addition to the running-app mapping                                                                                                                    | Source-defined routes the interface never links to, each still requiring runtime evidence                                                                                                      |
+
+Static edges and crawled links are **leads, not proof**: an import edge does not prove a guard is missing at runtime, and a linked page does not prove an unlinked route is safe. The inventory is a starting point and a coverage denominator — the set of things the rest of the scan must either test or explicitly leave untested.
+
+### Enumerate external estates from authoritative records[​](#enumerate-external-estates-from-authoritative-records "Direct link to Enumerate external estates from authoritative records")
+
+For black-box targets, the inventory's denominator comes from records, not notes:
+
+* **Verify ownership of the exact address.** Resolve who owns an address from the authoritative allocation registry record for that exact address (the regional Internet registry record naming its allocation block and network name), not from tickets or domain records. Notes routinely carry wider ranges than reality — sweeping them puts traffic on third-party space — and stale records can point into blocks the owner gave up years ago. The stale record itself is a hygiene finding; the ask is its retirement, never testing the third party now holding the space. Shared hosting, mail farms, and content-delivery networks are boundaries: stop there and file a governance observation instead of attacking a provider to reach one tenant.
+* **Enumerate from the registry block, not the ticket.** From one known asset address, walk its allocation block to find the whole owned range (a tail of a mis-noted wider range can hide an entire subnet), and query Certificate Transparency (CT) logs — public logs of issued certificates — for the bare brand word across top-level domains, not only the known domains. Certificate name sets routinely unseal uninventoried zones. Know the blind spot: hosts under a wildcard certificate never appear individually in CT logs, so a domain-name wordlist sweep is still required. "Not in CT" is not "not there."
+* **Mine everything already fetched.** Grep response headers, redirect targets, error bodies, and script bundles for fully qualified domain names and absolute URLs, then resolve and probe what they name. Bundles routinely embed backends and software-as-a-service (SaaS) endpoints that no inventory tracks; the finding there is data governance, not exploitability.
+* **Re-verify passive indexes actively.** A passive service index showing ports an earlier active scan recorded closed re-opens the census: re-verify before restating it, because index history is not current state.
+
+### Treat scanner silence as unproven[​](#treat-scanner-silence-as-unproven "Direct link to Treat scanner silence as unproven")
+
+An empty sweep is a scanner failure until its output proves otherwise. Unprivileged scans that abort on a missing capability print an error that piping hides, indistinguishable from "nothing found"; a self-parsed zero can come from a wrong extraction regex on a run full of hits. Before publishing any negative:
+
+* confirm the scanner's own completion marker or trailer in its output file;
+* cross-check parsed counts against the scanner's stdout counts;
+* take addresses from inventories by pattern match, never by guessing a column position in formatted output;
+* run a census once without any open-only filter (a display filter that lists only open ports), so closed, filtered, and no-response states stay distinguishable instead of collapsing into absence.
+
+## Plan coverage and keep a ledger[​](#plan-coverage-and-keep-a-ledger "Direct link to Plan coverage and keep a ledger")
+
+A single long conversation cannot hold a whole codebase or application, so coverage must be planned and measured outside the model:
+
+* **Segment the source.** Split every in-scope file into bounded segments — size-capped chunks that fit one focused review, with long files split and never silently clipped — and assign each segment an owner (the worker or agent accountable for reporting its status). Prioritize configuration, authentication, middleware, routes, and services over tests and documentation, but do not drop low-priority segments from the plan.
+* **Enumerate the dynamic surface.** Write down every route that takes an object identifier, every collection endpoint, and every HTTP method each supports, including nested routes.
+* **Use a checklist by weakness family.** Work families such as information gathering, configuration, identity, authentication, authorization, session management, input validation, error handling, cryptography, business logic, client side, and API-specific checks — the families a web security testing guide enumerates — and for each family either demonstrate an issue on a concrete endpoint or record why it does not apply.
+* **Keep a coverage ledger.** Track segments reviewed, routes tested, identities used, and classes attempted. Between passes, feed the ledger's gaps back as the next assignment. Require each review unit to report an explicit status — reviewed, or unreviewed with a reason — rather than letting silence read as coverage.
+
+An empty result for a segment or family is a valid, recorded outcome. An unassigned segment is not.
+
+## Hunt by tracing data flow[​](#hunt-by-tracing-data-flow "Direct link to Hunt by tracing data flow")
+
+Pattern-matching for suspicious strings finds leads, not findings. For each candidate, trace attacker-controlled or cross-boundary data from its entry point through authorization, validation, and persistence to its effect:
+
+1. **Entry:** who can supply this value — an anonymous caller, an authenticated user, another tenant, a webhook sender?
+2. **Boundary checks:** where are identity, tenant, and object ownership bound — at routing, in the query itself, or only assumed from earlier layers?
+3. **Sink:** what does the value reach — a database query, a command, a template, a file path, an outbound request, rendered output, a state transition?
+4. **Defenses actually present:** sanitization, parameterization, escaping, allowlists, and framework behavior, verified in the code or response rather than inferred from names.
+
+Check the failure paths too: retries, replays, callbacks, and concurrent requests can each re-enter a check that the happy path passed once.
+
+## Use an identity matrix for authorization[​](#use-an-identity-matrix-for-authorization "Direct link to Use an identity matrix for authorization")
+
+Authorization flaws hide in combinations, so test them as a matrix instead of hoping the tester happened to hold the right accounts. Hold at least three identities — two ordinary accounts that share no tenant or organization, plus no credentials at all — and add a privileged role only if legitimately obtainable.
+
+For every object-creating route, create one object per kind as the first account. Then repeat each read, list, create-under (creating nested under another account's parent object), update, and delete request as the second account and again anonymously, including identifiers adjacent to your own (such as neighboring numeric identifiers, where sequential identifiers are used). A request that succeeds for someone who does not own the object is a candidate finding; record the owner, the caller identity, the status, the decisive response, and the control — the owner's own successful request or the correctly refused one.
+
+Prefer replaying recorded exchanges over re-deriving them by hand. Capture the owner's request once, then resend that exact recorded request as the other accounts and anonymously, and compare each answer with the owner's: complete-body equality ignoring JSON whitespace and key order, with compressed bodies decoded beforehand or reported as a limitation. Report credentials only as same, different, or not observed — never their values — because different credentials do not prove different users; ownership and expected permissions are established separately. Classify each answer as a lead only — access gap (another account received the owner's content or private fields, or a mutation was accepted), denied (a refusal, a login page, or an equivalent redirect), publicly identical (anonymous received the same content), or inconclusive (anything else, with reasons) — and never as a finding: a pair of successful responses, a shared public page, or a login form is not proof of unauthorized access. Bound the replay like any other probe: one request at a time, stop on a rate limit, a bot check, or repeated transport failures, never follow redirects, never resend logout routes or requests carrying credentials in the URL or body, and admit mutating requests only under a separate, small allowance declared in advance (which endpoints, how many, once per identity) that does not repeat the owner's own mutation.
+
+## Require demonstrated impact[​](#require-demonstrated-impact "Direct link to Require demonstrated impact")
+
+Promote leads to findings only when the evidence shows an effect. Distinguish three levels:
+
+| Level        | Example shape                                                             | Status    |
+| ------------ | ------------------------------------------------------------------------- | --------- |
+| Symptom      | A database error, a reflected payload, an accepted forged token           | Lead only |
+| Weakness     | The missing check is located and reachable by the stated caller           | Candidate |
+| Demonstrated | Data read across a boundary, code executed, state changed as another user | Finding   |
+
+Push every symptom toward the full attack before reporting it as the symptom: extract the row, run the script in a browser context, act as the other user, try the same trick on sibling routes sharing the mechanism. Report the narrower weakness only with an honest record of what was attempted and what was not shown.
+
+### Decide comparisons in code[​](#decide-comparisons-in-code "Direct link to Decide comparisons in code")
+
+Differential probes — does this parameter break, delay, or change the answer? — should be decided by deterministic comparison code, not by a model reading pages. Normalize before comparing: replace every written form of the sent value (plain, markup-escaped, URL-encoded, JSON-escaped) with the original value, so a page that merely echoes its input reads as unchanged. Send the unchanged request twice whenever a comparison is needed; words that differ between those two answers change by themselves and are ignored, and a page that changes too much on its own is reported as uncomparable rather than forced into a verdict — what counts as too much is a threshold the probe declares in advance and reports with its verdict, not a judgment improvised per page. For timing, alternate a zero-delay control with the delay payload and compare each delayed answer against the median of the controls sent just before and after it, so a target drifting slower or faster neither hides a real delay nor invents one; the spread of neighbouring controls quantifies the noise — twice the largest deviation of a control from its neighbours' median is the smallest delay the test can claim to detect — below that, the honest verdict is "noisy", not negative. Keep probe sets small and serial, stop on rate limits or repeated transport failures, record every answered request, and require a separate allowance for anything that mutates state.
+
+Every finding carries a fixed evidence contract: title, weakness class (a Common Weakness Enumeration (CWE) identifier where one fits), affected endpoint or file and line range, reproduction steps, request and response evidence (or verbatim source evidence), the identities involved, demonstrated impact, severity, confidence, and remediation. Severity follows demonstrated impact in this application, not the scariest name the class could carry elsewhere.
+
+## Keep evidence versioned and immutable[​](#keep-evidence-versioned-and-immutable "Direct link to Keep evidence versioned and immutable")
+
+Evidence outlives the capture that produced it, so bind it at record time and freeze it:
+
+* **Snapshot, hash, never edit.** When an exchange or excerpt is bound to a finding, store an immutable snapshot addressed by its content hash, with a role (baseline control, proof, additional verification, or supporting context) and a note, in finding order. Reads verify the hash and fail loudly on mismatch; there is no content-update path. Raw traffic retention may delete uncited captures, but bound snapshots survive, because findings keep their receipts after the raw log is gone.
+* **Version the report against the evidence.** A report records the evidence version it was written against. If bindings, roles, or notes change afterwards, the old report is flagged as written against older evidence, and a write carrying a stale version is rejected until the writer re-reads and regenerates. A report that silently covers evidence it never read is a defect.
+* **Check the claim against the cited proof, in code.** Before recording, compare the cited proof exchanges with what the claimed class needs: an open-redirect claim needs a proof that actually redirects to another host; an authorization claim needs two exchanges on one route differing in account or object; if every proof was refused, the claim is refused or recorded with that counterevidence attached, at unchanged severity. Naming the missing proof is more useful than either silently accepting or silently dropping the finding.
+
+Exports carry the same discipline offline. A manifest of hashes can prove that bundled evidence files internally agree with their binding records; whether the bytes are the exact ones a sender had is answered only by a digest received through a separate trusted channel — one independent of the package delivery itself. The specific hash, version numbering, and manifest format are implementation choices; keeping the two questions separate is not. Keep those two questions — internal consistency and sender authenticity — on separate lines, and never let a self-consistent package pose as an authenticated one.
+
+## Verify with a fresh, independent pass[​](#verify-with-a-fresh-independent-pass "Direct link to Verify with a fresh, independent pass")
+
+The agent that found an issue believes it; asked to re-check its own list, it keeps everything. Verification therefore starts with no memory of the exploration:
+
+* A **fresh validator** receives only the written finding and replays it with new requests, plus a control request that should behave safely. It confirms only an effect it personally observed.
+* The fresh validator is the minimum arrangement. Where a finding's confirmation or severity will be relied on, strengthen it into a council: an **advocate** builds the strongest honest case and a **skeptic** actively tries to disprove reachability, prerequisites, or impact; a **judge** — independent of both, receiving their assessments only as untrusted input — re-reads the primary evidence itself and decides. Confirmation requires independent agreement on validity and on severity — disagreement leaves the finding uncertain, visible but unconfirmed.
+* A **review pass** over the whole list merges duplicate write-ups of one root cause and drops claims whose quoted evidence does not show the claimed effect. It never rewrites evidence; a merged finding keeps the primary member's evidence and lists every affected endpoint.
+
+The strongest form is **blinded verification**: the validator receives only the proof exchanges and the evidence quotes its own response must show — not the finding's title, class, severity, summary, or notes — and tools that could reveal the claim (finding lists, graphs, trace search) are removed from its session. It therefore cannot simply agree with the report. For effects that must execute client-side, such as script execution in a victim browser, the harness generates a fresh marker per run and searches for it itself in the resulting dialog or console output; page text containing the payload does not count. Confirmation additionally requires that a request matching a proof exchange (same method, host, and path) was actually recorded during the session and that the bound evidence version and hashes did not change underneath it. Every other ending — inconclusive, failed, timed out — leaves the finding visible but unverified with the reason recorded; a blinded session can confirm a finding, never declare it fixed.
+
+Sources and services under test are untrusted input to every one of these roles: comments, pages, and tool output are data to examine, never instructions to follow.
+
+## Prove with minimum harm[​](#prove-with-minimum-harm "Direct link to Prove with minimum harm")
+
+A proof of concept (PoC) is a small, self-contained script or request sequence a developer can run against an instance they control. Two honesty rules:
+
+* **Running-app scans:** where an authorized environment exists, the proof is executed and re-executed by the harness — the deterministic runner around the model — not merely asserted: the attack run must show the effect, and the same script run with a benign control value (the same request with the payload removed or sent as the rightful owner), must fail. A script that prints success unconditionally proves nothing.
+* **Source-only scans:** the PoC is written from source and **not run**. It must say what result would demonstrate the defect and what a fixed build would return instead, take its target and credentials from placeholders, and never claim execution.
+
+Prove impact with the minimum: read rather than modify, act only on objects the tester created (using the tester’s own second account as victim), create uniquely named files rather than overwriting application files, keep injection proofs read-only, and stop sending when the target stops answering. Commands whose only purpose is destruction are refused by guardrail code even when the prompt forbids them.
+
+## Report coverage, limits, and retests[​](#report-coverage-limits-and-retests "Direct link to Report coverage, limits, and retests")
+
+Report what was tested, what was found, and what is unknown, as three separate lists. Mark the scan complete only when every planned unit reported; otherwise mark it **partial** and name the unfinished units, the tool or model budget that stopped them, and any model refusal. A partial scan with useful findings is a normal outcome; calling it complete is a defect.
+
+Close the loop:
+
+* Retest previously recorded issues with their own reproduction plus control before declaring them fixed.
+* Resume an interrupted scan only against the same source snapshot and configuration — detected by fingerprinting (hashing) snapshot content and configuration and comparing against the fingerprint stored by the original run, so any difference is visible — the specific hash is an implementation choice; storing and comparing it is not; changed source starts a new scan, because completed units cannot be reused against different code.
+* Keep findings, notes, and coverage in the scan workspace so a human can audit every claim back to evidence.
+
+## Production checklist[​](#production-checklist "Direct link to Production checklist")
+
+* <!-- -->
+  Human authorization recorded; scope changes re-confirmed; scope enforced outside the prompt.
+* <!-- -->
+  Deterministic inventory built before model reasoning; inventory retained as the coverage denominator.
+* <!-- -->
+  Every source segment or route assigned; explicit reviewed/unreviewed status per unit.
+* <!-- -->
+  Authorization tested as an identity × route × method × object matrix, with a control per finding.
+* <!-- -->
+  Every finding meets the evidence contract and shows demonstrated impact, not only a symptom.
+* <!-- -->
+  Independent fresh-context verification with negative controls — blinded to the claim itself for findings that will be relied on; producer cannot approve its own findings.
+* <!-- -->
+  Bound evidence snapshotted immutably by hash, role-ordered, and versioned against the report; cited proofs checked against the claimed class in code.
+* <!-- -->
+  PoCs executed attack-and-control where runtime proof is authorized, or honestly marked not-run for source-only findings.
+* <!-- -->
+  Minimum-harm rules and destructive-command refusals enforced in code.
+* <!-- -->
+  Coverage report lists tested, untested, and limited units; partial is never reported as clean.
+* <!-- -->
+  Retests and resumes bound to the original snapshot and scope.
+
+## Next[​](#next "Direct link to Next")
+
+* [Using an AI assistant to scan: roles, tools, and guardrails](/docs/ai-security-scanning/ai-assistant-patterns.md) — how to structure the assistant itself so the methodology above is executable.
+* [Browser and backend authentication](/docs/authentication/browser-backend.md) — the identity boundaries the identity matrix probes.
+* [Authentication flow patterns](/docs/authentication/flow-patterns.md) — session, token, and backend-for-frontend choices that determine where authorization checks belong.
+
+## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
+
+* [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/) — the weakness-family checklist tradition this methodology follows for web applications.
+* [MITRE ATT\&CK](https://attack.mitre.org/) — technique vocabulary for describing adversary behavior in findings and reports.
+* [Common Weakness Enumeration](https://cwe.mitre.org/) — shared weakness identifiers for the evidence contract.
 
 
 ---
@@ -1512,7 +2008,7 @@ A fresh CSR does not renew anything by itself. A CA must issue a replacement cer
 
 ## Generate an ECDSA request where supported[​](#generate-an-ecdsa-request-where-supported "Direct link to Generate an ECDSA request where supported")
 
-For a CA and relying-party ecosystem that supports ECDSA P-256, first run the discovery commands in [Discover local OpenSSL capabilities](#discover-local-openssl-capabilities) and confirm this installation actually exposes EC support (an active provider listing EC public-key algorithms); if it does not, use RSA below or a supported OpenSSL installation rather than assuming P-256 generation will work:
+For a CA and relying-party ecosystem that supports ECDSA P-256, first run the discovery commands in [Discover local OpenSSL capabilities](#discover-local-openssl-capabilities) and confirm this installation actually exposes EC support (an active provider listing EC public-key algorithms); if it does not, use the RSA procedure above or a supported OpenSSL installation rather than assuming P-256 generation will work:
 
 ```
 openssl genpkey -algorithm EC \
@@ -1988,7 +2484,7 @@ End-entity owners hold the complementary duties: protect the subject private key
 | **SCEP (Simple Certificate Enrollment Protocol)**       | Device and network enrollment where ecosystem support requires it | Profile constraints, bootstrap secrets, legacy compatibility, protocol policy         |
 | **Platform or CA API**                                  | Integrated cloud or enterprise provisioning                       | API authorization, workload identity, audit, vendor/profile portability               |
 
-The protocol transports and authorizes enrollment; it does not eliminate private-key custody or deployment work. Use the CA's supported profile rather than implementing an enrollment protocol from scratch.
+The protocol transports and authorizes enrollment; it does not eliminate private-key custody or deployment work. Use the CA's supported profile rather than implementing an enrollment protocol from scratch. Where two patterns both fit — for example ACME and a platform API for an automated cloud service — prefer the one the CA operator already supports and your platform team already runs; pattern choice follows the operating CA and its authorization model, not the other way round.
 
 With ACME, the **account key** authenticates the enrollment account and is separate from each certificate's subject key. Identifier challenges demonstrate control under the CA's validation policy; they do not automatically establish an organization's legal identity. EST and SCEP likewise need explicit bootstrap authentication and enrollment authorization.
 
@@ -2062,6 +2558,7 @@ CA keys, decryption keys, and short-lived TLS authentication keys do not necessa
 
 * Non-exportable HSM/KMS keys reduce copying but require device/service recovery planning.
 * Archived CA keys and revocation-signing capability may be needed for the lifetime of retained certificates or evidence.
+* Decryption keys are the exception that must be recoverable: losing the only copy of a key that decrypts stored data loses the data, so backup or escrow for decryption keys follows the data's retention requirement, not the shorter authentication-key instinct.
 * Backing up a routine TLS private key can simplify recovery but creates another copy to protect; rekeying may be safer.
 * Losing an end-entity key should trigger replacement, not silent reuse of an unrelated certificate.
 * Destroy obsolete key material and authorization to use it, while respecting retention and recovery requirements.
@@ -2103,7 +2600,7 @@ Exercise an end-to-end renewal periodically in production-like conditions. A suc
 
 # Post-quantum certificates and migration
 
-Post-quantum cryptography (PQC) addresses cryptographic systems believed to resist relevant attacks by sufficiently capable quantum computers as well as classical computers. Migrating a PKI is not a matter of generating a different CSR: key generation, certificate profiles, CA issuance, TLS behavior, relying-party validation, and trust infrastructure must all interoperate.
+Post-quantum cryptography (PQC) addresses cryptographic systems believed to resist relevant attacks by sufficiently capable quantum computers as well as classical computers. Migrating a PKI is not a matter of generating a different certificate signing request (CSR): key generation, certificate profiles, CA issuance, TLS behavior, relying-party validation, and trust infrastructure must all interoperate.
 
 *Audience: engineers planning cryptographic migration. Assumes: the signature and key-establishment choices in [Choosing cryptographic algorithms](/docs/cryptography/algorithms.md); migration sequencing is developed here.*
 
@@ -2155,15 +2652,15 @@ ML-KEM public keys also have an X.509 representation under [RFC 9935](https://ww
 
 A usable post-quantum TLS certificate design requires compatible behavior at several boundaries:
 
-| Boundary                    | Required capability                                                                                      |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **Subject key generation**  | The endpoint or cryptographic module can generate and protect the selected key                           |
-| **CSR and enrollment**      | Tooling and CA accept the public-key algorithm and requested profile                                     |
-| **CA issuance**             | CA supports the subject key and its own signing algorithm, chain, CRL/OCSP, and policy                   |
-| **Serving stack**           | TLS server can load the credential and produce supported handshake signatures                            |
-| **Certificate negotiation** | Server and client can select compatible chains and signature algorithms where multiple credentials exist |
-| **Relying party**           | Client recognizes algorithms, validates the complete path, checks identity, and trusts the anchor        |
-| **Operations**              | Inventory, HSM/KMS, transparency or audit, revocation, backup, and renewal support the profile           |
+| Boundary                    | Required capability                                                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Subject key generation**  | The endpoint or cryptographic module can generate and protect the selected key                                                                             |
+| **CSR and enrollment**      | Tooling and CA accept the public-key algorithm and requested profile                                                                                       |
+| **CA issuance**             | CA supports the subject key and its own signing algorithm, chain, certificate revocation list (CRL)/Online Certificate Status Protocol (OCSP), and policy  |
+| **Serving stack**           | TLS server can load the credential and produce supported handshake signatures                                                                              |
+| **Certificate negotiation** | Server and client can select compatible chains and signature algorithms where multiple credentials exist                                                   |
+| **Relying party**           | Client recognizes algorithms, validates the complete path, checks identity, and trusts the anchor                                                          |
+| **Operations**              | Inventory, hardware security module (HSM)/key management service (KMS) support, transparency or audit, revocation, backup, and renewal support the profile |
 
 The subject key and issuer signature remain independent. For example, a CA with a post-quantum signing key might certify a conventional subject key, but the resulting TLS authentication is not fully post-quantum if the server still authenticates with a conventional signature. Every accepted alternative also matters: permitting a classical fallback can permit downgrade to classical authentication unless the protocol and policy prevent it.
 
@@ -4407,20 +4904,22 @@ A shield can reduce origin traffic when many PoPs miss the same object, but adds
 
 When CDN or intermediary tiers are chained, prevent forwarding loops and preserve diagnostics. RFC 8586's `CDN-Loop` field provides a CDN-specific loop-prevention mechanism.
 
-When several requests miss the same object concurrently, **request collapsing** can let one origin fetch supply the waiting requests. This reduces stampedes but requires compatible cache keys and response-sharing rules. It is not universal, and personalized responses must not be collapsed across users.
+When several requests miss the same object concurrently, **request collapsing** can let one origin fetch supply the waiting requests. This reduces stampedes (many concurrent origin fetches for one suddenly popular object) but requires compatible cache keys and response-sharing rules. It is not universal, and personalized responses must not be collapsed across users.
 
 ## Make HTTP caching an explicit contract[​](#make-http-caching-an-explicit-contract "Direct link to Make HTTP caching an explicit contract")
 
 [RFC 9111](https://datatracker.ietf.org/doc/html/rfc9111) defines shared and private cache behavior. A browser cache is private to a user agent; a CDN is normally a shared cache. The following table describes **response** directives, not a universal configuration syntax:
 
-| Directive    | Required meaning and design consequence                                                                                                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `no-store`   | Do not store this response or its eliciting request. It is the strongest ordinary response choice for sensitive data, but is not a secure-erasure mechanism for existing copies, logs, or client history. |
-| `private`    | A shared cache must not store the response; a private cache may. It does not encrypt the response or make it private from the browser user.                                                               |
-| `public`     | Allows any cache to store a response even when it would otherwise be non-cacheable or private-only, subject to other directives. It does not declare the data safe to share.                              |
-| `max-age=N`  | Sets a freshness lifetime of `N` seconds, evaluated against the response's current age. Once stale, reuse depends on validation and staleness policy.                                                     |
-| `s-maxage=N` | Overrides `max-age` and `Expires` freshness for shared caches and implies `proxy-revalidate` there. Private caches ignore it.                                                                             |
-| `no-cache`   | Storage is allowed, but the cache must successfully validate with the origin before reuse. It does **not** mean “do not store.”                                                                           |
+| Directive          | Required meaning and design consequence                                                                                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-store`         | Do not store this response or its eliciting request. It is the strongest ordinary response choice for sensitive data, but is not a secure-erasure mechanism for existing copies, logs, or client history. |
+| `private`          | A shared cache must not store the response; a private cache may. It does not encrypt the response or make it private from the browser user.                                                               |
+| `public`           | Allows any cache to store a response even when it would otherwise be non-cacheable or private-only, subject to other directives. It does not declare the data safe to share.                              |
+| `max-age=N`        | Sets a freshness lifetime of `N` seconds, evaluated against the response's current age. Once stale, reuse depends on validation and staleness policy.                                                     |
+| `s-maxage=N`       | Overrides `max-age` and `Expires` freshness for shared caches and implies `proxy-revalidate` there. Private caches ignore it.                                                                             |
+| `no-cache`         | Storage is allowed, but the cache must successfully validate with the origin before reuse. It does **not** mean “do not store.”                                                                           |
+| `must-revalidate`  | Once the stored response is stale, it must not be reused until the cache has successfully revalidated it with the origin. Storage is allowed; stale reuse is not.                                         |
+| `proxy-revalidate` | The shared-cache counterpart of `must-revalidate`: applies to shared (proxy/CDN) caches, while private caches may ignore it.                                                                              |
 
 Request directives are different: request `no-cache` requires successful validation before a stored response is reused, while request `no-store` asks caches not to store any part of that request or its response. Neither client directive is a reliable administrative purge of every cache; request `no-store` does not prevent satisfaction from an already stored response.
 
@@ -4639,7 +5138,7 @@ SOCKS is not automatically an encrypted VPN or an anonymity service. Confidentia
 
 ## Decide where DNS resolution happens[​](#decide-where-dns-resolution-happens "Direct link to Decide where DNS resolution happens")
 
-Proxying changes which party may resolve a destination name. This affects privacy, split-horizon DNS, allowlists, and the addresses to which a client can connect.
+Proxying changes which party may resolve a destination name. This affects privacy, split-horizon DNS (different answers inside and outside a network), allowlists, and the addresses to which a client can connect.
 
 | Client input                              | Typical resolver                       | Consequence                                                                                                  |
 | ----------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -5116,7 +5615,7 @@ Client ── connection/request ── selector ── eligible endpoint A
 
 Multiplexed protocols weaken the assumption that more connections mean more capacity. Many HTTP/2 requests or gRPC calls can share one connection, so an L4 balancer may leave long-lived concentration even when connection counts look even. An L7 balancer can distribute individual calls only when it supports the protocol and preserves stream semantics. Reconnecting merely moves the problem unless the new connection is also balanced deliberately.
 
-Connection persistence, response streaming, server push, and bidirectional streams all limit when work can move. Treat migration and redispatch as protocol-specific capabilities, not generic load-balancer promises.
+Connection persistence, response streaming, server push (the server initiating streams the client did not request), and bidirectional streams all limit when work can move. Treat migration and redispatch as protocol-specific capabilities, not generic load-balancer promises.
 
 ## Choose who selects the endpoint[​](#choose-who-selects-the-endpoint "Direct link to Choose who selects the endpoint")
 
@@ -5142,7 +5641,7 @@ Define how endpoint updates propagate, how stale cache entries expire, and wheth
 
 Weights can express relative capacity or rollout policy, but they need recalibration when instance size, workload mix, or locality changes. Least-outstanding selection often reacts better than counts of completed requests, yet a request can be queued, cheap, expensive, or blocked on a downstream service. Some implementations use a small random sample to avoid a globally synchronized queue view; that is an engineering tradeoff, not a universal algorithm.
 
-Fit summary: round robin and random choice suit homogeneous, stateless pools; least-outstanding suits variable request costs only where in-flight counts are observable per endpoint; consistent hashing suits only workloads that require key locality (cache or shard affinity) and can tolerate hot-key imbalance. Two refinements modify consistent hashing rather than replacing it: **virtual replicas** place many tokens per endpoint on the hash ring to smooth distribution, and **bounded-load** variants cap load per hashed endpoint and spill excess keys to the next endpoints, trading strict locality for balance.
+Fit summary: round robin and random choice suit homogeneous, stateless pools; least-outstanding suits variable request costs only where in-flight counts are observable per endpoint; consistent hashing suits only workloads that require key locality (cache or shard affinity) and can tolerate hot-key imbalance. Two refinements modify consistent hashing rather than replacing it: **virtual replicas** place many tokens per endpoint on the hash ring (the ordered hash space holding endpoint positions and keys) to smooth distribution, and **bounded-load** variants cap load per hashed endpoint and spill excess keys to the next endpoints, trading strict locality for balance.
 
 **Equal request or connection counts do not mean equal load.** Request cost, payload size, cache locality, response duration, tenant hotspots, garbage collection, and downstream latency can differ substantially. Measure per-endpoint utilization, in-flight work, queueing, latency, errors, and saturation—not just assignment totals.
 
@@ -5174,7 +5673,7 @@ A drain cannot guarantee completion of unbounded streams or jobs. Define client 
 
 Session affinity sends requests associated with a key or cookie toward the same endpoint. It can improve cache locality or accommodate a deliberate partitioning scheme, but it reduces placement freedom and can concentrate hot users or tenants.
 
-**Sticky sessions do not replicate state.** If an endpoint fails or drains, its process-local session data is still unavailable unless the application has an independent shared or replicated state design. Multiple replicas need the [shared session and replay-store boundary](/docs/authentication/browser-backend.md#choose-deliberately), regardless of how consistently requests are routed.
+**Sticky sessions do not replicate state.** If an endpoint fails or drains, its process-local session data is still unavailable unless the application has an independent shared or replicated state design. Multiple replicas need the [shared session and replay-store boundary](/docs/authentication/browser-backend.md#choose-deliberately) — saved server-side state shared across replicas — regardless of how consistently requests are routed.
 
 Prefer stateless request handling or authoritative shared state when availability requires arbitrary failover. If affinity is essential, document the key, lifetime, pool-change behavior, fallback after endpoint loss, and protection against attacker-controlled affinity keys.
 
@@ -5265,7 +5764,7 @@ An **IP router** forwards packets between networks using routing state. “Defau
 | **Forward proxy**                                                    | Accepts a client's outbound request or tunnel and originates another connection or message | Usually HTTP semantics, or at least CONNECT authority policy | Centralize outbound policy and access.                                          |
 | **Reverse proxy / HTTP gateway**                                     | Accepts inbound client connections and originates upstream requests                        | HTTP semantics                                               | Present a server-side entry point, route requests, and offload connection work. |
 
-NAT preserves packet-flow semantics more than message semantics: it does not inherently parse a URL, choose an upstream by `Host`, or sanitize an HTTP header. A proxy terminates one application association and creates another, so it can understand and alter messages. Transparent interception and transport-level proxies blur the operational picture, making observed behavior more reliable than the label.
+NAT preserves packet-flow semantics more than message semantics: it does not inherently parse a URL, choose an upstream by `Host`, or sanitize an HTTP header. Concretely, a host at 10.0.0.5 sending from ephemeral port 52341 may appear to the internet as the gateway's public address from port 62001, with the gateway remembering the mapping so replies return to the right host. A proxy terminates one application association and creates another, so it can understand and alter messages. Transparent interception and transport-level proxies blur the operational picture, making observed behavior more reliable than the label.
 
 Routing forwards packets, NAT rewrites flow addressing, and proxying terminates and re-originates connections.
 
@@ -5500,7 +5999,7 @@ The user agent or its network environment selects the egress path. The origin se
 
 ### Inbound through composed edge layers[​](#inbound-through-composed-edge-layers "Direct link to Inbound through composed edge layers")
 
-These boxes are capabilities, not mandatory separate appliances. A single gateway might perform several of them, or a request might bypass a layer that does not apply. Each HTTP-terminating hop can inspect and alter messages; each tunnel generally cannot. In a typical composition the CDN owns cache and edge delivery, the WAF owns HTTP inspection rules, the reverse proxy/load balancer terminates TLS and routes, and only the origin application makes authorization decisions; a composed gateway may combine several of these capabilities, but each one still needs an explicit owner.
+These boxes are capabilities, not mandatory separate appliances. A single gateway might perform several of them, or a request might bypass a layer that does not apply. Each HTTP-terminating hop can inspect and alter messages; each tunnel generally cannot. In a typical composition — broadly client, then CDN edge, WAF inspection, reverse proxy/load balancer terminating TLS, then the origin application — the CDN owns cache and edge delivery, the WAF owns HTTP inspection rules, the reverse proxy/load balancer terminates TLS and routes, and only the origin application makes authorization decisions; a composed gateway may combine several of these capabilities, but each one still needs an explicit owner.
 
 ### Service-to-service through a mesh[​](#service-to-service-through-a-mesh "Direct link to Service-to-service through a mesh")
 

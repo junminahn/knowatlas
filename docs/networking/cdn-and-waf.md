@@ -24,20 +24,22 @@ A shield can reduce origin traffic when many PoPs miss the same object, but adds
 
 When CDN or intermediary tiers are chained, prevent forwarding loops and preserve diagnostics. RFC 8586's `CDN-Loop` field provides a CDN-specific loop-prevention mechanism.
 
-When several requests miss the same object concurrently, **request collapsing** can let one origin fetch supply the waiting requests. This reduces stampedes but requires compatible cache keys and response-sharing rules. It is not universal, and personalized responses must not be collapsed across users.
+When several requests miss the same object concurrently, **request collapsing** can let one origin fetch supply the waiting requests. This reduces stampedes (many concurrent origin fetches for one suddenly popular object) but requires compatible cache keys and response-sharing rules. It is not universal, and personalized responses must not be collapsed across users.
 
 ## Make HTTP caching an explicit contract[​](#make-http-caching-an-explicit-contract "Direct link to Make HTTP caching an explicit contract")
 
 [RFC 9111](https://datatracker.ietf.org/doc/html/rfc9111) defines shared and private cache behavior. A browser cache is private to a user agent; a CDN is normally a shared cache. The following table describes **response** directives, not a universal configuration syntax:
 
-| Directive    | Required meaning and design consequence                                                                                                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `no-store`   | Do not store this response or its eliciting request. It is the strongest ordinary response choice for sensitive data, but is not a secure-erasure mechanism for existing copies, logs, or client history. |
-| `private`    | A shared cache must not store the response; a private cache may. It does not encrypt the response or make it private from the browser user.                                                               |
-| `public`     | Allows any cache to store a response even when it would otherwise be non-cacheable or private-only, subject to other directives. It does not declare the data safe to share.                              |
-| `max-age=N`  | Sets a freshness lifetime of `N` seconds, evaluated against the response's current age. Once stale, reuse depends on validation and staleness policy.                                                     |
-| `s-maxage=N` | Overrides `max-age` and `Expires` freshness for shared caches and implies `proxy-revalidate` there. Private caches ignore it.                                                                             |
-| `no-cache`   | Storage is allowed, but the cache must successfully validate with the origin before reuse. It does **not** mean “do not store.”                                                                           |
+| Directive          | Required meaning and design consequence                                                                                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-store`         | Do not store this response or its eliciting request. It is the strongest ordinary response choice for sensitive data, but is not a secure-erasure mechanism for existing copies, logs, or client history. |
+| `private`          | A shared cache must not store the response; a private cache may. It does not encrypt the response or make it private from the browser user.                                                               |
+| `public`           | Allows any cache to store a response even when it would otherwise be non-cacheable or private-only, subject to other directives. It does not declare the data safe to share.                              |
+| `max-age=N`        | Sets a freshness lifetime of `N` seconds, evaluated against the response's current age. Once stale, reuse depends on validation and staleness policy.                                                     |
+| `s-maxage=N`       | Overrides `max-age` and `Expires` freshness for shared caches and implies `proxy-revalidate` there. Private caches ignore it.                                                                             |
+| `no-cache`         | Storage is allowed, but the cache must successfully validate with the origin before reuse. It does **not** mean “do not store.”                                                                           |
+| `must-revalidate`  | Once the stored response is stale, it must not be reused until the cache has successfully revalidated it with the origin. Storage is allowed; stale reuse is not.                                         |
+| `proxy-revalidate` | The shared-cache counterpart of `must-revalidate`: applies to shared (proxy/CDN) caches, while private caches may ignore it.                                                                              |
 
 Request directives are different: request `no-cache` requires successful validation before a stored response is reused, while request `no-store` asks caches not to store any part of that request or its response. Neither client directive is a reliable administrative purge of every cache; request `no-store` does not prevent satisfaction from an already stored response.
 

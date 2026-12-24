@@ -1,6 +1,6 @@
 # The Knowledge Atlas
 
-> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, and Linux distribution family trees.
+> Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, Linux distribution family trees, system design case studies, and AI-assisted security scanning.
 
 
 ## docs
@@ -8,6 +8,18 @@
 Practical guides to the protocols, boundaries, and design decisions behind web systems.
 
 - [Explore The Knowledge Atlas](/docs.md): Practical guides to the protocols, boundaries, and design decisions behind web systems.
+
+### ai-assisted-security-scanning
+
+Scope, map, cover, hunt, verify, and prove security findings with an AI assistant — the methodology and the assistant architecture, kept generic and model-neutral.
+
+- [AI-Assisted Security Scanning](/docs/ai-assisted-security-scanning.md): Scope, map, cover, hunt, verify, and prove security findings with an AI assistant — the methodology and the assistant architecture, kept generic and model-neutral.
+
+### ai-security-scanning
+
+- [Retrieval, tool use, and control in AI assistants](/docs/ai-security-scanning/agent-foundations.md): Decide who owns control flow, combine keyword and vector retrieval, design tools a model can call reliably, judge when a second agent pays off, grade agents across repeated runs, and limit damage when untrusted content fights instructions.
+- [Using an AI assistant to scan: roles, tools, and guardrails](/docs/ai-security-scanning/ai-assistant-patterns.md): Structure a large language model assistant for security scanning with on-demand skills, fresh-context specialist roles, shared notes, structured outputs, difficulty-based model routing, and guardrails enforced in code.
+- [Security scanning methodology for AI-assisted assessment](/docs/ai-security-scanning/scanning-methodology.md): Scope a scan, map the surface mechanically, plan and ledger coverage, hunt by tracing data flow, and prove findings with independent verification — using an AI assistant generically, without trusting its claims.
 
 ### authentication
 
