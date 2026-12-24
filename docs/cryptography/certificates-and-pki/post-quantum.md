@@ -9,7 +9,7 @@ import { PostQuantumPlanesDiagram } from '@site/src/components/diagrams/pki';
 
 # Post-quantum certificates and migration
 
-Post-quantum cryptography (PQC) addresses cryptographic systems believed to resist relevant attacks by sufficiently capable quantum computers as well as classical computers. Migrating a PKI is not a matter of generating a different CSR: key generation, certificate profiles, CA issuance, TLS behavior, relying-party validation, and trust infrastructure must all interoperate.
+Post-quantum cryptography (PQC) addresses cryptographic systems believed to resist relevant attacks by sufficiently capable quantum computers as well as classical computers. Migrating a PKI is not a matter of generating a different certificate signing request (CSR): key generation, certificate profiles, CA issuance, TLS behavior, relying-party validation, and trust infrastructure must all interoperate.
 
 _Audience: engineers planning cryptographic migration. Assumes: the signature and key-establishment choices in [Choosing cryptographic algorithms](../algorithms.md); migration sequencing is developed here._
 
@@ -61,15 +61,15 @@ ML-KEM public keys also have an X.509 representation under [RFC 9935](https://ww
 
 A usable post-quantum TLS certificate design requires compatible behavior at several boundaries:
 
-| Boundary                    | Required capability                                                                                      |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **Subject key generation**  | The endpoint or cryptographic module can generate and protect the selected key                           |
-| **CSR and enrollment**      | Tooling and CA accept the public-key algorithm and requested profile                                     |
-| **CA issuance**             | CA supports the subject key and its own signing algorithm, chain, CRL/OCSP, and policy                   |
-| **Serving stack**           | TLS server can load the credential and produce supported handshake signatures                            |
-| **Certificate negotiation** | Server and client can select compatible chains and signature algorithms where multiple credentials exist |
-| **Relying party**           | Client recognizes algorithms, validates the complete path, checks identity, and trusts the anchor        |
-| **Operations**              | Inventory, HSM/KMS, transparency or audit, revocation, backup, and renewal support the profile           |
+| Boundary                    | Required capability                                                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Subject key generation**  | The endpoint or cryptographic module can generate and protect the selected key                                                                             |
+| **CSR and enrollment**      | Tooling and CA accept the public-key algorithm and requested profile                                                                                       |
+| **CA issuance**             | CA supports the subject key and its own signing algorithm, chain, certificate revocation list (CRL)/Online Certificate Status Protocol (OCSP), and policy  |
+| **Serving stack**           | TLS server can load the credential and produce supported handshake signatures                                                                              |
+| **Certificate negotiation** | Server and client can select compatible chains and signature algorithms where multiple credentials exist                                                   |
+| **Relying party**           | Client recognizes algorithms, validates the complete path, checks identity, and trusts the anchor                                                          |
+| **Operations**              | Inventory, hardware security module (HSM)/key management service (KMS) support, transparency or audit, revocation, backup, and renewal support the profile |
 
 The subject key and issuer signature remain independent. For example, a CA with a post-quantum signing key might certify a conventional subject key, but the resulting TLS authentication is not fully post-quantum if the server still authenticates with a conventional signature. Every accepted alternative also matters: permitting a classical fallback can permit downgrade to classical authentication unless the protocol and policy prevent it.
 

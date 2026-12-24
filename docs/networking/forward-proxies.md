@@ -93,7 +93,7 @@ SOCKS is not automatically an encrypted VPN or an anonymity service. Confidentia
 
 ## Decide where DNS resolution happens
 
-Proxying changes which party may resolve a destination name. This affects privacy, split-horizon DNS, allowlists, and the addresses to which a client can connect.
+Proxying changes which party may resolve a destination name. This affects privacy, split-horizon DNS (different answers inside and outside a network), allowlists, and the addresses to which a client can connect.
 
 | Client input                              | Typical resolver                       | Consequence                                                                                                  |
 | ----------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |

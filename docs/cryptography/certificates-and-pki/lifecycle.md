@@ -92,7 +92,7 @@ End-entity owners hold the complementary duties: protect the subject private key
 | **SCEP (Simple Certificate Enrollment Protocol)**       | Device and network enrollment where ecosystem support requires it | Profile constraints, bootstrap secrets, legacy compatibility, protocol policy         |
 | **Platform or CA API**                                  | Integrated cloud or enterprise provisioning                       | API authorization, workload identity, audit, vendor/profile portability               |
 
-The protocol transports and authorizes enrollment; it does not eliminate private-key custody or deployment work. Use the CA's supported profile rather than implementing an enrollment protocol from scratch.
+The protocol transports and authorizes enrollment; it does not eliminate private-key custody or deployment work. Use the CA's supported profile rather than implementing an enrollment protocol from scratch. Where two patterns both fit — for example ACME and a platform API for an automated cloud service — prefer the one the CA operator already supports and your platform team already runs; pattern choice follows the operating CA and its authorization model, not the other way round.
 
 With ACME, the **account key** authenticates the enrollment account and is separate from each certificate's subject key. Identifier challenges demonstrate control under the CA's validation policy; they do not automatically establish an organization's legal identity. EST and SCEP likewise need explicit bootstrap authentication and enrollment authorization.
 
@@ -166,6 +166,7 @@ CA keys, decryption keys, and short-lived TLS authentication keys do not necessa
 
 - Non-exportable HSM/KMS keys reduce copying but require device/service recovery planning.
 - Archived CA keys and revocation-signing capability may be needed for the lifetime of retained certificates or evidence.
+- Decryption keys are the exception that must be recoverable: losing the only copy of a key that decrypts stored data loses the data, so backup or escrow for decryption keys follows the data's retention requirement, not the shorter authentication-key instinct.
 - Backing up a routine TLS private key can simplify recovery but creates another copy to protect; rekeying may be safer.
 - Losing an end-entity key should trigger replacement, not silent reuse of an unrelated certificate.
 - Destroy obsolete key material and authorization to use it, while respecting retention and recovery requirements.

@@ -41,7 +41,7 @@ Client ── connection/request ── selector ── eligible endpoint A
 
 Multiplexed protocols weaken the assumption that more connections mean more capacity. Many HTTP/2 requests or gRPC calls can share one connection, so an L4 balancer may leave long-lived concentration even when connection counts look even. An L7 balancer can distribute individual calls only when it supports the protocol and preserves stream semantics. Reconnecting merely moves the problem unless the new connection is also balanced deliberately.
 
-Connection persistence, response streaming, server push, and bidirectional streams all limit when work can move. Treat migration and redispatch as protocol-specific capabilities, not generic load-balancer promises.
+Connection persistence, response streaming, server push (the server initiating streams the client did not request), and bidirectional streams all limit when work can move. Treat migration and redispatch as protocol-specific capabilities, not generic load-balancer promises.
 
 ## Choose who selects the endpoint
 
@@ -67,7 +67,7 @@ Define how endpoint updates propagate, how stale cache entries expire, and wheth
 
 Weights can express relative capacity or rollout policy, but they need recalibration when instance size, workload mix, or locality changes. Least-outstanding selection often reacts better than counts of completed requests, yet a request can be queued, cheap, expensive, or blocked on a downstream service. Some implementations use a small random sample to avoid a globally synchronized queue view; that is an engineering tradeoff, not a universal algorithm.
 
-Fit summary: round robin and random choice suit homogeneous, stateless pools; least-outstanding suits variable request costs only where in-flight counts are observable per endpoint; consistent hashing suits only workloads that require key locality (cache or shard affinity) and can tolerate hot-key imbalance. Two refinements modify consistent hashing rather than replacing it: **virtual replicas** place many tokens per endpoint on the hash ring to smooth distribution, and **bounded-load** variants cap load per hashed endpoint and spill excess keys to the next endpoints, trading strict locality for balance.
+Fit summary: round robin and random choice suit homogeneous, stateless pools; least-outstanding suits variable request costs only where in-flight counts are observable per endpoint; consistent hashing suits only workloads that require key locality (cache or shard affinity) and can tolerate hot-key imbalance. Two refinements modify consistent hashing rather than replacing it: **virtual replicas** place many tokens per endpoint on the hash ring (the ordered hash space holding endpoint positions and keys) to smooth distribution, and **bounded-load** variants cap load per hashed endpoint and spill excess keys to the next endpoints, trading strict locality for balance.
 
 **Equal request or connection counts do not mean equal load.** Request cost, payload size, cache locality, response duration, tenant hotspots, garbage collection, and downstream latency can differ substantially. Measure per-endpoint utilization, in-flight work, queueing, latency, errors, and saturation—not just assignment totals.
 
@@ -99,7 +99,7 @@ A drain cannot guarantee completion of unbounded streams or jobs. Define client 
 
 Session affinity sends requests associated with a key or cookie toward the same endpoint. It can improve cache locality or accommodate a deliberate partitioning scheme, but it reduces placement freedom and can concentrate hot users or tenants.
 
-**Sticky sessions do not replicate state.** If an endpoint fails or drains, its process-local session data is still unavailable unless the application has an independent shared or replicated state design. Multiple replicas need the [shared session and replay-store boundary](../authentication/browser-backend.md#choose-deliberately), regardless of how consistently requests are routed.
+**Sticky sessions do not replicate state.** If an endpoint fails or drains, its process-local session data is still unavailable unless the application has an independent shared or replicated state design. Multiple replicas need the [shared session and replay-store boundary](../authentication/browser-backend.md#choose-deliberately) — saved server-side state shared across replicas — regardless of how consistently requests are routed.
 
 Prefer stateless request handling or authoritative shared state when availability requires arbitrary failover. If affinity is essential, document the key, lifetime, pool-change behavior, fallback after endpoint loss, and protection against attacker-controlled affinity keys.
 
