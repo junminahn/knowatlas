@@ -113,7 +113,7 @@ const principles = [
 
 export default function Home() {
   return (
-    <Layout description="Clear, practical field guides to web architecture, identity, cryptography, and traffic management.">
+    <Layout description="Clear, practical field guides to web architecture, identity, cryptography, traffic management, and system design.">
       <main>
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={`container ${styles.heroInner}`}>

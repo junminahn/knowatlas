@@ -54,7 +54,7 @@ const config: Config = {
       {
         siteTitle: 'The Knowledge Atlas',
         siteDescription:
-          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, and Linux distribution family trees.',
+          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, Linux distribution family trees, and system design case studies.',
         depth: 2,
         content: {
           enableMarkdownFiles: true,
