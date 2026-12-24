@@ -138,6 +138,7 @@ CDN and WAF logs can contain IP addresses, device data, URLs, query strings, coo
 ## Next[​](#next "Direct link to Next")
 
 * Continue to [NAT, firewalls, VPNs, and related boundaries](/docs/networking/nat-firewalls-and-vpns.md) for the network-layer controls beneath edge delivery.
+* Continue to [Adaptive bitrate streaming](/docs/system-design/adaptive-bitrate-streaming.md) for the player-side quality switching that immutable, cacheable segments make possible.
 
 ## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
 

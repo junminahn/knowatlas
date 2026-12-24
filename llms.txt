@@ -83,6 +83,21 @@ Understand when HTML is produced, where data is fetched, and how much JavaScript
 
 - [Ways to render a web page](/docs/rendering/rendering-strategies.md): Compare client-side, server-rendered, static, incremental, streamed, island, and component-based rendering by when HTML is produced, where data is fetched, how much JavaScript ships, and when a page becomes interactive.
 
+### system-design
+
+Worked design exercises — read receipts, watch progress, file sync, live location, distributed counters, reservations, autocomplete, adaptive bitrate, and cancellable generation — each reduced to the durable pattern it teaches.
+
+- [System Design Case Studies](/docs/system-design.md): Worked design exercises — read receipts, watch progress, file sync, live location, distributed counters, reservations, autocomplete, adaptive bitrate, and cancellable generation — each reduced to the durable pattern it teaches.
+- [Adaptive bitrate: switch quality without stalling](/docs/system-design/adaptive-bitrate-streaming.md): Switch video quality during playback as network conditions change by preparing multiple renditions of the same video, fetching short segments, and adapting the player to measured bandwidth and buffer health.
+- [Prefix suggestions in milliseconds](/docs/system-design/autocomplete.md): Answer top-10 prefix suggestions within milliseconds per keystroke by indexing queries in a trie, precomputing the best completions at each node, and rebuilding that static index offline from aggregated query logs.
+- [Stopping a stream must stop the work behind it](/docs/system-design/cancellable-generation.md): Propagate a client's stop action to backend language-model generation so token production and graphics processing unit resources are actually released.
+- [Distributed counters without a hot partition](/docs/system-design/distributed-counters.md): Count likes and other interactions at scale by sharding counters, aggregating approximate totals, and rebuilding from retained events without overwhelming one database partition.
+- [Sync files by content, not by re-uploading them](/docs/system-design/file-sync.md): Sync a large changed file by uploading only its new chunks, identified by content hash, instead of re-uploading the whole file on every edit.
+- [Live location without flooding every viewer](/docs/system-design/live-location.md): Update moving subjects' locations for live maps by overwriting one latest record per subject, sending adaptively, indexing by area, and subscribing viewers only to what they watch, without a write flood.
+- [Read receipts with cursors, not per-message rows](/docs/system-design/read-receipts.md): Track who read what in a conversation with one read cursor per participant instead of a receipt row for every message and recipient.
+- [Book without double-booking: holds and overlap checks](/docs/system-design/reservations-and-holds.md): Prevent overlapping reservations under concurrency with half-open overlap checks, atomic holds, per-night uniqueness, and expiry and retry rules that keep double-bookings from committing.
+- [Resume playback with checkpointed progress](/docs/system-design/watch-progress.md): Resume playback on any device from a periodically checkpointed position without writing on every frame or letting a stale device rewind progress.
+
 ### tools
 
 Interactive companions to the guides — browser-only sign-in, an encryption key generator, and quizzes — each running locally in your browser and also embedded where the guides teach the underlying concepts.

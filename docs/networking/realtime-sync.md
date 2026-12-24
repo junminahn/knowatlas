@@ -140,6 +140,7 @@ Common failure shapes to test against: silent staleness after a connection dies 
 ## Next[​](#next "Direct link to Next")
 
 * Continue to [Choosing and operating a traffic architecture](/docs/networking/architecture-selection.md) to compose the chosen mechanism into the full request path, including budgets and draining.
+* Continue to [System Design Case Studies](/docs/system-design/read-receipts.md) for worked designs built on this sync protocol: read cursors, checkpointed progress, live location, and cancellable streams.
 * Revisit [Browser ↔ backend authentication](/docs/authentication/browser-backend.md) for the credential custody each mechanism assumes.
 
 ## Standards and further reading[​](#standards-and-further-reading "Direct link to Standards and further reading")
