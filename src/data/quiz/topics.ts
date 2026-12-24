@@ -155,6 +155,7 @@ export const QUIZ_TOPICS: QuizTopic[] = [
         guides: [
           guide('ai-security-scanning/scanning-methodology', 'Security scanning methodology'),
           guide('ai-security-scanning/ai-assistant-patterns', 'AI assistant patterns for scanning'),
+          guide('ai-security-scanning/agent-foundations', 'Retrieval, tool use, and control'),
         ],
       },
     ],

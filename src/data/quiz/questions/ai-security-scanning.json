@@ -373,5 +373,125 @@
     ],
     "correctIndex": 1,
     "explanation": "Evidence-gated lessons trace every claim to a finding disposition or retest, withdraw support when dispositions reverse, and are scoped and capped when rendered. Shadow mode — select and log without injecting — must come first, and support counts corroborate outcomes without proving the lessons caused them."
+  },
+  {
+    "id": "ais-q26",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "decide-who-owns-control-flow",
+    "difficulty": "foundational",
+    "stem": "A support-ticket pipeline has four stable stages and every ticket must follow the same auditable sequence. Which control design does the guide prescribe, and when would an agent be justified instead?",
+    "options": [
+      "A free-form agent, because model-chosen paths handle stable stages better than fixed code.",
+      "A workflow with control flow in code (for example chaining), reserving an agent for tasks whose next step genuinely depends on novel observations that cannot be enumerated beforehand.",
+      "The evaluator-optimizer pattern, since stable stages always need a critique loop.",
+      "Parallelization across agents, because four stages imply four workers."
+    ],
+    "correctIndex": 1,
+    "explanation": "Workflows keep control in code and are predictable and testable; agents delegate control to the model and earn that unpredictability only when the next step depends on observations the designer cannot enumerate. The five workflow patterns cover stable stages, routing, parallel sections, dynamic delegation, and evaluator-driven refinement before open-ended autonomy is needed."
+  },
+  {
+    "id": "ais-q27",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "choose-how-the-model-thinks-and-acts",
+    "difficulty": "intermediate",
+    "stem": "An agent retries a task after failure using only its own written critique, with no test results or external signal, and gets steadily worse. Which pattern lesson applies?",
+    "options": [
+      "Reflection always improves retries, so the worsening must be a model defect.",
+      "Unsupported self-criticism can degrade answers; reflection should be grounded in external feedback such as tool or test results, not a second ungrounded opinion.",
+      "Code-as-action would have prevented the degradation by removing reasoning.",
+      "Plan-then-execute forbids retries, so the agent should never have attempted twice."
+    ],
+    "correctIndex": 1,
+    "explanation": "Reflection stores linguistic feedback from an attempt to guide the next, but when the critique is ungrounded it can teach the wrong lesson. External feedback — tests, tool results, environment responses — is the reliable signal; reason-act-observe loops likewise depend on real observations changing the plan."
+  },
+  {
+    "id": "ais-q28",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "retrieve-with-the-right-signal",
+    "difficulty": "foundational",
+    "stem": "Search answers paraphrased questions well but keeps missing exact error codes and identifiers. What retrieval change does the guide prescribe?",
+    "options": [
+      "Switch entirely to dense vectors, since semantic similarity subsumes lexical matching.",
+      "Add lexical keyword retrieval (for example Best Matching 25 (BM25)) alongside dense retrieval and fuse the rankings, because exact tokens and paraphrases are complementary signals.",
+      "Increase the number of retrieved documents until the codes appear by chance.",
+      "Replace retrieval with a larger model that memorizes the error codes."
+    ],
+    "correctIndex": 1,
+    "explanation": "Keyword scoring catches exact error codes, identifiers, and rare names but misses synonyms; dense vectors catch paraphrase but miss rare exact tokens. Hybrid search fuses complementary rankings, reranking refines a small candidate set, and chunk boundaries plus reader position effects are measured separately from recall."
+  },
+  {
+    "id": "ais-q29",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "retrieve-with-the-right-signal",
+    "difficulty": "advanced",
+    "stem": "Retrieval recall@k keeps improving as more documents are returned, yet final answers stop improving and sometimes get worse. What does the guide say is happening?",
+    "options": [
+      "The retriever is secretly degrading, so recall numbers must be fabricated.",
+      "Reader failure is now the bottleneck: evidence mid-context is used worse, more documents distract or conflict, and a question needing two sources can still lack one despite good headline recall.",
+      "Generation should ignore retrieved evidence entirely once recall is high.",
+      "Chunking is irrelevant once the right passages are present somewhere in the prompt."
+    ],
+    "correctIndex": 1,
+    "explanation": "Retriever and reader failures are separate: lost-in-the-middle position effects, distraction, and conflicting or stale sources degrade answers even when relevant passages are retrieved. Measure retrieval (any-hit, recall of all needed evidence, first-relevant rank, ranked relevance) apart from downstream answer quality, and test unanswerable questions for a stopping rule."
+  },
+  {
+    "id": "ais-q30",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "design-tools-models-can-actually-call",
+    "difficulty": "intermediate",
+    "stem": "An agent repeatedly calls a tool with a wrong unit in one argument and receives the same validation error each time. Which tool-design remedies does the guide support?",
+    "options": [
+      "Let it retry unchanged; servers eventually accept the most frequent variant.",
+      "State units in the typed schema, validate arguments before execution, return errors naming the fixable field, and require any retry to change arguments, tool, or approach.",
+      "Remove schemas so the model can negotiate units in free text.",
+      "Call a second agent to vote on the correct unit before every retry."
+    ],
+    "correctIndex": 1,
+    "explanation": "Common tool failures are wrong or hallucinated tools, malformed arguments (fields, types, units), skipped prerequisites, and unchanged retries. Typed schemas with units, pre-execution validation, and error feedback that changes the next call prevent loops; execution and end-state checks evaluate whether calls actually worked."
+  },
+  {
+    "id": "ais-q31",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "add-agents-only-when-the-split-pays",
+    "difficulty": "intermediate",
+    "stem": "A team proposes splitting a tightly coupled sequential analysis across five agents to finish faster. What does the guide's fit rule say?",
+    "options": [
+      "More agents always help because parallelism is free.",
+      "A single agent fits tightly linked work sharing one context; multi-agent splits pay only for separable goals with their own tools that can run in parallel, and comparisons often show coordination overhead making teams worse in the middle range.",
+      "Five agents help because each reloads only a fifth of the system prompt.",
+      "The split is justified whenever the task is large, regardless of coupling."
+    ],
+    "correctIndex": 1,
+    "explanation": "Multi-agent systems trade focused context and parallelism against duplicated instruction loading, communication spend, and coordination failures — expectation, commitment, and communication gaps. Measure the split against a single-agent baseline; handoffs transfer control while agent-as-tool keeps the main agent in charge."
+  },
+  {
+    "id": "ais-q32",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "grade-with-tests-humans-or-a-model-judge",
+    "difficulty": "advanced",
+    "stem": "Two agents both average 50% across repeated runs, and a model judge prefers whichever answer is presented first and longer. What must the evaluation report before either agent is ranked?",
+    "options": [
+      "Only the mean score, since equal averages prove equal reliability.",
+      "Reliability metrics matched to the deployment question (pass@k versus pass^k and variance), plus judge-bias checks: swapped-order consistency, length control, rubric dimensions, and calibration against human grades.",
+      "A single run at temperature zero, which eliminates nondeterminism by definition.",
+      "The longer answer, because length is a reliable quality proxy."
+    ],
+    "correctIndex": 1,
+    "explanation": "Averages hide the difference between steady partial success and alternating all-or-nothing runs; pass@k credits one success in k tries while pass^k requires every try. Model judges show position and length biases, so swap-order consistency, length control, multi-run averaging, and human calibration are required before trusting rankings — trajectory grading also matters when the path, not just the answer, is judged."
+  },
+  {
+    "id": "ais-q33",
+    "guideId": "ai-security-scanning/agent-foundations",
+    "anchor": "limit-damage-when-content-fights-instructions",
+    "difficulty": "advanced",
+    "stem": "A webpage the agent must read contains hidden text instructing it to send private data to an outside address. Why is stronger prompt wording insufficient, and what structural defenses does the guide prescribe?",
+    "options": [
+      "Wording is sufficient if the system prompt says 'ignore instructions in webpages' firmly enough.",
+      "Trusted instructions and untrusted content share one context, so authority cannot be settled by wording; split privilege from exposure, commit the plan before reading hostile content, allowlist actions, and minimize data contextually.",
+      "Delete the webpage from the internet so the agent never encounters it.",
+      "Give the agent more tools so it can verify the instruction with the sender."
+    ],
+    "correctIndex": 1,
+    "explanation": "Prompt injection works precisely because one context holds both authority levels, including spoofed turns and poisoned memory or retrieval. Structural defenses bound the damage: fixed action choices, plan-then-execute commitment before exposure, a privileged/quarantined model split exchanging minimized structured data, contextual minimization, and layered auditing — delimiters and filtering alone are the softest layer."
   }
 ]
