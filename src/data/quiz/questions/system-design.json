@@ -1,0 +1,812 @@
+[
+  {
+    "id": "sdc-q1",
+    "guideId": "system-design/read-receipts",
+    "anchor": "the-model-sequence-numbers-first-then-a-cursor-per-participant",
+    "difficulty": "foundational",
+    "stem": "What does a read cursor store for each participant in a conversation?",
+    "options": [
+      "One receipt row for every message the participant has read",
+      "A timestamp showing when each message was read",
+      "One integer: the highest sequence number the participant has read",
+      "A copy of every message the participant has delivered to a device"
+    ],
+    "correctIndex": 2,
+    "explanation": "The cursor is a high-water mark: one integer per participant per conversation. Every existing message at or below it counts as read, which replaces a receipt row per message per recipient."
+  },
+  {
+    "id": "sdc-q2",
+    "guideId": "system-design/read-receipts",
+    "anchor": "the-model-sequence-numbers-first-then-a-cursor-per-participant",
+    "difficulty": "foundational",
+    "stem": "Why must the server, rather than client devices, assign sequence numbers?",
+    "options": [
+      "Client clocks skew, jump, and queue offline messages, so client timestamps cannot order a conversation reliably",
+      "Servers are always faster than clients at assigning numbers",
+      "Sequence numbers are legally required to come from a server",
+      "Clients cannot store integers larger than a timestamp"
+    ],
+    "correctIndex": 0,
+    "explanation": "A client timestamp records when a sending device believed it sent a message, not where it belongs. Clock skew and offline queuing make timestamps tie, swap, or appear to come from the future; server-assigned order reflects commit order."
+  },
+  {
+    "id": "sdc-q3",
+    "guideId": "system-design/read-receipts",
+    "anchor": "design-rules",
+    "difficulty": "intermediate",
+    "stem": "A device holds messages 401, 402, and 404 but not yet 403. What read cursor may it report?",
+    "options": [
+      "404, because it has received the newest message in the stretch",
+      "402, because the reported value must be the highest contiguous sequence read",
+      "403, because the missing message will arrive shortly",
+      "Nothing, until it has read every message in the conversation"
+    ],
+    "correctIndex": 1,
+    "explanation": "Reporting 404 would falsely claim 403 was read. Clients coalesce acknowledgments and report only the highest contiguous sequence they hold; server assignment fixes send order but not delivery order to a device."
+  },
+  {
+    "id": "sdc-q4",
+    "guideId": "system-design/read-receipts",
+    "anchor": "design-rules",
+    "difficulty": "intermediate",
+    "stem": "A phone reports cursor 412 while a laptop, working from stale state, reports 380. How does the stored cursor converge?",
+    "options": [
+      "The later report wins, so the cursor becomes 380",
+      "The two values are averaged",
+      "Each device keeps its own cursor permanently",
+      "The maximum wins: the cursor stays 412 and the laptop adopts it"
+    ],
+    "correctIndex": 3,
+    "explanation": "Rule: merge device cursors by maximum and write only when the new value exceeds the stored one. A cursor never moves backward through ordinary reports, so stale reports are harmless."
+  },
+  {
+    "id": "sdc-q5",
+    "guideId": "system-design/read-receipts",
+    "anchor": "design-rules",
+    "difficulty": "intermediate",
+    "stem": "Which feature breaks the clean read-prefix/unread-suffix cursor assumption and needs per-message exception state?",
+    "options": [
+      "Sending a new message at the end of the conversation",
+      "Editing a message below a participant's cursor so its new content is unseen",
+      "A participant joining a conversation",
+      "Coalescing several acknowledgments into one report"
+    ],
+    "correctIndex": 1,
+    "explanation": "Edits, deletions with tombstones, reactions, and out-of-order or skipped reads all break the prefix assumption. Each needs exception state beside the cursor; reactions additionally must never advance a cursor."
+  },
+  {
+    "id": "sdc-q6",
+    "guideId": "system-design/read-receipts",
+    "anchor": "choose-in-this-order",
+    "difficulty": "advanced",
+    "stem": "When are per-message receipt records justified instead of a cursor model?",
+    "options": [
+      "When the conversation is long and reading happens in order",
+      "When only the latest message's reader list is displayed",
+      "When each individual read needs independently auditable evidence, such as legal or medical proof of a specific read",
+      "When participants use several devices"
+    ],
+    "correctIndex": 2,
+    "explanation": "A bare cursor proves where a participant stood when the server stored it; it does not reconstruct when each message was read. Auditable per-message evidence, or hybrid exceptions that became the common case, justify per-message records."
+  },
+  {
+    "id": "sdc-q7",
+    "guideId": "system-design/watch-progress",
+    "anchor": "the-model-one-latest-checkpoint-per-profile-and-item",
+    "difficulty": "foundational",
+    "stem": "What is stored for resume playback in the checkpoint model?",
+    "options": [
+      "A full history of every playback position ever reached",
+      "One latest checkpoint per profile and item: position, duration, and version",
+      "Every video frame the viewer paused on",
+      "A separate resume record per message, as in read receipts"
+    ],
+    "correctIndex": 1,
+    "explanation": "The model keeps one latest checkpoint per profile and item, overwritten in place. Store position, not history: resume needs the newest position, not an audit trail of positions."
+  },
+  {
+    "id": "sdc-q8",
+    "guideId": "system-design/watch-progress",
+    "anchor": "coalesce-pending-checkpoints-into-the-latest-write",
+    "difficulty": "foundational",
+    "stem": "Why coalesce pending checkpoints instead of writing each one immediately?",
+    "options": [
+      "To avoid storing the viewer's profile identifier",
+      "To make conflicts impossible between devices",
+      "To turn a stream of frequent writes into the latest write only, bounding write cost",
+      "Because servers cannot accept writes more than once per minute"
+    ],
+    "correctIndex": 2,
+    "explanation": "Periodic checkpointing already bounds frequency; coalescing then collapses pending checkpoints into the latest write. The cost is a bounded loss window: a crash loses at most the progress since the last flushed checkpoint."
+  },
+  {
+    "id": "sdc-q9",
+    "guideId": "system-design/watch-progress",
+    "anchor": "let-the-monotonic-version-reject-stale-overwrites",
+    "difficulty": "intermediate",
+    "stem": "A stale device with an old checkpoint writes after another device saved newer progress. What prevents the regression?",
+    "options": [
+      "The monotonic version: the stale write carries an older version and is rejected",
+      "The device with the larger screen wins",
+      "Client clocks, which always agree after synchronization",
+      "Deleting the checkpoint whenever two devices disagree"
+    ],
+    "correctIndex": 0,
+    "explanation": "Each checkpoint carries a monotonic version. A stale device retries with an older version, the server rejects the overwrite, and the newer progress survives — relying on device clocks would reintroduce skew."
+  },
+  {
+    "id": "sdc-q10",
+    "guideId": "system-design/watch-progress",
+    "anchor": "resolve-two-devices-watching-the-same-item-explicitly",
+    "difficulty": "intermediate",
+    "stem": "Two devices watch the same item to different positions and both checkpoint legitimately. What does the guide require?",
+    "options": [
+      "Silently keep whichever device wrote last, with no rule stated anywhere",
+      "Merge the two positions by adding them together",
+      "Resolve the conflict with an explicit policy (such as most-recent checkpoint) that the product states and applies consistently",
+      "Always resume from the furthest position reached by any device"
+    ],
+    "correctIndex": 2,
+    "explanation": "Unlike a stale overwrite, two genuine watches are both valid. The design must pick an explicit resolution policy — most-recent, furthest, or asking the viewer — and apply it consistently; furthest-position is only one possible policy, not a universal rule."
+  },
+  {
+    "id": "sdc-q11",
+    "guideId": "system-design/watch-progress",
+    "anchor": "queue-offline-then-reconcile-on-reconnect",
+    "difficulty": "intermediate",
+    "stem": "A viewer checkpoints offline on a plane and reconnects later. What happens to the queued checkpoint?",
+    "options": [
+      "It is discarded because offline checkpoints are never accepted",
+      "It is queued locally and reconciled on reconnect against the server's current checkpoint and version",
+      "It overwrites the server checkpoint unconditionally because it is the newest local write",
+      "It is replayed frame by frame to reconstruct playback history"
+    ],
+    "correctIndex": 1,
+    "explanation": "Offline checkpoints queue locally, then reconcile on reconnect: the monotonic version decides whether the queued checkpoint is newer than the server's, following the resume pattern in the realtime-sync guide."
+  },
+  {
+    "id": "sdc-q12",
+    "guideId": "system-design/watch-progress",
+    "anchor": "mark-completion-and-clear-the-continue-row",
+    "difficulty": "advanced",
+    "stem": "A viewer watches 97% of a film and leaves. Why might the item disappear from Continue watching?",
+    "options": [
+      "Because any checkpoint past half the duration is treated as complete",
+      "Because the server deletes checkpoints older than one day",
+      "Because a completion threshold, once crossed, marks the item finished and clears the continue row instead of resuming near the credits",
+      "Because coalescing dropped the final checkpoint"
+    ],
+    "correctIndex": 2,
+    "explanation": "A completion threshold (a product-defined point near the end) marks the item finished and clears the continue row. Without it, viewers would be offered resume at the credits for something essentially already watched."
+  },
+  {
+    "id": "sdc-q13",
+    "guideId": "system-design/file-sync",
+    "anchor": "find-chunk-boundaries-from-the-content-not-the-offset",
+    "difficulty": "foundational",
+    "stem": "A single byte inserted near the start of a large file breaks fixed-size chunking. Why?",
+    "options": [
+      "Every later byte shifts position, so every later fixed-size chunk contains different bytes and hashes differently",
+      "Fixed-size chunks cannot be hashed",
+      "The server rejects chunks smaller than a fixed size",
+      "Insertions are invisible to rolling hashes but not to chunking"
+    ],
+    "correctIndex": 0,
+    "explanation": "Fixed-size boundaries are measured from offset zero. One inserted byte shifts every subsequent chunk's slice, so nearly the whole file appears new — the delta advantage collapses exactly when the edit is smallest."
+  },
+  {
+    "id": "sdc-q14",
+    "guideId": "system-design/file-sync",
+    "anchor": "find-chunk-boundaries-from-the-content-not-the-offset",
+    "difficulty": "foundational",
+    "stem": "How does content-defined chunking (CDC) choose a boundary?",
+    "options": [
+      "At fixed megabyte offsets from the start of the file",
+      "Wherever a rolling hash over recent bytes matches a chosen pattern, bounded by minimum and maximum chunk sizes",
+      "At the midpoint of the file, recursively",
+      "Only at newline characters in the content"
+    ],
+    "correctIndex": 1,
+    "explanation": "CDC cuts where a rolling hash of the sliding window hits a pattern. Frequency is tuned by the pattern rarity and bounded by a minimum chunk size below and a maximum above, so boundaries depend on local content, not offset."
+  },
+  {
+    "id": "sdc-q15",
+    "guideId": "system-design/file-sync",
+    "anchor": "find-chunk-boundaries-from-the-content-not-the-offset",
+    "difficulty": "intermediate",
+    "stem": "After an insertion disturbs CDC boundaries near the edit, what happens downstream?",
+    "options": [
+      "All downstream boundaries shift permanently, as with fixed-size chunking",
+      "The file must be re-chunked from the start on the server",
+      "Boundaries resynchronize at the next pattern match in unchanged bytes, so downstream chunks keep their hashes",
+      "Downstream chunks are deleted to force re-upload"
+    ],
+    "correctIndex": 2,
+    "explanation": "A boundary depends only on nearby bytes. Once the scan passes the insertion, the next pattern match is a position that was a boundary before, and every later boundary lands where it landed — the edit costs only nearby chunks."
+  },
+  {
+    "id": "sdc-q16",
+    "guideId": "system-design/file-sync",
+    "anchor": "ask-the-server-which-chunks-are-missing-then-upload-only-those",
+    "difficulty": "intermediate",
+    "stem": "In the missing-set handshake, what does the client send first, and what does it upload?",
+    "options": [
+      "The whole file, then whatever the server rejects",
+      "Only chunk identifiers; then only the chunks in the server's missing set",
+      "A list of byte ranges to delete from the server copy",
+      "The file's name and size, then the complete new version"
+    ],
+    "correctIndex": 1,
+    "explanation": "The client sends candidate chunk identifiers, the server replies with the missing set, and the client uploads only those. For a small edit the identifiers are kilobytes even when the file is gigabytes."
+  },
+  {
+    "id": "sdc-q17",
+    "guideId": "system-design/file-sync",
+    "anchor": "version-a-file-as-an-ordered-manifest-and-detect-concurrency-with-version-vectors",
+    "difficulty": "intermediate",
+    "stem": "Why does versioning use version vectors (per-device version counters) rather than only a server sequence?",
+    "options": [
+      "To detect concurrent edits made on two devices that a single sequence would silently order",
+      "Because servers cannot assign sequence numbers",
+      "To store the file's chunks in version order",
+      "To compress the manifest"
+    ],
+    "correctIndex": 0,
+    "explanation": "A version vector records how far each device's edits have propagated, so concurrent edits — neither descended from the other — are detectable as conflicts instead of being silently serialized. Binary conflicts then need conflict copies."
+  },
+  {
+    "id": "sdc-q18",
+    "guideId": "system-design/file-sync",
+    "anchor": "resumption-falls-out-of-the-missing-set",
+    "difficulty": "advanced",
+    "stem": "An upload is interrupted at 90%. How does chunked delta sync resume?",
+    "options": [
+      "It restarts the whole file because partial uploads cannot be trusted",
+      "The client re-sends identifiers; the server's missing set now contains only the chunks that never arrived",
+      "The server reconstructs the missing bytes from the manifest alone",
+      "Resume is impossible for content-addressed storage"
+    ],
+    "correctIndex": 1,
+    "explanation": "Resumption falls out of the protocol: re-running the handshake returns only chunks the server still lacks. Chunks are stored before the manifest is published, so a published version never points at a chunk that has not arrived."
+  },
+  {
+    "id": "sdc-q19",
+    "guideId": "system-design/live-location",
+    "anchor": "keep-one-latest-location-record-per-subject-overwritten-with-a-short-ttl",
+    "difficulty": "foundational",
+    "stem": "What does the latest-location store keep for each moving subject?",
+    "options": [
+      "Every reported position, forever, in arrival order",
+      "One overwritten record per subject, expired after a short time-to-live (TTL) without fresh updates",
+      "Only positions the subject chooses to publish publicly",
+      "A complete trajectory for replay by all viewers"
+    ],
+    "correctIndex": 1,
+    "explanation": "Live maps need current position, not history: one latest record per subject, overwritten by each new fix and expiring by TTL so stale subjects disappear instead of haunting the map."
+  },
+  {
+    "id": "sdc-q20",
+    "guideId": "system-design/live-location",
+    "anchor": "send-updates-adaptively-not-on-a-fixed-clock",
+    "difficulty": "foundational",
+    "stem": "Why send location updates adaptively (on distance, heading, or speed change) instead of on a fixed timer?",
+    "options": [
+      "Fixed timers are illegal for location data",
+      "Adaptive sending spends battery and bandwidth only when the position actually changes; stationary subjects go quiet",
+      "Timers cannot be synchronized across devices",
+      "Adaptive sending guarantees exact positions at all times"
+    ],
+    "correctIndex": 1,
+    "explanation": "A stationary subject on a fixed timer pays radio wake-ups and writes for zero new information. Triggers send when movement matters, with a rare heartbeat so 'parked and fine' differs from 'gone silent'."
+  },
+  {
+    "id": "sdc-q21",
+    "guideId": "system-design/live-location",
+    "anchor": "partition-space-into-cells-and-index-subjects-by-cell",
+    "difficulty": "intermediate",
+    "stem": "How does a geospatial cell index answer 'which subjects are near this map view'?",
+    "options": [
+      "By scanning every subject and filtering by distance on each query",
+      "By recording each subject under its current cell, so the query reads subjects in the viewed cells",
+      "By asking each subject to report whether it is nearby",
+      "By storing subjects only in the single cell containing the map center"
+    ],
+    "correctIndex": 1,
+    "explanation": "Subjects are indexed by cell (grid cells or geohash prefixes) and cell size follows zoom level. Views must include adjacent cells or a subject just across a boundary vanishes from a view it is visibly inside."
+  },
+  {
+    "id": "sdc-q22",
+    "guideId": "system-design/live-location",
+    "anchor": "let-the-viewer-interpolate-and-never-present-an-estimate-as-a-measurement",
+    "difficulty": "intermediate",
+    "stem": "Between sparse measured fixes, what may a viewer legitimately render, and under what labeling rule?",
+    "options": [
+      "The last measured position, frozen, until the next fix arrives",
+      "An interpolated or dead-reckoned position, presented as an estimate with the age of the last measured update",
+      "A position extrapolated indefinitely with no freshness bound",
+      "The subject's destination, predicted from past trips"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dead reckoning extrapolates the last fix forward using velocity and heading so markers glide instead of teleporting. It must be capped, labeled an estimate, and frozen or faded past the freshness bound — never presented as measured."
+  },
+  {
+    "id": "sdc-q23",
+    "guideId": "system-design/live-location",
+    "anchor": "subscribe-viewers-to-a-subject-or-a-cell-never-to-the-firehose",
+    "difficulty": "intermediate",
+    "stem": "Why subscribe viewers to a subject or a cell instead of fanning every update to every viewer?",
+    "options": [
+      "Because cells are legally required subscription units",
+      "Because fan-out load then equals the sum of actual subscriptions, and nobody receives the global firehose",
+      "Because subjects cannot be named in a subscription",
+      "Because reconnect snapshots make subscriptions unnecessary"
+    ],
+    "correctIndex": 1,
+    "explanation": "Fan-out per subject or cell keeps backend load proportional to watching interest. On subscribe or reconnect, a latest snapshot precedes live updates, so ephemeral updates missed while away are harmless."
+  },
+  {
+    "id": "sdc-q24",
+    "guideId": "system-design/live-location",
+    "anchor": "keep-retained-trajectory-history-in-a-different-system-with-different-retention",
+    "difficulty": "advanced",
+    "stem": "A regulator needs a driver's full trajectory for a week, while the live map needs positions for seconds. How does the design treat these?",
+    "options": [
+      "One store serves both, retaining everything the map receives",
+      "As separate systems: an ephemeral latest-location store for the map, and a retained history store with its own retention and access rules",
+      "The map itself becomes the retention system of record",
+      "Trajectory history is derived by interpolating live updates"
+    ],
+    "correctIndex": 1,
+    "explanation": "Latest state and history have opposite retention needs. Precise location history is also sensitive data: keeping it in a different system with explicit retention and access control is a design requirement, not an optimization."
+  },
+  {
+    "id": "sdc-q25",
+    "guideId": "system-design/distributed-counters",
+    "anchor": "the-problem-one-counter-row-is-a-serialization-point",
+    "difficulty": "foundational",
+    "stem": "Why does a single like_count row fail on a viral post even when the rest of the system is idle?",
+    "options": [
+      "Reads of that row become too slow",
+      "Every like rewrites the same row, so writes serialize on one hot partition regardless of server count",
+      "The row exceeds the maximum database row size",
+      "Likes must be deleted before the count can increment"
+    ],
+    "correctIndex": 1,
+    "explanation": "The contention is on the data, not the request path: a hot partition receives a disproportionate share of writes. Reads are cheap via cache or replication; writes collide on the single row."
+  },
+  {
+    "id": "sdc-q26",
+    "guideId": "system-design/distributed-counters",
+    "anchor": "give-every-post-n-shard-rows-and-update-exactly-one-per-action",
+    "difficulty": "foundational",
+    "stem": "In a sharded counter, how is the total computed and which shard does a like update?",
+    "options": [
+      "Total is the largest shard; a like updates every shard",
+      "Total is the sum of shards; a like updates exactly one shard, chosen by hashing the user identifier",
+      "Total is shard zero; other shards are backups",
+      "Total is maintained by a shared next-shard counter on the post row"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hashing the user puts a user's like and later unlike on the same shard so they cancel there. A shared rotating counter would recreate the hot row it was meant to eliminate."
+  },
+  {
+    "id": "sdc-q27",
+    "guideId": "system-design/distributed-counters",
+    "anchor": "make-likes-events-and-counters-a-derived-projection",
+    "difficulty": "intermediate",
+    "stem": "A client retries a like whose first attempt actually landed. Why does the count not double?",
+    "options": [
+      "The server rejects all retries within one minute",
+      "The (post, user) pair admits at most one active like, so the retry is not a valid transition and changes nothing",
+      "Shard sums are recomputed from scratch on every retry",
+      "Retries are queued until the post goes quiet"
+    ],
+    "correctIndex": 1,
+    "explanation": "The state rule makes the effect idempotent: a like counts only when it moves the pair from not-liked to liked. Re-applying the same fact produces the same state and count, while a genuine unlike-then-like still counts."
+  },
+  {
+    "id": "sdc-q28",
+    "guideId": "system-design/distributed-counters",
+    "anchor": "aggregate-in-layers-and-serve-a-cached-total",
+    "difficulty": "intermediate",
+    "stem": "Why not sum all N shards on every read?",
+    "options": [
+      "Summing is O(N) work per read, so background workers aggregate shards into subtotals and a cached total instead",
+      "Databases cannot read more than one row at a time",
+      "Shard values are encrypted at rest",
+      "Reads must never touch the counter store"
+    ],
+    "correctIndex": 0,
+    "explanation": "Layered aggregation keeps the read path at one cached value; the displayed total is eventually consistent and may lag briefly. Aggregation progress should be published so staleness is known, not guessed."
+  },
+  {
+    "id": "sdc-q29",
+    "guideId": "system-design/distributed-counters",
+    "anchor": "keep-the-events-so-counters-can-be-rebuilt-and-reconciled",
+    "difficulty": "intermediate",
+    "stem": "Stored shards disagree with the retained like events. Which side wins, and how is repair done safely?",
+    "options": [
+      "The shards win; events are truncated to match",
+      "The events win: replay into new shard rows beside the live ones, compare, then swap the read path per post",
+      "Both are deleted and counting restarts from zero",
+      "The difference is split evenly between posts"
+    ],
+    "correctIndex": 1,
+    "explanation": "Events are the source of truth; counters are a derived projection. Reconciliation recomputes from events, repairs the projection, and a rebuild replays into new rows so a failed replay leaves readers on the last known-good counters."
+  },
+  {
+    "id": "sdc-q30",
+    "guideId": "system-design/distributed-counters",
+    "anchor": "aggregate-in-layers-and-serve-a-cached-total",
+    "difficulty": "advanced",
+    "stem": "A billing system wants to charge advertisers from the cached display total. What does the guide require instead?",
+    "options": [
+      "Use the display total but refresh it more often",
+      "Gate consequential decisions on a reconciled exact count; the approximate cached total is for display only",
+      "Shard the billing counter harder",
+      "Read the total directly from the hottest shard"
+    ],
+    "correctIndex": 1,
+    "explanation": "A cached total may lag or drift. Counts that settle money, grant threshold rewards, or support legal claims need an exact, auditable path — usually events reconciled to completion — before anyone acts on the number."
+  },
+  {
+    "id": "sdc-q31",
+    "guideId": "system-design/reservations-and-holds",
+    "anchor": "define-overlap-with-half-open-intervals",
+    "difficulty": "foundational",
+    "stem": "With half-open intervals [check-in, check-out), do existing [Mar 10, Mar 13) and requested [Mar 13, Mar 15) overlap?",
+    "options": [
+      "Yes, because both mention Mar 13",
+      "No, because the request starts the moment the existing stay ends, and the check-out night itself is excluded",
+      "Only on weekends",
+      "It depends on which guest booked first"
+    ],
+    "correctIndex": 1,
+    "explanation": "A half-open interval includes the check-in night and excludes check-out night. Touching endpoints are not an overlap; a closed interval would wrongly reject back-to-back stays."
+  },
+  {
+    "id": "sdc-q32",
+    "guideId": "system-design/reservations-and-holds",
+    "anchor": "why-check-then-insert-races",
+    "difficulty": "foundational",
+    "stem": "Two concurrent requests both check availability, both read 'free', and both insert. What went wrong?",
+    "options": [
+      "One transaction must have crashed",
+      "Nothing malfunctioned per transaction: the decision and the claim were not atomic together, so both checks were honestly stale",
+      "The database ignored both commits",
+      "Half-open intervals were used instead of closed intervals"
+    ],
+    "correctIndex": 1,
+    "explanation": "Check-then-insert is a structural race: each transaction is atomic and each check correct against visible data, yet both commit. The fix makes check-and-claim atomic via constraint, lock, or version check."
+  },
+  {
+    "id": "sdc-q33",
+    "guideId": "system-design/reservations-and-holds",
+    "anchor": "prefer-per-night-inventory-turn-overlap-into-uniqueness",
+    "difficulty": "intermediate",
+    "stem": "How does per-night inventory simplify the overlap problem?",
+    "options": [
+      "By storing one row per property per night under a unique constraint, turning overlap into a uniqueness conflict",
+      "By forbidding stays longer than one night",
+      "By checking overlap only at midnight",
+      "By removing the need for transactions entirely without any constraint"
+    ],
+    "correctIndex": 0,
+    "explanation": "A unique (property, night) row makes the second claim fail on constraint rather than on a racy check. Multi-night stays claim one row per night atomically, and capacity above one needs a slot dimension."
+  },
+  {
+    "id": "sdc-q34",
+    "guideId": "system-design/reservations-and-holds",
+    "anchor": "block-the-room-with-a-short-lived-hold-then-confirm-it",
+    "difficulty": "intermediate",
+    "stem": "A guest places a hold but never confirms. What releases the nights?",
+    "options": [
+      "Nothing; the room stays blocked until an administrator intervenes",
+      "Hold expiry: the server-side expiry frees the interval for the next guest, on lazy expiry and/or a sweeper",
+      "The guest's next login cancels all holds automatically",
+      "The nights are released only at the property's check-in time"
+    ],
+    "correctIndex": 1,
+    "explanation": "A hold is a temporary claim with a server-side TTL. Expiry must be enforced when availability is evaluated (lazy expiry) and swept in the background — not only when a sweeper job happens to run."
+  },
+  {
+    "id": "sdc-q35",
+    "guideId": "system-design/reservations-and-holds",
+    "anchor": "add-optimistic-or-pessimistic-locking-on-the-row-everyone-contends-for",
+    "difficulty": "intermediate",
+    "stem": "Under optimistic locking, two transactions update the same row with the same expected version. What happens to the loser?",
+    "options": [
+      "It silently overwrites the winner",
+      "Its conditional update matches no row, so it must re-read and re-run its whole check",
+      "It is queued behind the winner indefinitely",
+      "Both updates are merged by the database"
+    ],
+    "correctIndex": 1,
+    "explanation": "Optimistic locking is compare-and-swap on a version column: UPDATE ... WHERE version = expected succeeds for exactly one claimant. The loser re-runs the decision against fresh state instead of acting on a stale read."
+  },
+  {
+    "id": "sdc-q36",
+    "guideId": "system-design/reservations-and-holds",
+    "anchor": "know-what-each-isolation-level-does-and-does-not-promise",
+    "difficulty": "advanced",
+    "stem": "A developer assumes repeatable read alone prevents double-booking from two concurrent inserts of new rows. What is wrong with that assumption?",
+    "options": [
+      "Repeatable read prevents all concurrency anomalies, so the assumption is safe",
+      "Isolation levels are per-statement features with no effect on inserts",
+      "Whether phantoms (new rows matching a predicate) are prevented depends on the level and engine; a check over absent rows can still race unless the claim itself is serialized or constrained",
+      "Double-booking is prevented by isolation alone in every database"
+    ],
+    "correctIndex": 2,
+    "explanation": "Isolation mitigates named anomalies — dirty reads, non-repeatable reads, phantoms, write skew — but phantom behavior under repeatable read is engine-dependent. The guide's rule: verify the guarantee against the actual database, and still make check-and-claim atomic."
+  },
+  {
+    "id": "sdc-q37",
+    "guideId": "system-design/autocomplete",
+    "anchor": "the-problem-scanning-and-sorting-on-every-keystroke",
+    "difficulty": "foundational",
+    "stem": "Why does scan, filter, and sort on every keystroke fail for prefix suggestions?",
+    "options": [
+      "Keyboards send too many characters",
+      "It must touch and rank a large candidate set within a millisecond latency budget, every keystroke",
+      "Databases cannot store strings with shared prefixes",
+      "Sorting is impossible without a trie"
+    ],
+    "correctIndex": 1,
+    "explanation": "The naive design repeats a large scan and ranking per keystroke. The fix moves that work to index-build time, so the per-keystroke path is a short walk plus a list read."
+  },
+  {
+    "id": "sdc-q38",
+    "guideId": "system-design/autocomplete",
+    "anchor": "precompute-the-top-10-completions-at-every-node-during-the-build",
+    "difficulty": "foundational",
+    "stem": "What is stored at each trie node in the precomputed design?",
+    "options": [
+      "The complete subtree of completions, to be ranked at query time",
+      "The top 10 completions for that prefix, ranked during the build",
+      "Only the single most popular completion",
+      "Raw query logs for that prefix"
+    ],
+    "correctIndex": 1,
+    "explanation": "Storing each prefix's Top-K at build time makes query cost roughly the typed prefix length. The tradeoff is memory for precomputed lists versus traversing and ranking a subtree per query; a hybrid precomputes only to a chosen depth."
+  },
+  {
+    "id": "sdc-q39",
+    "guideId": "system-design/autocomplete",
+    "anchor": "build-the-index-offline-from-the-query-log-and-serve-it-as-a-static-structure",
+    "difficulty": "intermediate",
+    "stem": "How do new popular completions reach the index?",
+    "options": [
+      "Each query updates the live trie immediately",
+      "Offline, in batches: aggregate the query log, rebuild the index, and publish it atomically",
+      "Users vote on suggestions in real time",
+      "The trie rebuilds itself on every keystroke"
+    ],
+    "correctIndex": 1,
+    "explanation": "Write path and read path are separated: batch aggregation trades freshness for a static, fast, replicable read structure. Rebuild cadence is a product decision sized by how stale suggestions may be."
+  },
+  {
+    "id": "sdc-q40",
+    "guideId": "system-design/autocomplete",
+    "anchor": "personalize-by-re-ranking-generic-candidates-never-by-per-user-indexes",
+    "difficulty": "intermediate",
+    "stem": "How is personalization layered onto a generic prefix index?",
+    "options": [
+      "By building a separate trie per user",
+      "By fetching more generic candidates and re-ranking them per user at query time",
+      "By disabling the popularity ranking for logged-in users",
+      "By storing each user's typed queries in the trie"
+    ],
+    "correctIndex": 1,
+    "explanation": "Personalization is a re-ranking layer over generic Top-K candidates, not per-user indexes. Per-user tries would multiply build cost and memory by the user count for a small ranking benefit."
+  },
+  {
+    "id": "sdc-q41",
+    "guideId": "system-design/autocomplete",
+    "anchor": "the-model-walk-a-trie-then-read-its-precomputed-list",
+    "difficulty": "intermediate",
+    "stem": "A user types a prefix with a typo ('applw'). What does the basic trie design do?",
+    "options": [
+      "Corrects it automatically using edit distance",
+      "Walks to a node with no useful completions — typo tolerance needs additional structures and is an explicit non-goal of the basic design",
+      "Returns the global top 10 regardless of prefix",
+      "Rejects the keystroke"
+    ],
+    "correctIndex": 1,
+    "explanation": "A prefix trie matches exact prefixes. Typo tolerance requires edit-distance structures beyond the basic design; naming it a non-goal keeps the latency and memory model honest."
+  },
+  {
+    "id": "sdc-q42",
+    "guideId": "system-design/autocomplete",
+    "anchor": "build-the-index-offline-from-the-query-log-and-serve-it-as-a-static-structure",
+    "difficulty": "advanced",
+    "stem": "Why can't a personalized suggestion list be served from the shared hot-prefix cache?",
+    "options": [
+      "Caches cannot store lists",
+      "One user's personalized list cached under a shared prefix key would be served to everyone else; personalized results must be keyed or computed per user",
+      "Personalization is forbidden by the trie structure",
+      "Hot prefixes are too short to cache"
+    ],
+    "correctIndex": 1,
+    "explanation": "Generic Top-K lists are safe to cache by prefix; personalized re-rankings are per-user data. Mixing them leaks one user's suggestions to others — a failure mode the guide calls out explicitly."
+  },
+  {
+    "id": "sdc-q43",
+    "guideId": "system-design/adaptive-bitrate-streaming",
+    "anchor": "segment-alignment",
+    "difficulty": "foundational",
+    "stem": "What does segment alignment require across renditions?",
+    "options": [
+      "Every rendition cut at the same playback timestamps, so segment n covers the same seconds in each rendition",
+      "Every rendition having the same bitrate",
+      "Segments downloaded in rendition order rather than time order",
+      "The manifest listing segments in reverse time order"
+    ],
+    "correctIndex": 0,
+    "explanation": "Alignment is what makes mid-playback switching possible: at a segment boundary every rendition continues the same timeline, so switching causes no gap, repeat, or skip."
+  },
+  {
+    "id": "sdc-q44",
+    "guideId": "system-design/adaptive-bitrate-streaming",
+    "anchor": "model-a-ladder-of-renditions-cut-into-aligned-segments",
+    "difficulty": "foundational",
+    "stem": "What is a rendition ladder?",
+    "options": [
+      "A list of servers ordered by distance",
+      "The same video encoded at several bitrates and resolutions, plus the segments each encoding is cut into",
+      "A queue of segment download retries",
+      "The order in which a buffer drains during a stall"
+    ],
+    "correctIndex": 1,
+    "explanation": "The ladder prepares quality options in advance; the player then chooses among them per segment. Preparation happens on the server, but the adaptation decision belongs in the player, where bandwidth is observed."
+  },
+  {
+    "id": "sdc-q45",
+    "guideId": "system-design/adaptive-bitrate-streaming",
+    "anchor": "estimate-bandwidth-from-segment-downloads-then-smooth-it",
+    "difficulty": "intermediate",
+    "stem": "How does the player estimate available bandwidth?",
+    "options": [
+      "From the device's advertised maximum link speed",
+      "From measured segment download throughput, smoothed so single noisy samples do not drive switches",
+      "From the server's load average",
+      "From the rendition the viewer selected last session"
+    ],
+    "correctIndex": 1,
+    "explanation": "Segment downloads are the measurement. Raw samples are noisy, so smoothing and conservative estimates prevent the player from chasing bandwidth it cannot actually sustain."
+  },
+  {
+    "id": "sdc-q46",
+    "guideId": "system-design/adaptive-bitrate-streaming",
+    "anchor": "manage-the-buffer-not-just-the-estimate",
+    "difficulty": "intermediate",
+    "stem": "Why manage the buffer (seconds downloaded ahead) in addition to bandwidth estimates?",
+    "options": [
+      "Because buffer health absorbs estimate error: a deep buffer tolerates a brief bandwidth dip without stalling or switching",
+      "Because the buffer stores the manifest",
+      "Because servers instruct players how much to buffer regardless of playback",
+      "Because estimation alone can choose the rendition but not decode it"
+    ],
+    "correctIndex": 0,
+    "explanation": "Throughput-based logic watches the estimate; buffer-based logic watches how much video is already downloaded. Buffer-based control trades startup latency against stall resistance — a long buffer starts slower but rides out dips."
+  },
+  {
+    "id": "sdc-q47",
+    "guideId": "system-design/adaptive-bitrate-streaming",
+    "anchor": "switch-down-fast-up-cautiously",
+    "difficulty": "intermediate",
+    "stem": "Why switch down quickly but up cautiously?",
+    "options": [
+      "Higher renditions are always cheaper to deliver",
+      "Falling bandwidth threatens stalls immediately, while oscillation between renditions is itself a quality failure",
+      "Players cannot decode a higher rendition twice in a row",
+      "Manifests forbid upward switches"
+    ],
+    "correctIndex": 1,
+    "explanation": "Hysteresis protects the experience both ways: drop fast to avoid stalls, climb slowly so quality does not thrash up and down with noisy estimates."
+  },
+  {
+    "id": "sdc-q48",
+    "guideId": "system-design/adaptive-bitrate-streaming",
+    "anchor": "deliver-immutable-segments-and-fresh-manifests-through-a-cdn",
+    "difficulty": "advanced",
+    "stem": "Why are segments treated as immutable while manifests are re-read on a cadence for live streams?",
+    "options": [
+      "Segments never change once published, so they cache indefinitely; a live manifest grows segment by segment, so caching it stale would hide new segments",
+      "The manifest is larger than all segments combined",
+      "CDNs are forbidden from caching video",
+      "Players are required to ignore the manifest after startup"
+    ],
+    "correctIndex": 0,
+    "explanation": "Immutable segment URLs make edge caching safe and effective. The manifest is the live edge's moving boundary: for on-demand it is stable, for live it must be re-read so the player learns what new pieces exist."
+  },
+  {
+    "id": "sdc-q49",
+    "guideId": "system-design/cancellable-generation",
+    "anchor": "the-problem-closing-the-view-does-not-close-the-work",
+    "difficulty": "foundational",
+    "stem": "A user taps Stop and the UI stops showing tokens. What may still be wrong?",
+    "options": [
+      "Nothing; hiding the output always stops generation",
+      "Generation may continue on the backend, still consuming inference compute and GPU memory, unless the stop signal propagates hop by hop",
+      "The browser continues generating tokens locally",
+      "The model automatically stops when no one is watching"
+    ],
+    "correctIndex": 1,
+    "explanation": "Closing the view does not close the work. Without propagating cancellation through gateway and scheduler to the inference worker, token production and its memory footprint continue as zombie generation."
+  },
+  {
+    "id": "sdc-q50",
+    "guideId": "system-design/cancellable-generation",
+    "anchor": "cancel-cooperatively-between-generation-steps",
+    "difficulty": "foundational",
+    "stem": "What does cooperative cancellation mean for a generation worker?",
+    "options": [
+      "The client kills the worker process instantly, mid-step",
+      "The worker checks a stop flag between generation steps, so cancellation takes effect within one step's granularity",
+      "The scheduler finishes the entire response, then discards it",
+      "Cancellation requires restarting the model"
+    ],
+    "correctIndex": 1,
+    "explanation": "Workers cannot safely stop mid-step; they observe the stop flag cooperatively between steps. Cancellation latency is therefore bounded by step granularity, and the design must state that rather than promise instant stops."
+  },
+  {
+    "id": "sdc-q51",
+    "guideId": "system-design/cancellable-generation",
+    "anchor": "remove-the-request-from-the-inference-schedule",
+    "difficulty": "intermediate",
+    "stem": "A stop arrives for a request still queued behind others. What must the scheduler do?",
+    "options": [
+      "Generate the full response anyway, then discard it",
+      "Remove the queued request from the inference schedule so it never consumes a step",
+      "Promote it to highest priority so it finishes faster",
+      "Restart the whole batch without it"
+    ],
+    "correctIndex": 1,
+    "explanation": "Inference scheduling batches concurrent requests' steps. Cancelling a queued request removes it from that schedule before it consumes compute; cancelling a running request takes effect at the next step boundary."
+  },
+  {
+    "id": "sdc-q52",
+    "guideId": "system-design/cancellable-generation",
+    "anchor": "release-the-key-value-cache-and-close-accounting-at-the-effective-point",
+    "difficulty": "intermediate",
+    "stem": "What is released when generation is cancelled, besides the schedule slot?",
+    "options": [
+      "The shared model weights",
+      "The request's key-value (KV) cache — its per-request attention state occupying GPU memory — released on cancel and on completion",
+      "Other users' cached prefixes",
+      "The gateway's connection pool"
+    ],
+    "correctIndex": 1,
+    "explanation": "The KV cache is per-request GPU memory held for the life of generation. Failing to free it on cancel leaks memory that strangles later requests; accounting likewise closes at the effective cancellation point."
+  },
+  {
+    "id": "sdc-q53",
+    "guideId": "system-design/cancellable-generation",
+    "anchor": "make-stop-an-explicit-idempotent-request-state",
+    "difficulty": "intermediate",
+    "stem": "Stop and the final token race: the last token arrives just as the user taps Stop. How is the outcome resolved?",
+    "options": [
+      "Whichever the user prefers is guessed afterward",
+      "Exactly one terminal state — stopped or completed — is recorded; stop is idempotent and partial output is kept and marked stopped when stop wins",
+      "Both states are recorded and the UI chooses",
+      "The response is deleted in all race outcomes"
+    ],
+    "correctIndex": 1,
+    "explanation": "Stop is an explicit, idempotent request state with a single terminal outcome. A repeated stop request changes nothing, and partial output already shown is persisted as stopped rather than silently extended or discarded."
+  },
+  {
+    "id": "sdc-q54",
+    "guideId": "system-design/cancellable-generation",
+    "anchor": "propagate-disconnect-through-every-hop",
+    "difficulty": "advanced",
+    "stem": "A proxy between client and worker swallows disconnects and keeps the backend connection open. What failure follows?",
+    "options": [
+      "Generation stops correctly because the client is gone",
+      "Zombie generation: the worker keeps producing tokens and holding GPU resources for a viewer who has left, detectable only by lease or heartbeat backstops",
+      "The client's stop button becomes faster",
+      "The KV cache is shared safely with the next request"
+    ],
+    "correctIndex": 1,
+    "explanation": "Every intermediary must propagate disconnect onward toward the worker; a half-closed connection breaks the chain. Heartbeat or lease expiry is the backstop that reclaims orphaned work when propagation fails."
+  }
+]

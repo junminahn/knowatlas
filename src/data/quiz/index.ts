@@ -5,6 +5,7 @@ import identityProtocols from './questions/identity-protocols.json';
 import messaging from './questions/messaging.json';
 import networking from './questions/networking.json';
 import rendering from './questions/rendering.json';
+import systemDesign from './questions/system-design.json';
 import tools from './questions/tools.json';
 import unixLinux from './questions/unix-linux.json';
 import type { QuizQuestion } from './types';
@@ -18,6 +19,7 @@ export const ALL_QUESTIONS: QuizQuestion[] = (
     ...messaging,
     ...networking,
     ...rendering,
+    ...systemDesign,
     ...tools,
     ...unixLinux,
   ] as QuizQuestion[]

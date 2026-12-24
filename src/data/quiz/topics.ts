@@ -125,6 +125,27 @@ export const QUIZ_TOPICS: QuizTopic[] = [
     ],
   },
   {
+    id: 'system-design',
+    label: 'System Design Case Studies',
+    groups: [
+      {
+        id: 'system-design',
+        label: 'System Design Case Studies',
+        guides: [
+          guide('system-design/read-receipts', 'Read receipts with cursors'),
+          guide('system-design/watch-progress', 'Resume playback with checkpointed progress'),
+          guide('system-design/file-sync', 'Sync files by content'),
+          guide('system-design/live-location', 'Live location without flooding'),
+          guide('system-design/distributed-counters', 'Distributed counters without a hot partition'),
+          guide('system-design/reservations-and-holds', 'Book without double-booking'),
+          guide('system-design/autocomplete', 'Prefix suggestions in milliseconds'),
+          guide('system-design/adaptive-bitrate-streaming', 'Adaptive bitrate streaming'),
+          guide('system-design/cancellable-generation', 'Stopping a stream frees the work'),
+        ],
+      },
+    ],
+  },
+  {
     id: 'tools',
     label: 'Tools',
     groups: [
