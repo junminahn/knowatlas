@@ -139,7 +139,7 @@ The classic dual-write trap: updating a database **and** publishing an event are
 
 ## Next
 
-- Continue to [Keeping browser and backend state in sync](../networking/realtime-sync.md) for the broker fan-out leg when consumers are browsers.
+- Continue to [Keeping browser and backend state in sync](../networking/realtime-sync.md) for the broker fan-out leg when consumers are browsers — and to [Distributed counters](../system-design/distributed-counters.md) for counts rebuilt by replaying retained logs.
 - Revisit [Bound retries and overload](../networking/load-balancing.md#bound-retries-and-overload) for the idempotency discipline redelivery assumes.
 - Revisit [Choosing and operating a traffic architecture](../networking/architecture-selection.md) for placing brokers inside the wider request path.
 

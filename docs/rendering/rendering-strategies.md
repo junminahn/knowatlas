@@ -136,7 +136,7 @@ Then verify with measurements on representative devices and networks — time to
 
 ## Next
 
-- Continue to [CDNs, WAFs, and edge delivery](../networking/cdn-and-waf.md) for the caching contracts every strategy above depends on.
+- Continue to [CDNs, WAFs, and edge delivery](../networking/cdn-and-waf.md) for the caching contracts every strategy above depends on — and to [Adaptive bitrate streaming](../system-design/adaptive-bitrate-streaming.md) for media delivery, which is distinct from page rendering.
 - Revisit [Keeping browser and backend state in sync](../networking/realtime-sync.md) for updates that arrive after the first render.
 - Revisit [Browser ↔ backend authentication](../authentication/browser-backend.md) when a chosen strategy moves data fetching or credential custody into the browser.
 
