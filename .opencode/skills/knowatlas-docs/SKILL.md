@@ -133,6 +133,12 @@ description: One sentence answering what the reader learns; used for search and 
 | Tools (browser login, key generator)               | `docs/tools/` articles embedding `src/components/browser-login/` and `src/components/KeyGenerator.tsx`         |
 | Messaging delivery models, broker guarantees       | `docs/messaging/messaging-systems.md`                                                                          |
 | Distribution lineage (derivative/fork/clone/trunk) | `docs/unix-linux/family-trees.md`                                                                              |     |
+| Read cursors / delivered-vs-read state             | `docs/system-design/read-receipts.md`                                                                          |
+| Distributed counters / hot partitions              | `docs/system-design/distributed-counters.md`                                                                   |
+| Transactions, isolation, optimistic locking, holds | `docs/system-design/reservations-and-holds.md`                                                                 |
+| Prefix indexes / Top-K suggestions                 | `docs/system-design/autocomplete.md`                                                                           |
+| Content-defined chunking / delta sync              | `docs/system-design/file-sync.md`                                                                              |
+| Adaptive bitrate / segment switching               | `docs/system-design/adaptive-bitrate-streaming.md`                                                             |
 
 Use relative `.md` links (Docusaurus resolves them and the build validates anchors).
 Recompute the target heading slug after any heading rename and update inbound links —

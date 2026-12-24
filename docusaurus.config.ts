@@ -172,6 +172,10 @@ const config: Config = {
               label: 'Unix & Linux Systems',
               to: '/docs/unix-and-linux',
             },
+            {
+              label: 'System Design Case Studies',
+              to: '/docs/system-design',
+            },
           ],
         },
         {

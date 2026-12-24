@@ -85,6 +85,15 @@ const guides = [
     to: '/docs/unix-linux/family-trees',
     linkLabel: 'Trace the family trees',
   },
+  {
+    number: '10',
+    label: 'System design',
+    title: 'Design exercises at scale',
+    description:
+      'Read receipts, watch progress, file sync, live location, counters, reservations, autocomplete, adaptive bitrate, and stop-generating — each reduced to its durable pattern.',
+    to: '/docs/system-design/read-receipts',
+    linkLabel: 'Start with read receipts',
+  },
 ];
 
 const principles = [
@@ -187,6 +196,7 @@ export default function Home() {
             <span>Web rendering</span>
             <span>Event streaming</span>
             <span>Family trees</span>
+            <span>System design</span>
           </div>
         </section>
 
