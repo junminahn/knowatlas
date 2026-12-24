@@ -238,5 +238,140 @@
     ],
     "correctIndex": 1,
     "explanation": "Hallucinated coverage and false-clean partial runs are named failure modes. The coverage ledger distinguishes tested, untested, and limited units; a partial scan is labeled partial with its limitations stated, and 'clean' is reserved for a completed plan."
+  },
+  {
+    "id": "ais-q17",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "enumerate-external-estates-from-authoritative-records",
+    "difficulty": "foundational",
+    "stem": "A ticket lists a wide address range for the target, but one address in it has a stale domain record pointing to a block the owner gave up years ago. What does the methodology prescribe?",
+    "options": [
+      "Sweep the full ticket range, since the ticket is the authorization denominator.",
+      "Verify ownership of the exact address from the authoritative allocation registry, treat the stale record as a hygiene finding to retire, and never test the third party now holding the space.",
+      "Trust the domain record's current target as proof the owner still controls the block.",
+      "Skip registry checks because certificate transparency (CT) logs already list every host."
+    ],
+    "correctIndex": 1,
+    "explanation": "Ownership is resolved from the allocation registry record for the exact address, not from notes or domain records, which carry wider ranges and stale pointers. CT logs help enumerate estates but are blind to hosts under wildcard certificates, so 'not in CT' never proves absence."
+  },
+  {
+    "id": "ais-q18",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "treat-scanner-silence-as-unproven",
+    "difficulty": "intermediate",
+    "stem": "A fleet sweep produces an empty output file and the team is ready to publish 'nothing found'. What must be established first?",
+    "options": [
+      "That the scanner actually completed: its completion marker is in the output, parsed counts match its stdout counts, and a filter-free census distinguishes closed from filtered states.",
+      "That the empty file is small, since large outputs indicate scanner errors.",
+      "That a second model agrees the empty result looks plausible.",
+      "Nothing: silence from any scanner is a valid negative by definition."
+    ],
+    "correctIndex": 0,
+    "explanation": "Per the scanner-silence rule, an empty sweep is a scanner failure until output proves otherwise — privilege aborts and wrong extraction patterns both masquerade as 'nothing found'. Verify the completion trailer, cross-check counts, and run once without open-only filtering before publishing a negative."
+  },
+  {
+    "id": "ais-q19",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "decide-comparisons-in-code",
+    "difficulty": "intermediate",
+    "stem": "A timing probe sends a delay payload and the response is slower, but the application is also drifting slower over the whole run. How does code-decided comparison avoid a false verdict?",
+    "options": [
+      "Compare the delayed answer with the fastest control from the start of the run.",
+      "Alternate zero-delay controls with the payload and compare each delayed answer against the median of its neighbouring controls; control spread quantifies noise and twice the worst case bounds any claimable delay.",
+      "Ask the model to judge from the raw timings whether the delay looks intentional.",
+      "Send the payload once with a very large delay so drift cannot matter."
+    ],
+    "correctIndex": 1,
+    "explanation": "Timing verdicts use neighbouring controls, not run-wide ones, so drift neither hides a real delay nor fabricates one. The controls' own spread sets detectable_delay: below twice the worst stray, the honest verdict is noisy or inconclusive, never negative. Echo masking and a repeated unchanged baseline apply the same discipline to content comparisons."
+  },
+  {
+    "id": "ais-q20",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "use-an-identity-matrix-for-authorization",
+    "difficulty": "intermediate",
+    "stem": "Recorded owner requests are replayed as another account and anonymously; bodies match after JSON key-order normalization, but credentials differ. What may be concluded?",
+    "options": [
+      "An authorization finding is proven because two different credentials received identical bodies.",
+      "Only a lead: different credentials do not prove different users, ownership and expected permissions must be established separately, and public or identical content is not proof of unauthorized access.",
+      "The replay tool should have created the finding automatically.",
+      "Nothing can be learned from recorded traffic, so live re-testing is the only option."
+    ],
+    "correctIndex": 1,
+    "explanation": "Replay classification yields access-gap, denied, publicly-identical, or inconclusive leads — never findings. Credential comparison reports only same, different, or not observed (values never returned), body equality ignores JSON whitespace and key order, and the ownership question is settled outside the comparison."
+  },
+  {
+    "id": "ais-q21",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "verify-with-a-fresh-independent-pass",
+    "difficulty": "advanced",
+    "stem": "In blinded verification, what does the validator deliberately not receive, and what extra conditions must hold for confirmation?",
+    "options": [
+      "It receives nothing at all, including the proof exchanges it must replay.",
+      "It receives only proof exchanges and expected evidence quotes — not the finding's title, class, severity, or notes — and confirmation requires a recorded matching request during its session plus unchanged bound evidence.",
+      "It receives the full report so it can check the report's wording quality.",
+      "It receives the tester's exploration history so it can retrace the original steps efficiently."
+    ],
+    "correctIndex": 1,
+    "explanation": "Blinded verification withholds the claim itself so the validator cannot simply agree with the report; claim-revealing tools are removed. Confirmation needs a normal ending with a negative control, a matching recorded request, unchanged evidence, and — for browser-execution effects — a harness-generated marker the server finds in actual script output, not page text."
+  },
+  {
+    "id": "ais-q22",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "keep-evidence-versioned-and-immutable",
+    "difficulty": "advanced",
+    "stem": "A report was written against evidence version 3, but a teammate then adds a proof exchange. What happens when the original writer submits its report unchanged?",
+    "options": [
+      "The write succeeds and silently claims to cover the new evidence.",
+      "The write is rejected for stale version; the writer must re-read the current evidence and regenerate, because bound snapshots are immutable and hash-verified.",
+      "The version number increments automatically and the report is re-attributed.",
+      "Both versions coexist and readers must guess which the report meant."
+    ],
+    "correctIndex": 1,
+    "explanation": "Reports are bound to the evidence version they were written against: stale-version writes are rejected, changed bindings flag the old report as outdated, and snapshots are content-addressed and immutable so reads fail on hash mismatch. Offline, manifest hashes prove internal consistency, while sender authenticity needs a digest from a separate trusted channel."
+  },
+  {
+    "id": "ais-q23",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "coordinate-with-a-plan-and-shared-notes",
+    "difficulty": "foundational",
+    "stem": "Why keep an asset graph separate from an exploration graph instead of one shared graph for everything?",
+    "options": [
+      "One graph is cheaper to query, so separation is only a display preference.",
+      "The asset graph is shared world truth with program-computed containment and deduplication, while the exploration graph is per-engagement search lineage; anchors between them give per-asset coverage without letting the last explorer rewrite what exists.",
+      "Agents should compute deduplication keys themselves to keep the program simple.",
+      "Exploration conclusions from one engagement should overwrite asset records for the next."
+    ],
+    "correctIndex": 1,
+    "explanation": "Two graphs answer different questions: what exists versus what was tried, with what result and why. The program owns containment and deduplication in the asset graph; agents submit raw observations. Anchors link intents, facts, and findings to assets for coverage, and later engagements inherit asset truth without inheriting prior conclusions."
+  },
+  {
+    "id": "ais-q24",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "enforce-guardrails-in-code",
+    "difficulty": "intermediate",
+    "stem": "A worker repeats the same read-only call with identical parameters and gets the identical answer, pausing between calls. What does repetition-loop detection prescribe?",
+    "options": [
+      "Let it continue: repetition is harmless because reads do not mutate state.",
+      "Fingerprint the canonical call (and response), and after a bounded streak pause for a human; writes and changed responses reset the streak, and the same-call-same-error loop is detected the same way.",
+      "Increase the worker's concurrency so repetitions finish faster.",
+      "Blindly retry with a different model, which breaks any loop by construction."
+    ],
+    "correctIndex": 1,
+    "explanation": "Polling loops burn budget without new information and are invisible from inside the conversation. Canonical fingerprints ignore key order and whitespace, reads require matching responses to count, waits neither reset nor replace the previous read, and a bounded streak pauses for operator input instead of looping."
+  },
+  {
+    "id": "ais-q25",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "learn-across-engagements-only-through-evidence-gated-lessons",
+    "difficulty": "advanced",
+    "stem": "A new cross-engagement memory layer is proposed that asks a model to summarize lessons after each task and injects them immediately. What does the methodology require instead?",
+    "options": [
+      "Inject immediately: summaries are harmless because models self-correct on later evidence.",
+      "Admit lessons only deterministically as cue, action, and at least one evidence row from a real disposition or retest; retract on reversal, frame them as prior outcomes not instructions, and shadow-test before injection.",
+      "Store summaries only if the same model produced them twice.",
+      "Skip evidence rows for brevity, since support counts prove causality."
+    ],
+    "correctIndex": 1,
+    "explanation": "Evidence-gated lessons trace every claim to a finding disposition or retest, withdraw support when dispositions reverse, and are scoped and capped when rendered. Shadow mode — select and log without injecting — must come first, and support counts corroborate outcomes without proving the lessons caused them."
   }
 ]
