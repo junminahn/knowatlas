@@ -139,6 +139,8 @@ description: One sentence answering what the reader learns; used for search and 
 | Prefix indexes / Top-K suggestions                 | `docs/system-design/autocomplete.md`                                                                           |
 | Content-defined chunking / delta sync              | `docs/system-design/file-sync.md`                                                                              |
 | Adaptive bitrate / segment switching               | `docs/system-design/adaptive-bitrate-streaming.md`                                                             |
+| AI-assisted scanning methodology / evidence proof  | `docs/ai-security-scanning/scanning-methodology.md`                                                            |
+| AI assistant roles, tools, guardrails              | `docs/ai-security-scanning/ai-assistant-patterns.md`                                                           |
 
 Use relative `.md` links (Docusaurus resolves them and the build validates anchors).
 Recompute the target heading slug after any heading rename and update inbound links —

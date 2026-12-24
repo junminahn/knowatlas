@@ -94,6 +94,15 @@ const guides = [
     to: '/docs/system-design/read-receipts',
     linkLabel: 'Start with read receipts',
   },
+  {
+    number: '11',
+    label: 'AI security scanning',
+    title: 'Scan with an assistant, verify like an auditor',
+    description:
+      'Scope, map, ledger coverage, hunt by tracing data flow — then make a fresh verifier, not the finder, prove every finding.',
+    to: '/docs/ai-security-scanning/scanning-methodology',
+    linkLabel: 'Learn the methodology',
+  },
 ];
 
 const principles = [
@@ -113,7 +122,7 @@ const principles = [
 
 export default function Home() {
   return (
-    <Layout description="Clear, practical field guides to web architecture, identity, cryptography, traffic management, and system design.">
+    <Layout description="Clear, practical field guides to web architecture, identity, cryptography, traffic management, system design, and AI-assisted security scanning.">
       <main>
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={`container ${styles.heroInner}`}>
@@ -197,6 +206,7 @@ export default function Home() {
             <span>Event streaming</span>
             <span>Family trees</span>
             <span>System design</span>
+            <span>AI security scanning</span>
           </div>
         </section>
 

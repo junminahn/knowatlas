@@ -54,7 +54,7 @@ const config: Config = {
       {
         siteTitle: 'The Knowledge Atlas',
         siteDescription:
-          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, Linux distribution family trees, and system design case studies.',
+          'Practical guides to the protocols, boundaries, and design decisions behind web systems: browser/backend authentication, identity and federation protocols (OAuth, OIDC, SAML, SCIM), cryptography and PKI, networking/traffic management, Linux distribution family trees, system design case studies, and AI-assisted security scanning.',
         depth: 2,
         content: {
           enableMarkdownFiles: true,
@@ -175,6 +175,10 @@ const config: Config = {
             {
               label: 'System Design Case Studies',
               to: '/docs/system-design',
+            },
+            {
+              label: 'AI-Assisted Security Scanning',
+              to: '/docs/ai-assisted-security-scanning',
             },
           ],
         },

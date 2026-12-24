@@ -1,3 +1,4 @@
+import aiSecurityScanning from './questions/ai-security-scanning.json';
 import authentication from './questions/authentication.json';
 import certificatesPki from './questions/certificates-pki.json';
 import cryptography from './questions/cryptography.json';
@@ -12,6 +13,7 @@ import type { QuizQuestion } from './types';
 
 export const ALL_QUESTIONS: QuizQuestion[] = (
   [
+    ...aiSecurityScanning,
     ...authentication,
     ...identityProtocols,
     ...cryptography,

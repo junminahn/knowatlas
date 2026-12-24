@@ -1,0 +1,242 @@
+[
+  {
+    "id": "ais-q1",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "authorize-and-bound-the-scan-first",
+    "difficulty": "foundational",
+    "stem": "Why must authorization be recorded in machine-readable form before an AI assistant starts scanning, rather than stated only in its prompt?",
+    "options": [
+      "Prompts are always ignored by models, so scope belongs in a report appendix.",
+      "Scope, time windows, and spend limits must be enforced by code around the model; a prompt can advise the model but cannot stop it from exceeding them.",
+      "Machine-readable scope lets the assistant widen the target list on its own when mapping finds new hosts.",
+      "Authorization records exist so the assistant can skip re-confirmation when the target changes."
+    ],
+    "correctIndex": 1,
+    "explanation": "Scope is an input the assistant reads, never a value it may widen. Egress, pacing, destructive-action limits, and budgets are enforced by deterministic code; the prompt states intent, the runtime enforces it, and a scope change requires human re-confirmation."
+  },
+  {
+    "id": "ais-q2",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "map-the-surface-before-model-reasoning",
+    "difficulty": "foundational",
+    "stem": "A tester argues the assistant can discover routes as it explores, so mechanical mapping first is wasted effort. What does the methodology say this misses?",
+    "options": [
+      "Models guess plausible routes and miss unlinked ones; a mechanical inventory (links, scripts, API descriptions, then wordlists) gives a coverage denominator the model alone cannot supply.",
+      "Mapping is only needed for source scans, never for running applications.",
+      "Crawled links prove every listed route is reachable, so testing can trust the inventory as findings.",
+      "Wordlist probing must replace link following because pages lie about their routes."
+    ],
+    "correctIndex": 0,
+    "explanation": "Letting the model guess produces plausible gaps. Deterministic mapping — following links and scripts, reading standard discovery documents, then wordlist probing — builds the inventory that later coverage is measured against. Inventory entries are leads, not proof of reachability or vulnerability."
+  },
+  {
+    "id": "ais-q3",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "plan-coverage-and-keep-a-ledger",
+    "difficulty": "foundational",
+    "stem": "In the coverage plan, what must happen to every source segment and route family so silence is never mistaken for a clean result?",
+    "options": [
+      "Segments the model found boring are dropped from the plan to save budget.",
+      "Each segment is assigned an owner and must report an explicit reviewed or unreviewed status in a ledger measured outside the model.",
+      "Only high-priority paths (authentication, routes, configuration) belong in the plan at all.",
+      "Coverage is established by asking the model at the end which areas it remembers testing."
+    ],
+    "correctIndex": 1,
+    "explanation": "Long files are split, never silently clipped, and every segment has an owner. The ledger records reviewed/unreviewed status per unit and feeds gaps back between passes; an unassigned segment is a planning defect, not a negative result."
+  },
+  {
+    "id": "ais-q4",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "hunt-by-tracing-data-flow",
+    "difficulty": "intermediate",
+    "stem": "A review finds a string-concatenated database query but the path uses an internal-only service account and a strict allowlist on every parameter. Under the methodology, what is this?",
+    "options": [
+      "A confirmed injection finding, because the suspicious pattern alone is the finding.",
+      "A lead requiring the full trace: entry point, caller identity, boundary checks, sink, and defenses actually present must be verified before it becomes a candidate.",
+      "A non-issue that must be discarded without recording, since allowlists always neutralize queries.",
+      "Proof that authorization is unnecessary wherever input validation exists."
+    ],
+    "correctIndex": 1,
+    "explanation": "Hunting traces data from entry through authorization and validation to the sink and the defenses actually present. A suspicious pattern is a lead; reachability by the stated caller and the absence of effective defenses promote it to a candidate, and demonstrated effect promotes it further."
+  },
+  {
+    "id": "ais-q5",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "use-an-identity-matrix-for-authorization",
+    "difficulty": "intermediate",
+    "stem": "How does the identity matrix turn authorization testing from chance into a procedure?",
+    "options": [
+      "Hold two non-sharing ordinary accounts plus anonymous access, create one object per kind as the first account, then repeat every route and method as the second account and anonymously, recording a control per finding.",
+      "Log in as an administrator and confirm privileged pages render correctly.",
+      "Test each route once with the owner's own session, since owner success is the control that matters.",
+      "Compare the target's responses with a second application to spot authorization differences."
+    ],
+    "correctIndex": 0,
+    "explanation": "Authorization flaws hide in identity × route × method × object combinations. The matrix fixes three identities, seeds objects as the owner, and loops every operation as the non-owner and anonymously — looping so nothing is skipped, with the owner's own request or a correct refusal as the control."
+  },
+  {
+    "id": "ais-q6",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "require-demonstrated-impact",
+    "difficulty": "intermediate",
+    "stem": "A scan reports 'SQL injection' supported only by a database error message, with no extracted data and no attempt at further exploitation. How should this be classified?",
+    "options": [
+      "A demonstrated finding: error-based detection is sufficient proof of impact.",
+      "A symptom and lead only; it must be pushed toward the full attack, and reported narrowly with what was attempted if the full attack fails.",
+      "A hardening observation that should be dropped from the report entirely.",
+      "A critical finding, because severity follows the scariest name the class can carry."
+    ],
+    "correctIndex": 1,
+    "explanation": "The methodology separates symptom, weakness, and demonstrated impact. A database error is a lead; the tester pushes it to extraction, execution, or cross-account action, and any narrower report records exactly what was and was not shown. Severity follows demonstrated impact in this application."
+  },
+  {
+    "id": "ais-q7",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "verify-with-a-fresh-independent-pass",
+    "difficulty": "advanced",
+    "stem": "Why must verification use a fresh context that never saw the exploration, instead of asking the original tester to re-check its findings list?",
+    "options": [
+      "Fresh contexts are cheaper, and cost is the only reason for separation.",
+      "The agent that found an issue believes it and keeps every item when re-checking its own list; an independent validator with a negative control confirms only effects it personally observed.",
+      "Re-checking is forbidden because the original tester might still be running other passes.",
+      "Fresh validators inherit the tester's accounts, so separation is a formality."
+    ],
+    "correctIndex": 1,
+    "explanation": "Producer and verifier are separated precisely to defeat self-confirmation. The fresh validator replays the written finding plus a control, and in a council arrangement advocate and skeptic argue independently before a judge decides; confirmation needs agreement, not the author's confidence."
+  },
+  {
+    "id": "ais-q8",
+    "guideId": "ai-security-scanning/scanning-methodology",
+    "anchor": "prove-with-minimum-harm",
+    "difficulty": "advanced",
+    "stem": "For a source-only scan, a proof of concept (PoC) script is written from the code. What may the report honestly claim about it, and how does this differ from a running-app proof?",
+    "options": [
+      "It may claim the defect was reproduced, because writing the script from source proves reachability.",
+      "It must state the PoC was not run, describe the expected vulnerable and fixed results, and use placeholder targets and credentials; running-app proofs are executed by the harness with an attack run and a failing control run.",
+      "Source-only PoCs need no placeholders because source code cannot contain secrets.",
+      "Both kinds are equally strong evidence, so the distinction is cosmetic."
+    ],
+    "correctIndex": 1,
+    "explanation": "A source-only PoC is a developer-runnable demonstration that was not executed, so it must never claim success and must take target and credentials from placeholders. Where runtime proof is authorized, the harness runs the script twice — attack showing the effect, control failing — and only that pair counts as proven."
+  },
+  {
+    "id": "ais-q9",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "treat-the-model-as-an-operator-not-an-oracle",
+    "difficulty": "foundational",
+    "stem": "Which split of responsibilities defines treating the model as an operator rather than an oracle?",
+    "options": [
+      "The model decides scope and budgets; code only formats its reports.",
+      "Deterministic code owns scope state, inventory, coverage, evidence checks, and budgets, while the model decides hypotheses, interpretation, and escalation.",
+      "Code owns all security judgment and the model only types commands it is given.",
+      "Provider choice decides the split, so the design differs per model vendor."
+    ],
+    "correctIndex": 1,
+    "explanation": "Anything the model merely asserts — coverage completed, a check passed, a proof succeeded — must be re-derived by code or an independent agent. Code enforces scope, budgets, sandboxing, and evidence equality; the model supplies planning, tool use, and interpretation."
+  },
+  {
+    "id": "ais-q10",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "load-technique-knowledge-on-demand",
+    "difficulty": "foundational",
+    "stem": "How should technique knowledge be packaged and loaded for a scanning assistant?",
+    "options": [
+      "Paste one monolithic security encyclopedia into the system prompt for every task.",
+      "As small single-surface skills with dense trigger descriptions, loaded on demand under standing system rules and a per-task assignment — and a skill never grants scope or permission.",
+      "As mandatory procedure files that also define which targets the engagement may touch.",
+      "Only in the model's training, since retrieval adds injection risk with no benefit."
+    ],
+    "correctIndex": 0,
+    "explanation": "Skills are focused knowledge files: trigger description first, full content on demand, technique only. The three prompt layers stay separate — system rules, skill knowledge, task assignment — and authorization remains with the scope record and runtime, never with a loaded skill."
+  },
+  {
+    "id": "ais-q11",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "separate-roles-and-renew-context",
+    "difficulty": "foundational",
+    "stem": "Why does each role — planner, hunter, validator, judge, reporter — run with a fresh context per objective instead of one long shared conversation?",
+    "options": [
+      "Fresh context prevents bloat that degrades long engagements and prevents the finding's author from rubber-stamping its own work; findings persist to shared stores instead.",
+      "Separate conversations are required because models cannot hold more than one instruction at a time.",
+      "Fresh context lets the validator inherit the tester's exploration notes automatically.",
+      "Roles are a naming convention with no functional effect on verification."
+    ],
+    "correctIndex": 0,
+    "explanation": "Each agent receives only its objective, the scope rules, and relevant persisted evidence, then writes results to disk or a shared store. This bounds context growth and enforces producer/verifier separation: the agent that produced a finding never approves it."
+  },
+  {
+    "id": "ais-q12",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "coordinate-with-a-plan-and-shared-notes",
+    "difficulty": "intermediate",
+    "stem": "Several workers test one application in parallel. What coordination mechanisms keep them from duplicating work and from losing each other's discoveries?",
+    "options": [
+      "Merge all workers into one conversation so memory is automatically shared.",
+      "A plan of objectives claimed under lease, plus shared notes recording accounts, discoveries, and findings that every worker reads and appends to.",
+      "A single leader agent that forbids workers from writing anything down.",
+      "Sequential execution only, since parallelism and sharing cannot coexist."
+    ],
+    "correctIndex": 1,
+    "explanation": "Workers claim open objectives exclusively so units are not duplicated, failed units return to the queue rather than counting as covered, and a blackboard of shared notes and findings carries accounts, secrets discovered, and route knowledge between fresh contexts. A final chaining pass combines findings into stronger impact."
+  },
+  {
+    "id": "ais-q13",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "engineer-context-instead-of-accumulating-it",
+    "difficulty": "intermediate",
+    "stem": "A tester agent keeps findings only in its conversation and plans to report them at the deadline. Which practices does the methodology require instead?",
+    "options": [
+      "Bank structured findings between passes so a deadline loses only the current pass, bound all inputs, and reserve a settle window where tool use stops and the result must be returned.",
+      "Extend the deadline indefinitely so the conversation can finish naturally.",
+      "Replay the full conversation history after every pass to keep the model oriented.",
+      "Suppress tool output so the context stays small enough for a final report."
+    ],
+    "correctIndex": 0,
+    "explanation": "Context is engineered: bounded packets and output caps, summarization with durable artifacts on disk, findings banked per pass, and a settle window before the deadline that forces a structured result. A run that hits its limit mid-investigation with nothing returned has wasted its budget."
+  },
+  {
+    "id": "ais-q14",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "constrain-tools-and-structure-outputs",
+    "difficulty": "intermediate",
+    "stem": "Why are source reviewers limited to read-only navigation tools while dynamic testers receive a sandboxed shell, and how is hostile content in either case handled?",
+    "options": [
+      "Tool limits are historical accidents; every role should receive the full shell for flexibility.",
+      "Least privilege per role: source review cannot execute project code by construction, dynamic testing needs a shell but only inside a scope-enforcing sandbox, and all tool output is treated as untrusted data quarantined from instructions.",
+      "Source reviewers get a shell too, but are told in the prompt not to use it.",
+      "Hostile content is handled by trusting pages that look benign and quarantining only known-bad domains."
+    ],
+    "correctIndex": 1,
+    "explanation": "Tools are scoped per role — read-only snapshot navigation for source review, a persistent shell inside an egress-controlled sandbox for dynamic testing, no execution tool for reporting. Strict result schemas validate outputs, and tool output, source comments, and page bodies are labeled untrusted data so they cannot re-author the agent's instructions."
+  },
+  {
+    "id": "ais-q15",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "route-models-by-task-difficulty",
+    "difficulty": "advanced",
+    "stem": "A provider rate-limits the assistant mid-scan while several workers are running. Which routing and budget behavior matches the methodology?",
+    "options": [
+      "Keep concurrency fixed and let each worker retry the same failing request immediately.",
+      "Fail over along a credential-based chain at the same tier, shrink concurrency and back off using the provider's requested delay, retry transient failures a bounded number of times, and check shared spend before every request.",
+      "Abort the whole scan at the first rate-limit response to avoid any duplicate spending.",
+      "Restart every task from scratch on the strongest model so retries are comparably priced."
+    ],
+    "correctIndex": 1,
+    "explanation": "Model routing is tiered by task difficulty with credentials-aware fallback: failover keeps the conversation on the next model, throttling reduces concurrency with backoff, transient failures retry a bounded number of times, deterministic failures never retry, and spend is checked before every request across all workers sharing one limit."
+  },
+  {
+    "id": "ais-q16",
+    "guideId": "ai-security-scanning/ai-assistant-patterns",
+    "anchor": "failure-modes",
+    "difficulty": "advanced",
+    "stem": "A finished scan reports 'no issues found' but several review units hit their tool budgets and one model declined a task. What is wrong with that report?",
+    "options": [
+      "Nothing: unfinished units default to clean when a model declines or runs out of tool rounds.",
+      "Coverage limits were silently converted into a clean verdict; the report must mark the scan partial and name the limited, refused, and untested units instead of claiming completeness.",
+      "The scan should be deleted, since partial scans are worthless as evidence.",
+      "The tool budgets should have been infinite so no unit could be limited."
+    ],
+    "correctIndex": 1,
+    "explanation": "Hallucinated coverage and false-clean partial runs are named failure modes. The coverage ledger distinguishes tested, untested, and limited units; a partial scan is labeled partial with its limitations stated, and 'clean' is reserved for a completed plan."
+  }
+]

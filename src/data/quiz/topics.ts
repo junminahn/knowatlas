@@ -146,6 +146,20 @@ export const QUIZ_TOPICS: QuizTopic[] = [
     ],
   },
   {
+    id: 'ai-security-scanning',
+    label: 'AI-Assisted Security Scanning',
+    groups: [
+      {
+        id: 'ai-security-scanning',
+        label: 'AI-Assisted Security Scanning',
+        guides: [
+          guide('ai-security-scanning/scanning-methodology', 'Security scanning methodology'),
+          guide('ai-security-scanning/ai-assistant-patterns', 'AI assistant patterns for scanning'),
+        ],
+      },
+    ],
+  },
+  {
     id: 'tools',
     label: 'Tools',
     groups: [
